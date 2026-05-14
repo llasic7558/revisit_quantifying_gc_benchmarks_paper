@@ -1,0 +1,17 @@
+zxing
+zxing_tcmalloc
+zxing_mimalloc
+zxing_jemalloc
+test_*_main
+*.o
+scratch/
+*.class
+
+# golden/ is selectively committed — allowlist for fidelity phase-0 oracles:
+golden/*
+!golden/small-oracle.tsv
+!golden/default-oracle.tsv
+!golden/baseline-report-phase0.md
+
+tools/__pycache__/
+tools/.pytest_cache/

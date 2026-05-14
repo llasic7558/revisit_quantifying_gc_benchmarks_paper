@@ -1,0 +1,24 @@
+path	status	format	text
+benchmark/android-1/fail-1.jpg	not_found		
+benchmark/android-1/fail-2.jpg	decoded	UPC_A	854818000116
+benchmark/android-1/fail-2.jpg	decoded	UPC_E	10315514
+benchmark/android-1/fail-3.jpg	decoded	UPC_A	854818000116
+benchmark/android-1/fail-4.jpg	decoded	QR_CODE	MECARD:N:Sean Owen;TEL:+12125658770;EMAIL:srowen@google.com;;
+benchmark/android-1/qrcode-1.jpg	decoded	QR_CODE	MECARD:N:Google 411,;TEL:18665881077;;
+benchmark/android-1/qrcode-2.jpg	decoded	QR_CODE	UI office hours signup\r\nhttp://www.corp.google.com/sparrow/ui_office_hours/ \r\n
+benchmark/android-1/qrcode-3.jpg	decoded	QR_CODE	MECARD:N:Sean Owen;TEL:+12125658770;EMAIL:srowen@google.com;;
+benchmark/android-1/qrcode-4.jpg	decoded	QR_CODE	MECARD:N:Sean Owen;TEL:+12125658770;EMAIL:srowen@google.com;;
+benchmark/android-1/upca-1.jpg	decoded	EAN_8	89040003
+benchmark/android-1/upca-2.jpg	decoded	UPC_A	890444000335
+benchmark/android-1/upca-3.jpg	decoded	UPC_A	890444000335
+benchmark/android-2/code128-1.png	decoded	CODE_128	Code 128
+benchmark/android-2/code39-1.png	decoded	CODE_39	429250
+benchmark/android-2/datamatrix-1.png	decoded	DATA_MATRIX	Miss Kylie Minogue\r\n123-45-6789\r\n01/01/00-31/03/00\r\n
+benchmark/android-2/ean13-1.png	decoded	EAN_13	9780201310054
+benchmark/android-2/fail-1.png	not_found		
+benchmark/android-2/fail-2.png	not_found		
+benchmark/android-2/fail-3.png	not_found		
+benchmark/android-2/itf-1.png	decoded	ITF	05012345678900
+benchmark/android-2/pdf417-1.png	decoded	PDF_417	Morovia Corporation\r\n505 Consumers Road, #912\r\nToronto, ON M2J4V8\r\nTel: 877-MOROVIA\r\nWeb: www.morovia.com
+benchmark/android-2/qrcode-1.png	decoded	QR_CODE	MECARD:N:Sean Owen;TEL:+12125658770;EMAIL:srowen@google.com;;
+benchmark/android-2/upca-1.png	decoded	UPC_A	073333531084

@@ -1,0 +1,34 @@
+- name: lusearch
+  tags: [core]
+  description: "Lucene BM25 text search"
+  c:
+    cwd: c-lusearch
+    binary: ./lusearch
+    args: ["-s", "{size}"]
+    allocator_variants: [glibc, mimalloc, jemalloc]
+    expected_seconds:
+      small: 2
+  java:
+    dacapo_name: lusearch
+    warmup_iterations:
+      small: 1
+    expected_seconds:
+      small: 1
+    oracle_csv: "../oracles/lusearch_{size}_liveness.csv"
+
+- name: sunflow
+  tags: [core]
+  description: "Whitted ray tracer"
+  c:
+    cwd: c-sunflow
+    binary: ./sunflow
+    args: ["-s", "{size}", "--output", "scratch/out.ppm"]
+    allocator_variants: [glibc]  # intentionally minimal: exercises single-variant path
+    expected_seconds:
+      small: 1
+  java:
+    dacapo_name: sunflow
+    warmup_iterations:
+      small: 1
+    expected_seconds:
+      small: 10

@@ -1,0 +1,426 @@
+# Core benchmark registry for perf_harness.
+# Add a new benchmark by appending an entry. Filter at runtime with --tag-filter.
+# Path conventions: c.cwd is relative to benchmarks/ (the harness cwd).
+#   java.oracle_csv is also relative to benchmarks/, NOT to c.cwd.
+# {size} is substituted at runtime from --size.
+
+- name: luindex
+  tags: [core]
+  description: "Lucene text indexing — Wikipedia article corpus"
+  c:
+    cwd: c-luindex
+    binary: ./luindex
+    args: ["-s", "{size}"]
+    allocator_variants: [glibc, mimalloc, jemalloc]
+    opt_levels: [O0, O1, O2, O3]
+    asan: true
+    expected_seconds:
+      small: 2
+      default: 30
+      large: 300
+  java:
+    dacapo_name: luindex
+    # Pre-read DaCapo JAR + data files into page cache to avoid EBS I/O variance
+    cache_warmup:
+      - "dacapo-23.11-MR2-chopin.jar"
+      - "dacapo-23.11-MR2-chopin/dat/luindex/*"
+    warmup_iterations:
+      small: 1
+      default: 3
+      large: 2
+    oracle_csv: "../oracles/luindex_{size}_liveness.csv"
+    heap_sweep_multipliers: [1.0, 1.25, 1.5, 2.0, 3.0, 4.0, 6.0]
+    expected_seconds:
+      small: 5
+      default: 60
+      large: 600
+
+- name: lusearch
+  tags: [core]
+  description: "Lucene BM25 text search"
+  c:
+    cwd: c-lusearch
+    binary: ./lusearch
+    args: ["-s", "{size}", "-t", "1"]
+    allocator_variants: [glibc, mimalloc, jemalloc]
+    opt_levels: [O0, O1, O2, O3]
+    asan: true
+    expected_seconds:
+      small: 2
+      default: 30
+      large: 300
+  java:
+    dacapo_name: lusearch
+    # Force DaCapo's lusearch worker pool to 1 thread; otherwise
+    # DaCapo defaults to thread-model per_cpu (16 on this host) which
+    # violates the apples-to-apples threading comparison with the C
+    # baseline (which is single-threaded).
+    dacapo_args: ["-t", "1"]
+    cache_warmup:
+      - "dacapo-23.11-MR2-chopin.jar"
+      - "dacapo-23.11-MR2-chopin/dat/lusearch/*"
+    warmup_iterations:
+      small: 1
+      default: 3
+      large: 2
+    oracle_csv: "../oracles/lusearch_{size}_liveness.csv"
+    heap_sweep_multipliers: [1.0, 1.25, 1.5, 2.0, 3.0, 4.0, 6.0]
+    expected_seconds:
+      small: 5
+      default: 60
+      large: 600
+
+- name: sunflow
+  tags: [core]
+  description: "Whitted ray tracer (Cornell box, BVH)"
+  c:
+    cwd: c-sunflow
+    binary: ./sunflow
+    args: ["-s", "{size}", "-t", "1", "--output", "scratch/out.ppm"]
+    allocator_variants: [glibc, mimalloc, jemalloc]
+    opt_levels: [O0, O1, O2, O3]
+    asan: true
+    expected_seconds:
+      small: 1
+      default: 90
+      large: 600
+  java:
+    dacapo_name: sunflow
+    # Force DaCapo's render worker pool to 1 thread (matches C's single-threaded
+    # workload). GC and JIT remain free to use all cores — apples-to-apples for
+    # isolating MM overhead on wall-clock. Previously used -XX:ActiveProcessorCount=1
+    # which also kneecapped GC/JIT thread counts, flattening the heap-sweep ratio.
+    dacapo_args: ["-t", "1"]
+    warmup_iterations:
+      small: 1
+      default: 3
+      large: 2
+    oracle_csv: "../oracles/sunflow_{size}_liveness.csv"
+    heap_sweep_multipliers: [1.0, 1.25, 1.5, 2.0, 3.0, 4.0, 6.0]
+    expected_seconds:
+      small: 10
+      default: 300
+      large: 900
+
+- name: xalan
+  tags: [core]
+  description: "XSLT transformation (XForms specs → HTML)"
+  c:
+    cwd: c-xalan
+    binary: ./xalan
+    args: ["-s", "{size}", "-t", "1"]
+    allocator_variants: [glibc, mimalloc, jemalloc]
+    opt_levels: [O0, O1, O2, O3]
+    asan: true
+    expected_seconds:
+      small: 5
+      default: 120
+      large: 600
+  java:
+    dacapo_name: xalan
+    # Force DaCapo's XSLT worker pool to 1 thread to match C's single-threaded
+    # transform loop. GC and JIT remain free to use all cores.
+    dacapo_args: ["-t", "1"]
+    warmup_iterations:
+      small: 1
+      default: 3
+      large: 2
+    oracle_csv: "../oracles/xalan_{size}_liveness.csv"
+    heap_sweep_multipliers: [1.0, 1.25, 1.5, 2.0, 3.0, 4.0, 6.0]
+    expected_seconds:
+      small: 10
+      default: 300
+      large: 1200
+
+- name: h2
+  tags: [core]
+  description: "TPC-C in-memory database (B+ trees, 5 transaction types)"
+  c:
+    cwd: c-h2
+    binary: ./h2
+    args: ["-s", "{size}", "-t", "1"]
+    allocator_variants: [glibc, mimalloc, jemalloc]
+    opt_levels: [O0, O1, O2, O3]
+    asan: true
+    expected_seconds:
+      small: 2
+      default: 120
+      large: 600
+  java:
+    dacapo_name: h2
+    # Force DaCapo's TPC-C worker pool to 1 thread so the wallclock
+    # comparison stays apples-to-apples with the single-threaded C
+    # baseline (DaCapo cnf for h2 declares thread-model per_cpu).
+    dacapo_args: ["-t", "1"]
+    # h2 needs explicit heap: default size (16 warehouses, 100K txns) OOMs
+    # with JVM default heap. large needs even more.
+    heap_size:
+      default: "1g"
+      large: "4g"
+    warmup_iterations:
+      small: 1
+      default: 3
+      large: 2
+    oracle_csv: "../oracles/h2_{size}_liveness.csv"
+    heap_sweep_multipliers: [1.0, 1.25, 1.5, 2.0, 3.0, 4.0, 6.0]
+    expected_seconds:
+      small: 10
+      default: 300
+      large: 1200
+
+- name: graphchi
+  tags: [core]
+  description: "GraphChi graph analytics — ALS matrix factorization on Netflix data"
+  c:
+    cwd: c-graphchi
+    binary: ./graphchi
+    args: ["-s", "{size}", "-t", "1"]
+    allocator_variants: [glibc, mimalloc, jemalloc]
+    opt_levels: [O0, O1, O2, O3]
+    asan: true
+    expected_seconds:
+      small: 5
+      default: 120
+      large: 600
+  java:
+    dacapo_name: graphchi
+    # Force DaCapo's worker pool to 1 thread to match C's single-threaded
+    # baseline (DaCapo cnf declares thread-model per_cpu).
+    dacapo_args: ["-t", "1"]
+    cache_warmup:
+      - "dacapo-23.11-MR2-chopin.jar"
+      - "dacapo-23.11-MR2-chopin/dat/graphchi/*"
+    warmup_iterations:
+      small: 1
+      default: 3
+      large: 2
+    oracle_csv: "../oracles/graphchi_{size}_liveness.csv"
+    heap_sweep_multipliers: [1.0, 1.25, 1.5, 2.0, 3.0, 4.0, 6.0]
+    expected_seconds:
+      small: 10
+      default: 300
+      large: 1200
+
+- name: biojava
+  tags: [core]
+  description: "BioJava AAProperties: 10 physico-chemical properties of FASTA sequences"
+  fidelity_notes: >
+    Byte-identical CSV output against Java reference at small/default/large.
+    default and large inputs are 16S rRNA (ACGT alphabet); BioJava treats
+    these as protein sequences by construction, and c-biojava replicates
+    the quirk faithfully via Utils.cleanSequence semantics.
+  c:
+    cwd: c-biojava
+    binary: ./biojava
+    args: ["-s", "{size}"]
+    allocator_variants: [glibc, mimalloc, jemalloc]
+    opt_levels: [O0, O1, O2, O3]
+    asan: true
+    expected_seconds:
+      small: 1
+      default: 5
+      large: 30
+  java:
+    dacapo_name: biojava
+    cache_warmup:
+      - "dacapo-23.11-MR2-chopin.jar"
+      - "dacapo-23.11-MR2-chopin/dat/biojava/*"
+    warmup_iterations:
+      small: 1
+      default: 3
+      large: 2
+    oracle_csv: "../oracles/biojava_{size}_liveness.csv"
+    heap_sweep_multipliers: [1.0, 1.25, 1.5, 2.0, 3.0, 4.0, 6.0]
+    expected_seconds:
+      small: 5
+      default: 30
+      large: 120
+
+- name: zxing
+  tags: [core]
+  description: "ZXing barcode decoder — QR/1D/2D formats"
+  c:
+    cwd: c-zxing
+    binary: ./zxing
+    args: ["-s", "{size}", "-t", "1"]
+    allocator_variants: [glibc, mimalloc, jemalloc]
+    opt_levels: [O0, O1, O2, O3]
+    asan: true
+    expected_seconds:
+      small: 2
+      default: 60
+  java:
+    dacapo_name: zxing
+    # Force single-threaded — DaCapo cnf declares thread-model per_cpu.
+    dacapo_args: ["-t", "1"]
+    warmup_iterations:
+      small: 1
+      default: 3
+    oracle_csv: "../oracles/zxing_{size}_liveness.csv"
+    heap_sweep_multipliers: [1.0, 1.25, 1.5, 2.0, 3.0, 4.0, 6.0]
+    expected_seconds:
+      small: 10
+      default: 300
+
+- name: lusearch-cpp
+  tags: [core, cpp-port]
+  description: "Lucene BM25 text search — C++ shared_ptr port of Lucene 9.x search path (below-codec simplified)"
+  c:
+    cwd: cpp-lusearch
+    binary: ./cpp_lusearch
+    args: ["-s", "{size}", "-i", "../cpp-luindex/index-{size}", "--field", "contents", "-t", "1"]
+    allocator_variants: [glibc, mimalloc, jemalloc]
+    expected_seconds:
+      small: 2
+      default: 30
+      large: 300
+  java:
+    dacapo_name: lusearch
+    # Force single-threaded — same reasoning as the parent lusearch entry.
+    dacapo_args: ["-t", "1"]
+    cache_warmup:
+      - "dacapo-23.11-MR2-chopin.jar"
+      - "dacapo-23.11-MR2-chopin/dat/lusearch/*"
+    warmup_iterations:
+      small: 1
+      default: 3
+      large: 2
+    oracle_csv: "../oracles/lusearch_{size}_liveness.csv"
+    heap_sweep_multipliers: [1.0, 1.25, 1.5, 2.0, 3.0, 4.0, 6.0]
+    expected_seconds:
+      small: 5
+      default: 60
+      large: 600
+
+- name: luindex-cpp
+  tags: [core, cpp-port]
+  description: "Lucene text indexing — full Lucene 9.7 codec90 C++ port (writes Java-readable indexes)"
+  c:
+    cwd: cpp-luindex
+    binary: ./cpp_luindex
+    args: ["-s", "{size}"]
+    allocator_variants: [glibc, mimalloc, jemalloc]
+    expected_seconds:
+      small: 2
+      default: 5
+      large: 1500
+  java:
+    dacapo_name: luindex
+    cache_warmup:
+      - "dacapo-23.11-MR2-chopin.jar"
+      - "dacapo-23.11-MR2-chopin/dat/luindex/*"
+    warmup_iterations:
+      small: 1
+      default: 3
+      large: 2
+    oracle_csv: "../oracles/luindex_{size}_liveness.csv"
+    heap_sweep_multipliers: [1.0, 1.25, 1.5, 2.0, 3.0, 4.0, 6.0]
+    expected_seconds:
+      small: 5
+      default: 60
+      large: 600
+
+# ── cpp-biojava pilot (A1 + A3c variants) ──────────────────────────────────
+# See docs/superpowers/specs/2026-04-22-cpp-biojava-pilot-design.md.
+
+- name: biojava-cpp-a1
+  tags: [core, cpp-pilot]
+  description: "BioJava AAProperties — C++ shared_ptr wrap of c-biojava (A1)"
+  c:
+    cwd: cpp-biojava/a1
+    binary: ./biojava_a1
+    args: ["-s", "{size}"]
+    allocator_variants: [glibc, mimalloc, jemalloc]
+    expected_seconds: {small: 1, default: 5, large: 30}
+  java:
+    dacapo_name: biojava
+    cache_warmup:
+      - "dacapo-23.11-MR2-chopin.jar"
+      - "dacapo-23.11-MR2-chopin/dat/biojava/*"
+    warmup_iterations: {small: 1, default: 3, large: 2}
+    oracle_csv: "../oracles/biojava_{size}_liveness.csv"
+    heap_sweep_multipliers: [1.0, 1.25, 1.5, 2.0, 3.0, 4.0, 6.0]
+    expected_seconds: {small: 5, default: 30, large: 120}
+
+- name: biojava-cpp-a3
+  tags: [core, cpp-pilot]
+  description: "BioJava AAProperties — C++ class-graph mirror (A3c: shared_ptr + virtuals + interned compounds)"
+  c:
+    cwd: cpp-biojava/a3
+    binary: ./biojava_a3
+    args: ["-s", "{size}"]
+    allocator_variants: [glibc, mimalloc, jemalloc]
+    expected_seconds: {small: 1, default: 10, large: 60}
+  java:
+    dacapo_name: biojava
+    cache_warmup:
+      - "dacapo-23.11-MR2-chopin.jar"
+      - "dacapo-23.11-MR2-chopin/dat/biojava/*"
+    warmup_iterations: {small: 1, default: 3, large: 2}
+    oracle_csv: "../oracles/biojava_{size}_liveness.csv"
+    heap_sweep_multipliers: [1.0, 1.25, 1.5, 2.0, 3.0, 4.0, 6.0]
+    expected_seconds: {small: 5, default: 30, large: 120}
+
+# Opt-sensitivity variants (separate entries so the existing registry schema
+# doesn't need new fields).  Only glibc; allocator-sensitivity is on the
+# primary -O2 entries above.
+
+- name: biojava-cpp-a1-O0
+  tags: [cpp-pilot-opt]
+  description: "A1 compiled with -O0 (opt sensitivity)"
+  c:
+    cwd: cpp-biojava/a1
+    binary: ./biojava_a1_O0
+    args: ["-s", "{size}"]
+    allocator_variants: [glibc]
+    expected_seconds: {small: 2, default: 15, large: 90}
+  java:
+    dacapo_name: biojava
+    warmup_iterations: {small: 1, default: 3, large: 2}
+    oracle_csv: "../oracles/biojava_{size}_liveness.csv"
+    expected_seconds: {small: 5, default: 30, large: 120}
+
+- name: biojava-cpp-a1-O3
+  tags: [cpp-pilot-opt]
+  description: "A1 compiled with -O3 (opt sensitivity)"
+  c:
+    cwd: cpp-biojava/a1
+    binary: ./biojava_a1_O3
+    args: ["-s", "{size}"]
+    allocator_variants: [glibc]
+    expected_seconds: {small: 1, default: 5, large: 30}
+  java:
+    dacapo_name: biojava
+    warmup_iterations: {small: 1, default: 3, large: 2}
+    oracle_csv: "../oracles/biojava_{size}_liveness.csv"
+    expected_seconds: {small: 5, default: 30, large: 120}
+
+- name: biojava-cpp-a3-O0
+  tags: [cpp-pilot-opt]
+  description: "A3 compiled with -O0 (opt sensitivity)"
+  c:
+    cwd: cpp-biojava/a3
+    binary: ./biojava_a3_O0
+    args: ["-s", "{size}"]
+    allocator_variants: [glibc]
+    expected_seconds: {small: 3, default: 30, large: 180}
+  java:
+    dacapo_name: biojava
+    warmup_iterations: {small: 1, default: 3, large: 2}
+    oracle_csv: "../oracles/biojava_{size}_liveness.csv"
+    expected_seconds: {small: 5, default: 30, large: 120}
+
+- name: biojava-cpp-a3-O3
+  tags: [cpp-pilot-opt]
+  description: "A3 compiled with -O3 (opt sensitivity)"
+  c:
+    cwd: cpp-biojava/a3
+    binary: ./biojava_a3_O3
+    args: ["-s", "{size}"]
+    allocator_variants: [glibc]
+    expected_seconds: {small: 1, default: 8, large: 45}
+  java:
+    dacapo_name: biojava
+    warmup_iterations: {small: 1, default: 3, large: 2}
+    oracle_csv: "../oracles/biojava_{size}_liveness.csv"
+    expected_seconds: {small: 5, default: 30, large: 120}

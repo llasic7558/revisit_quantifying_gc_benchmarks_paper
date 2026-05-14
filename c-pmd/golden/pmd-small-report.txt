@@ -1,0 +1,65 @@
+PMDCommandLineInterface.java:23:	CommentSize:	Comment is too large: Line too long
+PMDCommandLineInterface.java:24:	CommentSize:	Comment is too large: Line too long
+PMDCommandLineInterface.java:31:	CommentRequired:	Field comments are required
+PMDCommandLineInterface.java:34:	CommentSize:	Comment is too large: Line too long
+PMDCommandLineInterface.java:35:	CommentSize:	Comment is too large: Line too long
+PMDCommandLineInterface.java:42:	CommentSize:	Comment is too large: Line too long
+PMDCommandLineInterface.java:43:	CommentSize:	Comment is too large: Line too long
+PMDCommandLineInterface.java:93:	CommentRequired:	Public method and constructor comments are required
+PMDCommandLineInterface.java:111:	CommentRequired:	Public method and constructor comments are required
+PMDCommandLineInterface.java:164:	CommentRequired:	Public method and constructor comments are required
+PMDCommandLineInterface.java:202:	CommentRequired:	Public method and constructor comments are required
+PMDCommandLineInterface.java:222:	CommentRequired:	Public method and constructor comments are required
+PMDParameters.java:31:	CommentSize:	Comment is too large: Line too long
+PMDParameters.java:37:	CommentRequired:	Field comments are required
+PMDParameters.java:37:	CommentDefaultAccessModifier:	To avoid mistakes add a comment at the beginning of the RELATIVIZE_PATHS_WITH field if you want a default access modifier
+PMDParameters.java:44:	CommentRequired:	Field comments are required
+PMDParameters.java:50:	CommentRequired:	Field comments are required
+PMDParameters.java:63:	CommentRequired:	Field comments are required
+PMDParameters.java:70:	CommentRequired:	Field comments are required
+PMDParameters.java:76:	CommentRequired:	Field comments are required
+PMDParameters.java:79:	CommentRequired:	Field comments are required
+PMDParameters.java:82:	CommentRequired:	Field comments are required
+PMDParameters.java:85:	CommentRequired:	Field comments are required
+PMDParameters.java:89:	CommentRequired:	Field comments are required
+PMDParameters.java:93:	CommentRequired:	Field comments are required
+PMDParameters.java:97:	CommentRequired:	Field comments are required
+PMDParameters.java:100:	CommentRequired:	Field comments are required
+PMDParameters.java:103:	CommentRequired:	Field comments are required
+PMDParameters.java:106:	CommentRequired:	Field comments are required
+PMDParameters.java:110:	CommentRequired:	Field comments are required
+PMDParameters.java:116:	CommentRequired:	Field comments are required
+PMDParameters.java:120:	CommentRequired:	Field comments are required
+PMDParameters.java:126:	CommentRequired:	Field comments are required
+PMDParameters.java:137:	CommentRequired:	Field comments are required
+PMDParameters.java:140:	CommentRequired:	Field comments are required
+PMDParameters.java:143:	CommentRequired:	Field comments are required
+PMDParameters.java:146:	CommentRequired:	Field comments are required
+PMDParameters.java:154:	CommentRequired:	Field comments are required
+PMDParameters.java:162:	CommentRequired:	Field comments are required
+PMDParameters.java:166:	CommentRequired:	Field comments are required
+PMDParameters.java:170:	CommentRequired:	Field comments are required
+PMDParameters.java:177:	CommentRequired:	Field comments are required
+PMDParameters.java:180:	CommentRequired:	Field comments are required
+PMDParameters.java:183:	CommentRequired:	Field comments are required
+PMDParameters.java:186:	CommentRequired:	Class comments are required
+PMDParameters.java:188:	CommentRequired:	Field comments are required
+PMDParameters.java:207:	CommentRequired:	Class comments are required
+PMDParameters.java:221:	CommentRequired:	Public method and constructor comments are required
+PMDParameters.java:236:	CommentRequired:	Class comments are required
+PMDParameters.java:249:	CommentRequired:	Class comments are required
+PMDParameters.java:263:	CommentSize:	Comment is too large: Line too long
+PMDParameters.java:329:	CommentRequired:	Public method and constructor comments are required
+PMDParameters.java:336:	CommentSize:	Comment is too large: Line too long
+PMDParameters.java:427:	CommentRequired:	Public method and constructor comments are required
+PMDParameters.java:436:	CommentRequired:	Public method and constructor comments are required
+PmdParametersParseResult.java:26:	CommentRequired:	Field comments are required
+PmdParametersParseResult.java:27:	CommentRequired:	Field comments are required
+PmdParametersParseResult.java:28:	CommentRequired:	Field comments are required
+PmdParametersParseResult.java:30:	CommentDefaultAccessModifier:	To avoid mistakes add a comment at the beginning of the PmdParametersParseResult constructor if you want a default access modifier
+PmdParametersParseResult.java:37:	CommentDefaultAccessModifier:	To avoid mistakes add a comment at the beginning of the PmdParametersParseResult constructor if you want a default access modifier
+PmdParametersParseResult.java:83:	CommentSize:	Comment is too large: Line too long
+PmdParametersParseResult.java:90:	CommentSize:	Comment is too large: Too many lines
+PmdParametersParseResult.java:92:	CommentSize:	Comment is too large: Line too long
+internal/CliMessages.java:16:	CommentRequired:	Public method and constructor comments are required
+internal/CliMessages.java:26:	CommentRequired:	Public method and constructor comments are required

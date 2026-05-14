@@ -1,0 +1,20 @@
+#include "protein_sequence.hpp"
+#include <cstring>
+
+static const char canonical_20[] = "ARNDCEQGHILKMFPSTWYV";
+
+static bool is_canonical(char c) {
+    return std::strchr(canonical_20, c) != nullptr;
+}
+
+void clean_sequence(std::string& residues) {
+    std::size_t write = 0;
+    for (char raw : residues) {
+        unsigned char c = static_cast<unsigned char>(raw);
+        if (c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\v' || c == '\f') continue;
+        if (c >= 'a' && c <= 'z') c = static_cast<unsigned char>(c - 'a' + 'A');
+        if (!is_canonical(static_cast<char>(c))) c = '-';
+        residues[write++] = static_cast<char>(c);
+    }
+    residues.resize(write);
+}

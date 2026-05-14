@@ -1,0 +1,25 @@
+h2:
+  g1: 691
+  parallel: 779
+  serial: 760
+  zgc: 1144
+luindex:
+  g1: 29
+  parallel: 31
+  serial: 25
+  zgc: 37
+lusearch:
+  g1: 21
+  parallel: 19
+  serial: 19
+  zgc: 63
+sunflow:
+  g1: 23
+  parallel: 21
+  serial: 21
+  zgc: 29
+xalan:
+  g1: 9
+  parallel: 11
+  serial: 9
+  zgc: 32

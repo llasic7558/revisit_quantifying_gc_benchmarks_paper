@@ -1,0 +1,12 @@
+Processing 1000 sequences from PF00104_default.fasta
+...
+Output written to scratch/biojava_default.csv
+alloc_count=182345 alloc_bytes=340123456 free_count=182340
+  bucket 0-16: 5000
+  bucket 17-32: 3000
+  bucket 33-64: 2000
+  bucket 65-128: 1000
+  bucket 129-256: 500
+  bucket 257-512: 300
+  bucket 513-1024: 200
+  bucket 1025+: 100

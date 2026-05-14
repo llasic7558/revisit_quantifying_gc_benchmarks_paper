@@ -1,0 +1,7 @@
+[0.001s][info][gc,start] GC(0) Pause Young (Normal) (G1 Evacuation Pause)
+[0.050s][info][gc] GC(0) Pause Young (Normal) (G1 Evacuation Pause) 100M->20M(200M) 22.500ms
+[0.100s][info][gc,start] GC(1) Pause Young (Normal) (G1 Evacuation Pause)
+[0.150s][info][gc] GC(1) Pause Young (Normal) (G1 Evacuation Pause) 150M->40M(200M) 25.000ms
+[0.200s][info][gc,start] GC(2) Pause Young (Normal) (G1 Evacuation Pause)
+[0.250s][info][gc] GC(2) Pause Young (Normal) (G1 Evacuation Pause) 170M->50M(200M) 20.100ms
+[0.400s][info][gc,heap,exit] Heap at exit used 60M, capacity 200M

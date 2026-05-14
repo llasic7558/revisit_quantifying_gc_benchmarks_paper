@@ -1,0 +1,14 @@
+{
+  "benchmark": "xalan",
+  "size": "default",
+  "total_alloc_count": 32229394,
+  "total_alloc_bytes": 2175752894,
+  "size_histogram": {
+    "le_16": 16083301,
+    "17_64": 2714230,
+    "65_256": 13223961,
+    "257_1024": 175114,
+    "gt_1024": 32788
+  },
+  "peak_rss_bytes": 2621440
+}

@@ -1,0 +1,98 @@
+# Large binary artifacts
+*.jar
+*.zip
+*.class
+*.jfr
+
+# DaCapo benchmark suite (downloaded data)
+dacapo-23.11-MR2-chopin/
+dacapo-23.11-MR2-chopin.jar
+dacapo-23.11-MR2-chopin.zip
+renaissance-gpl-0.16.1.jar
+
+# SPECjvm (large)
+SPECjvm2008/
+SPECjvm2008_1_01_setup.jar
+
+# Java metadata
+META-INF/
+org/
+
+# Local/editor state
+.DS_Store
+.cache/
+.claude/*.lock
+.pytest_cache/
+
+# CMake build directories
+build/
+build-release/
+build-*/
+Testing/
+
+# Build artifacts
+*.o
+*.dSYM/
+c-luindex/luindex
+c-luindex/luindex_*
+c-luindex/test_*_main
+c-lusearch/lusearch
+c-lusearch/lusearch_*
+c-lusearch/test_*_main
+c-sunflow/sunflow
+c-sunflow/sunflow_*
+c-sunflow/test_*_main
+c-xalan/xalan
+c-xalan/xalan_*
+c-xalan/test_*_main
+c-h2/h2
+c-h2/h2_*
+c-h2/test_*_main
+cpp-sunflow/cpp_sunflow_test_*
+cpp-luindex/cpp_luindex*
+cpp-lusearch/cpp_lusearch*
+
+# Data files (large, downloaded/generated)
+c-luindex/data/*
+!c-luindex/data/tokenizer_unit_corpus.txt
+c-luindex/index/
+c-lusearch/data/queries/
+c-sunflow/scratch/
+c-xalan/data/
+c-xalan/data_test/
+c-h2/scratch/
+
+# Test/scratch outputs
+*/scratch/
+scratch/
+*/__pycache__/
+__pycache__/
+
+# Lucene indexes (generated)
+c-luindex/lib/
+c-lusearch/lib/
+cpp-lusearch/test_fixtures/dacapo_small/
+
+# Generated golden refs (regenerated from Java)
+c-luindex/golden/
+c-lusearch/golden/
+c-xalan/golden/
+c-biojava/golden/biojava_large.out.gz
+c-lusearch/test_outputs/
+c-xalan/test_outputs/
+c-luindex/test_outputs/
+
+# Results (generated)
+results/
+graphs/
+oldstuff/
+
+# Local task transcripts
+20*-*.txt
+
+# Allocation fidelity capture artifacts (raw; JSON summaries are committed)
+perf_harness/results_alloc_fidelity/*.jfr
+perf_harness/results_alloc_fidelity/*.gc.log
+perf_harness/results_alloc_fidelity/*.stdout.txt
+perf_harness/results_alloc_fidelity/*.stderr.txt
+cpp-sunflow/cpp_sunflow

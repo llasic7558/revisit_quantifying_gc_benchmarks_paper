@@ -1,0 +1,8 @@
+1234.56,msec,task-clock,1234560000,100.00,1.000,CPUs utilized
+4500000000,,cycles,1234560000,100.00,3.645,GHz
+3200000000,,instructions,1234560000,100.00,0.71,insn per cycle
+85000000,,cache-references,1234560000,100.00,68.853,M/sec
+4200000,,cache-misses,1234560000,100.00,4.94,% of all cache refs
+12000,,page-faults,1234560000,100.00,9.720,/sec
+45,,context-switches,1234560000,100.00,0.036,/sec
+2,,cpu-migrations,1234560000,100.00,0.002,/sec

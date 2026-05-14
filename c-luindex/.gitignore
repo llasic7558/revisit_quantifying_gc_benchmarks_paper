@@ -1,0 +1,6 @@
+*.o
+luindex
+test_*_main
+data/*
+!data/tokenizer_unit_corpus.txt
+vendor/

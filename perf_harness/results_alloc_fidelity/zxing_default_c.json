@@ -1,0 +1,14 @@
+{
+  "benchmark": "zxing",
+  "size": "default",
+  "total_alloc_count": 1691432,
+  "total_alloc_bytes": 475491355,
+  "size_histogram": {
+    "le_16": 382268,
+    "17_64": 296959,
+    "65_256": 741786,
+    "257_1024": 263816,
+    "gt_1024": 6603
+  },
+  "peak_rss_bytes": 45600768
+}

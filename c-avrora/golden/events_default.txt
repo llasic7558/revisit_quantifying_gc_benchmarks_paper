@@ -1,0 +1,343 @@
+# c-avrora tier-B event stream v1 (Phase 1 best-effort)
+Node          Time   Event
+   0          2376  off off on  
+   0          2378  on  off on  
+   0          2380  on  on  on  
+   0          2422  on  on  off 
+   0          2424  off on  off 
+   0          2426  off off off 
+   0        450369  ----> 00.00.00.00.00.00.00.00.00.00.00.00.00.00.00.00.00.00.00.00.00.00.00.00.00.00.00.00.00.00.00.00.00.00.00.00.00.00.00.00.00.00.00.00.00.00.00.00.00.00.00.00.00.00.00.00.00.00.00.00.00.00.00.00.00.00.00  27.916 ms
+Node     sent (b/p)          recv (b/p)    corrupted (b)
+   0        67 / 1                0 / 0                0
+   1         0 / 0                0 / 0                0
+   2         0 / 0                0 / 0                0
+   3         0 / 0                0 / 0                0
+   4         0 / 0                0 / 0                0
+   5         0 / 0                0 / 0                0
+   6         0 / 0                0 / 0                0
+   7         0 / 0                0 / 0                0
+   8         0 / 0                0 / 0                0
+Num  Name        Invocations  Separation  Latency     Wakeup
+  1  RESET                 0                                    
+  2  INT0                  0                                    
+  3  INT1                  0                                    
+  4  INT2                  0                                    
+  5  INT3                  0                                    
+  6  INT4                  0                                    
+  7  INT5                  0                                    
+  8  INT6                  0                                    
+  9  INT7                  0                                    
+ 10  TIMER2 COMP           0                                    
+ 11  TIMER2 OVF            0                                    
+ 12  TIMER1 CAPT           0                                    
+ 13  TIMER1 COMPA          0                                    
+ 14  TIMER1 COMPB          0                                    
+ 15  TIMER1 OVF            0                                    
+ 16  TIMER0 COMP           0                                    
+ 17  TIMER0 OVF            0                                    
+ 18  SPI, STC             83  3058.0      13.831326   4.0       
+ 19  USART0, RX            0                                    
+ 20  USART0, UDRE          0                                    
+ 21  USART0, TX            0                                    
+ 22  ADC                   0                                    
+ 23  EE READY              0                                    
+ 24  ANALOG COMP           0                                    
+ 25  TIMER1 COMPC          0                                    
+ 26  TIMER3 CAPT           0                                    
+ 27  TIMER3 COMPA          0                                    
+ 28  TIMER3 COMPB          0                                    
+ 29  TIMER3 COMPC          0                                    
+ 30  TIMER3 OVF            0                                    
+ 31  USART1, RX            0                                    
+ 32  USART1, UDRE          0                                    
+ 33  USART1, TX            0                                    
+ 34  TWI                   0                                    
+ 35  SPM READY             0                                    
+Num  Name        Invocations  Separation  Latency     Wakeup
+  1  RESET                 0                                    
+  2  INT0                  0                                    
+  3  INT1                  0                                    
+  4  INT2                  0                                    
+  5  INT3                  0                                    
+  6  INT4                  0                                    
+  7  INT5                  0                                    
+  8  INT6                  0                                    
+  9  INT7                  0                                    
+ 10  TIMER2 COMP           0                                    
+ 11  TIMER2 OVF            0                                    
+ 12  TIMER1 CAPT           0                                    
+ 13  TIMER1 COMPA          0                                    
+ 14  TIMER1 COMPB          0                                    
+ 15  TIMER1 OVF            0                                    
+ 16  TIMER0 COMP           0                                    
+ 17  TIMER0 OVF            0                                    
+ 18  SPI, STC              0                                    
+ 19  USART0, RX            0                                    
+ 20  USART0, UDRE          0                                    
+ 21  USART0, TX            0                                    
+ 22  ADC                   0                                    
+ 23  EE READY              0                                    
+ 24  ANALOG COMP           0                                    
+ 25  TIMER1 COMPC          0                                    
+ 26  TIMER3 CAPT           0                                    
+ 27  TIMER3 COMPA          0                                    
+ 28  TIMER3 COMPB          0                                    
+ 29  TIMER3 COMPC          0                                    
+ 30  TIMER3 OVF            0                                    
+ 31  USART1, RX            0                                    
+ 32  USART1, UDRE          0                                    
+ 33  USART1, TX            0                                    
+ 34  TWI                   0                                    
+ 35  SPM READY             0                                    
+Num  Name        Invocations  Separation  Latency     Wakeup
+  1  RESET                 0                                    
+  2  INT0                  0                                    
+  3  INT1                  0                                    
+  4  INT2                  0                                    
+  5  INT3                  0                                    
+  6  INT4                  0                                    
+  7  INT5                  0                                    
+  8  INT6                  0                                    
+  9  INT7                  0                                    
+ 10  TIMER2 COMP           0                                    
+ 11  TIMER2 OVF            0                                    
+ 12  TIMER1 CAPT           0                                    
+ 13  TIMER1 COMPA          0                                    
+ 14  TIMER1 COMPB          0                                    
+ 15  TIMER1 OVF            0                                    
+ 16  TIMER0 COMP           0                                    
+ 17  TIMER0 OVF            0                                    
+ 18  SPI, STC              0                                    
+ 19  USART0, RX            0                                    
+ 20  USART0, UDRE          0                                    
+ 21  USART0, TX            0                                    
+ 22  ADC                   0                                    
+ 23  EE READY              0                                    
+ 24  ANALOG COMP           0                                    
+ 25  TIMER1 COMPC          0                                    
+ 26  TIMER3 CAPT           0                                    
+ 27  TIMER3 COMPA          0                                    
+ 28  TIMER3 COMPB          0                                    
+ 29  TIMER3 COMPC          0                                    
+ 30  TIMER3 OVF            0                                    
+ 31  USART1, RX            0                                    
+ 32  USART1, UDRE          0                                    
+ 33  USART1, TX            0                                    
+ 34  TWI                   0                                    
+ 35  SPM READY             0                                    
+Num  Name        Invocations  Separation  Latency     Wakeup
+  1  RESET                 0                                    
+  2  INT0                  0                                    
+  3  INT1                  0                                    
+  4  INT2                  0                                    
+  5  INT3                  0                                    
+  6  INT4                  0                                    
+  7  INT5                  0                                    
+  8  INT6                  0                                    
+  9  INT7                  0                                    
+ 10  TIMER2 COMP           0                                    
+ 11  TIMER2 OVF            0                                    
+ 12  TIMER1 CAPT           0                                    
+ 13  TIMER1 COMPA          0                                    
+ 14  TIMER1 COMPB          0                                    
+ 15  TIMER1 OVF            0                                    
+ 16  TIMER0 COMP           0                                    
+ 17  TIMER0 OVF            0                                    
+ 18  SPI, STC              0                                    
+ 19  USART0, RX            0                                    
+ 20  USART0, UDRE          0                                    
+ 21  USART0, TX            0                                    
+ 22  ADC                   0                                    
+ 23  EE READY              0                                    
+ 24  ANALOG COMP           0                                    
+ 25  TIMER1 COMPC          0                                    
+ 26  TIMER3 CAPT           0                                    
+ 27  TIMER3 COMPA          0                                    
+ 28  TIMER3 COMPB          0                                    
+ 29  TIMER3 COMPC          0                                    
+ 30  TIMER3 OVF            0                                    
+ 31  USART1, RX            0                                    
+ 32  USART1, UDRE          0                                    
+ 33  USART1, TX            0                                    
+ 34  TWI                   0                                    
+ 35  SPM READY             0                                    
+Num  Name        Invocations  Separation  Latency     Wakeup
+  1  RESET                 0                                    
+  2  INT0                  0                                    
+  3  INT1                  0                                    
+  4  INT2                  0                                    
+  5  INT3                  0                                    
+  6  INT4                  0                                    
+  7  INT5                  0                                    
+  8  INT6                  0                                    
+  9  INT7                  0                                    
+ 10  TIMER2 COMP           0                                    
+ 11  TIMER2 OVF            0                                    
+ 12  TIMER1 CAPT           0                                    
+ 13  TIMER1 COMPA          0                                    
+ 14  TIMER1 COMPB          0                                    
+ 15  TIMER1 OVF            0                                    
+ 16  TIMER0 COMP           0                                    
+ 17  TIMER0 OVF            0                                    
+ 18  SPI, STC              0                                    
+ 19  USART0, RX            0                                    
+ 20  USART0, UDRE          0                                    
+ 21  USART0, TX            0                                    
+ 22  ADC                   0                                    
+ 23  EE READY              0                                    
+ 24  ANALOG COMP           0                                    
+ 25  TIMER1 COMPC          0                                    
+ 26  TIMER3 CAPT           0                                    
+ 27  TIMER3 COMPA          0                                    
+ 28  TIMER3 COMPB          0                                    
+ 29  TIMER3 COMPC          0                                    
+ 30  TIMER3 OVF            0                                    
+ 31  USART1, RX            0                                    
+ 32  USART1, UDRE          0                                    
+ 33  USART1, TX            0                                    
+ 34  TWI                   0                                    
+ 35  SPM READY             0                                    
+Num  Name        Invocations  Separation  Latency     Wakeup
+  1  RESET                 0                                    
+  2  INT0                  0                                    
+  3  INT1                  0                                    
+  4  INT2                  0                                    
+  5  INT3                  0                                    
+  6  INT4                  0                                    
+  7  INT5                  0                                    
+  8  INT6                  0                                    
+  9  INT7                  0                                    
+ 10  TIMER2 COMP           0                                    
+ 11  TIMER2 OVF            0                                    
+ 12  TIMER1 CAPT           0                                    
+ 13  TIMER1 COMPA          0                                    
+ 14  TIMER1 COMPB          0                                    
+ 15  TIMER1 OVF            0                                    
+ 16  TIMER0 COMP           0                                    
+ 17  TIMER0 OVF            0                                    
+ 18  SPI, STC              0                                    
+ 19  USART0, RX            0                                    
+ 20  USART0, UDRE          0                                    
+ 21  USART0, TX            0                                    
+ 22  ADC                   0                                    
+ 23  EE READY              0                                    
+ 24  ANALOG COMP           0                                    
+ 25  TIMER1 COMPC          0                                    
+ 26  TIMER3 CAPT           0                                    
+ 27  TIMER3 COMPA          0                                    
+ 28  TIMER3 COMPB          0                                    
+ 29  TIMER3 COMPC          0                                    
+ 30  TIMER3 OVF            0                                    
+ 31  USART1, RX            0                                    
+ 32  USART1, UDRE          0                                    
+ 33  USART1, TX            0                                    
+ 34  TWI                   0                                    
+ 35  SPM READY             0                                    
+Num  Name        Invocations  Separation  Latency     Wakeup
+  1  RESET                 0                                    
+  2  INT0                  0                                    
+  3  INT1                  0                                    
+  4  INT2                  0                                    
+  5  INT3                  0                                    
+  6  INT4                  0                                    
+  7  INT5                  0                                    
+  8  INT6                  0                                    
+  9  INT7                  0                                    
+ 10  TIMER2 COMP           0                                    
+ 11  TIMER2 OVF            0                                    
+ 12  TIMER1 CAPT           0                                    
+ 13  TIMER1 COMPA          0                                    
+ 14  TIMER1 COMPB          0                                    
+ 15  TIMER1 OVF            0                                    
+ 16  TIMER0 COMP           0                                    
+ 17  TIMER0 OVF            0                                    
+ 18  SPI, STC              0                                    
+ 19  USART0, RX            0                                    
+ 20  USART0, UDRE          0                                    
+ 21  USART0, TX            0                                    
+ 22  ADC                   0                                    
+ 23  EE READY              0                                    
+ 24  ANALOG COMP           0                                    
+ 25  TIMER1 COMPC          0                                    
+ 26  TIMER3 CAPT           0                                    
+ 27  TIMER3 COMPA          0                                    
+ 28  TIMER3 COMPB          0                                    
+ 29  TIMER3 COMPC          0                                    
+ 30  TIMER3 OVF            0                                    
+ 31  USART1, RX            0                                    
+ 32  USART1, UDRE          0                                    
+ 33  USART1, TX            0                                    
+ 34  TWI                   0                                    
+ 35  SPM READY             0                                    
+Num  Name        Invocations  Separation  Latency     Wakeup
+  1  RESET                 0                                    
+  2  INT0                  0                                    
+  3  INT1                  0                                    
+  4  INT2                  0                                    
+  5  INT3                  0                                    
+  6  INT4                  0                                    
+  7  INT5                  0                                    
+  8  INT6                  0                                    
+  9  INT7                  0                                    
+ 10  TIMER2 COMP           0                                    
+ 11  TIMER2 OVF            0                                    
+ 12  TIMER1 CAPT           0                                    
+ 13  TIMER1 COMPA          0                                    
+ 14  TIMER1 COMPB          0                                    
+ 15  TIMER1 OVF            0                                    
+ 16  TIMER0 COMP           0                                    
+ 17  TIMER0 OVF            0                                    
+ 18  SPI, STC              0                                    
+ 19  USART0, RX            0                                    
+ 20  USART0, UDRE          0                                    
+ 21  USART0, TX            0                                    
+ 22  ADC                   0                                    
+ 23  EE READY              0                                    
+ 24  ANALOG COMP           0                                    
+ 25  TIMER1 COMPC          0                                    
+ 26  TIMER3 CAPT           0                                    
+ 27  TIMER3 COMPA          0                                    
+ 28  TIMER3 COMPB          0                                    
+ 29  TIMER3 COMPC          0                                    
+ 30  TIMER3 OVF            0                                    
+ 31  USART1, RX            0                                    
+ 32  USART1, UDRE          0                                    
+ 33  USART1, TX            0                                    
+ 34  TWI                   0                                    
+ 35  SPM READY             0                                    
+Num  Name        Invocations  Separation  Latency     Wakeup
+  1  RESET                 0                                    
+  2  INT0                  0                                    
+  3  INT1                  0                                    
+  4  INT2                  0                                    
+  5  INT3                  0                                    
+  6  INT4                  0                                    
+  7  INT5                  0                                    
+  8  INT6                  0                                    
+  9  INT7                  0                                    
+ 10  TIMER2 COMP           0                                    
+ 11  TIMER2 OVF            0                                    
+ 12  TIMER1 CAPT           0                                    
+ 13  TIMER1 COMPA          0                                    
+ 14  TIMER1 COMPB          0                                    
+ 15  TIMER1 OVF            0                                    
+ 16  TIMER0 COMP           0                                    
+ 17  TIMER0 OVF            0                                    
+ 18  SPI, STC              0                                    
+ 19  USART0, RX            0                                    
+ 20  USART0, UDRE          0                                    
+ 21  USART0, TX            0                                    
+ 22  ADC                   0                                    
+ 23  EE READY              0                                    
+ 24  ANALOG COMP           0                                    
+ 25  TIMER1 COMPC          0                                    
+ 26  TIMER3 CAPT           0                                    
+ 27  TIMER3 COMPA          0                                    
+ 28  TIMER3 COMPB          0                                    
+ 29  TIMER3 COMPC          0                                    
+ 30  TIMER3 OVF            0                                    
+ 31  USART1, RX            0                                    
+ 32  USART1, UDRE          0                                    
+ 33  USART1, TX            0                                    
+ 34  TWI                   0                                    
+ 35  SPM READY             0                                    

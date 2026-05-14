@@ -1,0 +1,312 @@
+SEGMENT _0 maxDoc=5 codec=Lucene95
+FIELD _0 contents
+TERM _0 contents apple docFreq=1
+POSTING _0 contents apple doc=0 freq=1 pos=[0]
+TERM _0 contents banana docFreq=1
+POSTING _0 contents banana doc=0 freq=1 pos=[1]
+TERM _0 contents cherry docFreq=1
+POSTING _0 contents cherry doc=0 freq=1 pos=[2]
+TERM _0 contents date docFreq=1
+POSTING _0 contents date doc=0 freq=1 pos=[3]
+TERM _0 contents elderberry docFreq=1
+POSTING _0 contents elderberry doc=0 freq=1 pos=[4]
+TERM _0 contents fig docFreq=1
+POSTING _0 contents fig doc=1 freq=1 pos=[0]
+TERM _0 contents grape docFreq=1
+POSTING _0 contents grape doc=1 freq=1 pos=[1]
+TERM _0 contents honeydew docFreq=1
+POSTING _0 contents honeydew doc=1 freq=1 pos=[2]
+TERM _0 contents iceberg docFreq=1
+POSTING _0 contents iceberg doc=1 freq=1 pos=[3]
+TERM _0 contents jackfruit docFreq=1
+POSTING _0 contents jackfruit doc=1 freq=1 pos=[4]
+TERM _0 contents kiwi docFreq=1
+POSTING _0 contents kiwi doc=2 freq=1 pos=[0]
+TERM _0 contents lemon docFreq=1
+POSTING _0 contents lemon doc=2 freq=1 pos=[1]
+TERM _0 contents mango docFreq=1
+POSTING _0 contents mango doc=2 freq=1 pos=[2]
+TERM _0 contents nectarine docFreq=1
+POSTING _0 contents nectarine doc=2 freq=1 pos=[3]
+TERM _0 contents orange docFreq=1
+POSTING _0 contents orange doc=2 freq=1 pos=[4]
+TERM _0 contents papaya docFreq=1
+POSTING _0 contents papaya doc=3 freq=1 pos=[0]
+TERM _0 contents quince docFreq=1
+POSTING _0 contents quince doc=3 freq=1 pos=[1]
+TERM _0 contents raspberry docFreq=1
+POSTING _0 contents raspberry doc=3 freq=1 pos=[2]
+TERM _0 contents strawberry docFreq=1
+POSTING _0 contents strawberry doc=3 freq=1 pos=[3]
+TERM _0 contents tangerine docFreq=1
+POSTING _0 contents tangerine doc=3 freq=1 pos=[4]
+TERM _0 contents ugli docFreq=1
+POSTING _0 contents ugli doc=4 freq=1 pos=[0]
+TERM _0 contents vanilla docFreq=1
+POSTING _0 contents vanilla doc=4 freq=1 pos=[1]
+TERM _0 contents watermelon docFreq=1
+POSTING _0 contents watermelon doc=4 freq=1 pos=[2]
+TERM _0 contents ximenia docFreq=1
+POSTING _0 contents ximenia doc=4 freq=1 pos=[3]
+TERM _0 contents yuzu docFreq=1
+POSTING _0 contents yuzu doc=4 freq=1 pos=[4]
+FIELD _0 path
+TERM _0 path doc1 docFreq=1
+POSTING _0 path doc1 doc=0 freq=1 pos=[]
+TERM _0 path doc2 docFreq=1
+POSTING _0 path doc2 doc=1 freq=1 pos=[]
+TERM _0 path doc3 docFreq=1
+POSTING _0 path doc3 doc=2 freq=1 pos=[]
+TERM _0 path doc4 docFreq=1
+POSTING _0 path doc4 doc=3 freq=1 pos=[]
+TERM _0 path doc5 docFreq=1
+POSTING _0 path doc5 doc=4 freq=1 pos=[]
+STORED _0 0 contents STRING apple banana cherry date elderberry
+STORED _0 0 path STRING doc1
+STORED _0 1 contents STRING fig grape honeydew iceberg jackfruit
+STORED _0 1 path STRING doc2
+STORED _0 2 contents STRING kiwi lemon mango nectarine orange
+STORED _0 2 path STRING doc3
+STORED _0 3 contents STRING papaya quince raspberry strawberry tangerine
+STORED _0 3 path STRING doc4
+STORED _0 4 contents STRING ugli vanilla watermelon ximenia yuzu
+STORED _0 4 path STRING doc5
+NORM _0 contents 0 5
+NORM _0 contents 1 5
+NORM _0 contents 2 5
+NORM _0 contents 3 5
+NORM _0 contents 4 5
+SEGMENT _1 maxDoc=5 codec=Lucene95
+FIELD _1 contents
+TERM _1 contents apple docFreq=1
+POSTING _1 contents apple doc=0 freq=1 pos=[1]
+TERM _1 contents banana docFreq=1
+POSTING _1 contents banana doc=0 freq=1 pos=[2]
+TERM _1 contents cherry docFreq=1
+POSTING _1 contents cherry doc=0 freq=1 pos=[3]
+TERM _1 contents date docFreq=1
+POSTING _1 contents date doc=0 freq=1 pos=[4]
+TERM _1 contents elderberry docFreq=1
+POSTING _1 contents elderberry doc=1 freq=1 pos=[0]
+TERM _1 contents fig docFreq=1
+POSTING _1 contents fig doc=1 freq=1 pos=[1]
+TERM _1 contents grape docFreq=1
+POSTING _1 contents grape doc=1 freq=1 pos=[2]
+TERM _1 contents honeydew docFreq=1
+POSTING _1 contents honeydew doc=1 freq=1 pos=[3]
+TERM _1 contents iceberg docFreq=1
+POSTING _1 contents iceberg doc=1 freq=1 pos=[4]
+TERM _1 contents jackfruit docFreq=1
+POSTING _1 contents jackfruit doc=2 freq=1 pos=[0]
+TERM _1 contents kiwi docFreq=1
+POSTING _1 contents kiwi doc=2 freq=1 pos=[1]
+TERM _1 contents lemon docFreq=1
+POSTING _1 contents lemon doc=2 freq=1 pos=[2]
+TERM _1 contents mango docFreq=1
+POSTING _1 contents mango doc=2 freq=1 pos=[3]
+TERM _1 contents nectarine docFreq=1
+POSTING _1 contents nectarine doc=2 freq=1 pos=[4]
+TERM _1 contents orange docFreq=1
+POSTING _1 contents orange doc=3 freq=1 pos=[0]
+TERM _1 contents papaya docFreq=1
+POSTING _1 contents papaya doc=3 freq=1 pos=[1]
+TERM _1 contents quince docFreq=1
+POSTING _1 contents quince doc=3 freq=1 pos=[2]
+TERM _1 contents raspberry docFreq=1
+POSTING _1 contents raspberry doc=3 freq=1 pos=[3]
+TERM _1 contents strawberry docFreq=1
+POSTING _1 contents strawberry doc=3 freq=1 pos=[4]
+TERM _1 contents tangerine docFreq=1
+POSTING _1 contents tangerine doc=4 freq=1 pos=[0]
+TERM _1 contents ugli docFreq=1
+POSTING _1 contents ugli doc=4 freq=1 pos=[1]
+TERM _1 contents vanilla docFreq=1
+POSTING _1 contents vanilla doc=4 freq=1 pos=[2]
+TERM _1 contents watermelon docFreq=1
+POSTING _1 contents watermelon doc=4 freq=1 pos=[3]
+TERM _1 contents ximenia docFreq=1
+POSTING _1 contents ximenia doc=4 freq=1 pos=[4]
+TERM _1 contents zucchini docFreq=1
+POSTING _1 contents zucchini doc=0 freq=1 pos=[0]
+FIELD _1 path
+TERM _1 path doc10 docFreq=1
+POSTING _1 path doc10 doc=4 freq=1 pos=[]
+TERM _1 path doc6 docFreq=1
+POSTING _1 path doc6 doc=0 freq=1 pos=[]
+TERM _1 path doc7 docFreq=1
+POSTING _1 path doc7 doc=1 freq=1 pos=[]
+TERM _1 path doc8 docFreq=1
+POSTING _1 path doc8 doc=2 freq=1 pos=[]
+TERM _1 path doc9 docFreq=1
+POSTING _1 path doc9 doc=3 freq=1 pos=[]
+STORED _1 0 contents STRING zucchini apple banana cherry date
+STORED _1 0 path STRING doc6
+STORED _1 1 contents STRING elderberry fig grape honeydew iceberg
+STORED _1 1 path STRING doc7
+STORED _1 2 contents STRING jackfruit kiwi lemon mango nectarine
+STORED _1 2 path STRING doc8
+STORED _1 3 contents STRING orange papaya quince raspberry strawberry
+STORED _1 3 path STRING doc9
+STORED _1 4 contents STRING tangerine ugli vanilla watermelon ximenia
+STORED _1 4 path STRING doc10
+NORM _1 contents 0 5
+NORM _1 contents 1 5
+NORM _1 contents 2 5
+NORM _1 contents 3 5
+NORM _1 contents 4 5
+SEGMENT _2 maxDoc=5 codec=Lucene95
+FIELD _2 contents
+TERM _2 contents apple docFreq=1
+POSTING _2 contents apple doc=0 freq=1 pos=[2]
+TERM _2 contents banana docFreq=1
+POSTING _2 contents banana doc=0 freq=1 pos=[3]
+TERM _2 contents cherry docFreq=1
+POSTING _2 contents cherry doc=0 freq=1 pos=[4]
+TERM _2 contents date docFreq=1
+POSTING _2 contents date doc=1 freq=1 pos=[0]
+TERM _2 contents elderberry docFreq=1
+POSTING _2 contents elderberry doc=1 freq=1 pos=[1]
+TERM _2 contents fig docFreq=1
+POSTING _2 contents fig doc=1 freq=1 pos=[2]
+TERM _2 contents grape docFreq=1
+POSTING _2 contents grape doc=1 freq=1 pos=[3]
+TERM _2 contents honeydew docFreq=1
+POSTING _2 contents honeydew doc=1 freq=1 pos=[4]
+TERM _2 contents iceberg docFreq=1
+POSTING _2 contents iceberg doc=2 freq=1 pos=[0]
+TERM _2 contents jackfruit docFreq=1
+POSTING _2 contents jackfruit doc=2 freq=1 pos=[1]
+TERM _2 contents kiwi docFreq=1
+POSTING _2 contents kiwi doc=2 freq=1 pos=[2]
+TERM _2 contents lemon docFreq=1
+POSTING _2 contents lemon doc=2 freq=1 pos=[3]
+TERM _2 contents mango docFreq=1
+POSTING _2 contents mango doc=2 freq=1 pos=[4]
+TERM _2 contents nectarine docFreq=1
+POSTING _2 contents nectarine doc=3 freq=1 pos=[0]
+TERM _2 contents orange docFreq=1
+POSTING _2 contents orange doc=3 freq=1 pos=[1]
+TERM _2 contents papaya docFreq=1
+POSTING _2 contents papaya doc=3 freq=1 pos=[2]
+TERM _2 contents quince docFreq=1
+POSTING _2 contents quince doc=3 freq=1 pos=[3]
+TERM _2 contents raspberry docFreq=1
+POSTING _2 contents raspberry doc=3 freq=1 pos=[4]
+TERM _2 contents strawberry docFreq=1
+POSTING _2 contents strawberry doc=4 freq=1 pos=[0]
+TERM _2 contents tangerine docFreq=1
+POSTING _2 contents tangerine doc=4 freq=1 pos=[1]
+TERM _2 contents ugli docFreq=1
+POSTING _2 contents ugli doc=4 freq=1 pos=[2]
+TERM _2 contents vanilla docFreq=1
+POSTING _2 contents vanilla doc=4 freq=1 pos=[3]
+TERM _2 contents watermelon docFreq=1
+POSTING _2 contents watermelon doc=4 freq=1 pos=[4]
+TERM _2 contents yuzu docFreq=1
+POSTING _2 contents yuzu doc=0 freq=1 pos=[0]
+TERM _2 contents zucchini docFreq=1
+POSTING _2 contents zucchini doc=0 freq=1 pos=[1]
+FIELD _2 path
+TERM _2 path doc11 docFreq=1
+POSTING _2 path doc11 doc=0 freq=1 pos=[]
+TERM _2 path doc12 docFreq=1
+POSTING _2 path doc12 doc=1 freq=1 pos=[]
+TERM _2 path doc13 docFreq=1
+POSTING _2 path doc13 doc=2 freq=1 pos=[]
+TERM _2 path doc14 docFreq=1
+POSTING _2 path doc14 doc=3 freq=1 pos=[]
+TERM _2 path doc15 docFreq=1
+POSTING _2 path doc15 doc=4 freq=1 pos=[]
+STORED _2 0 contents STRING yuzu zucchini apple banana cherry
+STORED _2 0 path STRING doc11
+STORED _2 1 contents STRING date elderberry fig grape honeydew
+STORED _2 1 path STRING doc12
+STORED _2 2 contents STRING iceberg jackfruit kiwi lemon mango
+STORED _2 2 path STRING doc13
+STORED _2 3 contents STRING nectarine orange papaya quince raspberry
+STORED _2 3 path STRING doc14
+STORED _2 4 contents STRING strawberry tangerine ugli vanilla watermelon
+STORED _2 4 path STRING doc15
+NORM _2 contents 0 5
+NORM _2 contents 1 5
+NORM _2 contents 2 5
+NORM _2 contents 3 5
+NORM _2 contents 4 5
+SEGMENT _3 maxDoc=5 codec=Lucene95
+FIELD _3 contents
+TERM _3 contents apple docFreq=1
+POSTING _3 contents apple doc=0 freq=1 pos=[3]
+TERM _3 contents banana docFreq=1
+POSTING _3 contents banana doc=0 freq=1 pos=[4]
+TERM _3 contents cherry docFreq=1
+POSTING _3 contents cherry doc=1 freq=1 pos=[0]
+TERM _3 contents date docFreq=1
+POSTING _3 contents date doc=1 freq=1 pos=[1]
+TERM _3 contents elderberry docFreq=1
+POSTING _3 contents elderberry doc=1 freq=1 pos=[2]
+TERM _3 contents fig docFreq=1
+POSTING _3 contents fig doc=1 freq=1 pos=[3]
+TERM _3 contents grape docFreq=1
+POSTING _3 contents grape doc=1 freq=1 pos=[4]
+TERM _3 contents honeydew docFreq=1
+POSTING _3 contents honeydew doc=2 freq=1 pos=[0]
+TERM _3 contents iceberg docFreq=1
+POSTING _3 contents iceberg doc=2 freq=1 pos=[1]
+TERM _3 contents jackfruit docFreq=1
+POSTING _3 contents jackfruit doc=2 freq=1 pos=[2]
+TERM _3 contents kiwi docFreq=1
+POSTING _3 contents kiwi doc=2 freq=1 pos=[3]
+TERM _3 contents lemon docFreq=1
+POSTING _3 contents lemon doc=2 freq=1 pos=[4]
+TERM _3 contents mango docFreq=1
+POSTING _3 contents mango doc=3 freq=1 pos=[0]
+TERM _3 contents nectarine docFreq=1
+POSTING _3 contents nectarine doc=3 freq=1 pos=[1]
+TERM _3 contents orange docFreq=1
+POSTING _3 contents orange doc=3 freq=1 pos=[2]
+TERM _3 contents papaya docFreq=1
+POSTING _3 contents papaya doc=3 freq=1 pos=[3]
+TERM _3 contents quince docFreq=1
+POSTING _3 contents quince doc=3 freq=1 pos=[4]
+TERM _3 contents raspberry docFreq=1
+POSTING _3 contents raspberry doc=4 freq=1 pos=[0]
+TERM _3 contents strawberry docFreq=1
+POSTING _3 contents strawberry doc=4 freq=1 pos=[1]
+TERM _3 contents tangerine docFreq=1
+POSTING _3 contents tangerine doc=4 freq=1 pos=[2]
+TERM _3 contents ugli docFreq=1
+POSTING _3 contents ugli doc=4 freq=1 pos=[3]
+TERM _3 contents vanilla docFreq=1
+POSTING _3 contents vanilla doc=4 freq=1 pos=[4]
+TERM _3 contents ximenia docFreq=1
+POSTING _3 contents ximenia doc=0 freq=1 pos=[0]
+TERM _3 contents yuzu docFreq=1
+POSTING _3 contents yuzu doc=0 freq=1 pos=[1]
+TERM _3 contents zucchini docFreq=1
+POSTING _3 contents zucchini doc=0 freq=1 pos=[2]
+FIELD _3 path
+TERM _3 path doc16 docFreq=1
+POSTING _3 path doc16 doc=0 freq=1 pos=[]
+TERM _3 path doc17 docFreq=1
+POSTING _3 path doc17 doc=1 freq=1 pos=[]
+TERM _3 path doc18 docFreq=1
+POSTING _3 path doc18 doc=2 freq=1 pos=[]
+TERM _3 path doc19 docFreq=1
+POSTING _3 path doc19 doc=3 freq=1 pos=[]
+TERM _3 path doc20 docFreq=1
+POSTING _3 path doc20 doc=4 freq=1 pos=[]
+STORED _3 0 contents STRING ximenia yuzu zucchini apple banana
+STORED _3 0 path STRING doc16
+STORED _3 1 contents STRING cherry date elderberry fig grape
+STORED _3 1 path STRING doc17
+STORED _3 2 contents STRING honeydew iceberg jackfruit kiwi lemon
+STORED _3 2 path STRING doc18
+STORED _3 3 contents STRING mango nectarine orange papaya quince
+STORED _3 3 path STRING doc19
+STORED _3 4 contents STRING raspberry strawberry tangerine ugli vanilla
+STORED _3 4 path STRING doc20
+NORM _3 contents 0 5
+NORM _3 contents 1 5
+NORM _3 contents 2 5
+NORM _3 contents 3 5
+NORM _3 contents 4 5

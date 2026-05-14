@@ -1,0 +1,30 @@
+Hamlet	NULL	To be or not to be that is the question
+Hamlet	NULL	Whether tis nobler in the mind to suffer
+Hamlet	NULL	The slings and arrows of outrageous fortune
+Hamlet	NULL	Or to take arms against a sea of troubles
+Hamlet	NULL	And by opposing end them
+Romeo	NULL	What light through yonder window breaks
+Romeo	NULL	It is the East and Juliet is the sun
+Romeo	NULL	Arise fair sun and kill the envious moon
+Romeo	NULL	Who is already sick and pale with grief
+Macbeth	NULL	Double double toil and trouble
+Macbeth	NULL	Fire burn and cauldron bubble
+Macbeth	NULL	Fillet of a fenny snake
+Macbeth	NULL	In the cauldron boil and bake
+Othello	NULL	She loved me for the dangers I had passed
+Othello	NULL	And I loved her that she did pity them
+Othello	NULL	This only is the witchcraft I have used
+KingLear	NULL	Howl howl howl howl O you are men of stones
+KingLear	NULL	Had I your tongues and eyes I would use them
+KingLear	NULL	So should a murderer look
+Tempest	NULL	We are such stuff as dreams are made on
+Tempest	NULL	And our little life is rounded with a sleep
+Tempest	NULL	Full fathom five thy father lies
+Tempest	NULL	Of his bones are coral made
+Tempest	NULL	Those are pearls that were his eyes
+MerchantVenice	NULL	The quality of mercy is not strained
+MerchantVenice	NULL	It droppeth as the gentle rain from heaven
+MerchantVenice	NULL	Upon the place beneath it is twice blessed
+MerchantVenice	NULL	It blesseth him that gives and him that takes
+MidsummerNight	NULL	Lord what fools these mortals be
+MidsummerNight	NULL	The course of true love never did run smooth

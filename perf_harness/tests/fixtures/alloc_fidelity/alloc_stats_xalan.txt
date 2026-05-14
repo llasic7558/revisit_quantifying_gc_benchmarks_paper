@@ -1,0 +1,23 @@
+Summary:
+  Size:       default
+  Iterations: 1
+  Threads:    1
+  Reps:       1
+  XML files:  17
+  Transforms: 17
+  Templates:  135
+  Total time: 4.900 seconds
+
+Allocation Statistics:
+  malloc calls: 9234567
+  free calls:   9234000
+  total bytes:  582345678 (555.37 MB)
+  Size distribution:
+       0-16 bytes: 4567890 allocations
+      17-32 bytes: 1111110 allocations
+      33-64 bytes: 1111111 allocations
+      65-128 bytes: 432154 allocations
+      129-256 bytes: 432154 allocations
+      257-512 bytes: 143210 allocations
+      513-1024 bytes: 143209 allocations
+      1025+ bytes: 293729 allocations

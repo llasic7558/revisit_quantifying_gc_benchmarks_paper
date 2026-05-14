@@ -1,0 +1,22 @@
+# Build artifacts
+*.o
+*.dSYM/
+fop
+fop_mimalloc
+fop_jemalloc
+fop_tcmalloc
+test_xml_parser_main
+test_fo_tree_main
+test_properties_main
+test_layout_inline_main
+test_layout_table_main
+test_fonts_afm_main
+test_pdf_writer_main
+test_svg_main
+test_image_main
+
+# Runtime output
+scratch/*.pdf
+
+# Symlink created by `make setup-data` — points to ../dacapo-.../dat/fop
+data

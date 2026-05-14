@@ -1,0 +1,24 @@
+=== Allocation Profile Comparison: sunflow ===
+                                      C           Java    Ratio
+Total allocations:                   26      1,186,885    0.00x
+Total bytes:                    550,032     33,754,564    0.02x
+
+Size distribution (C):
+        0-16:            3 ( 11.5%)
+       17-64:            4 ( 15.4%)
+        257+:           16 ( 61.5%)
+      65-256:            3 ( 11.5%)
+
+C Structural Advantages:
+  - Vec3 and Ray are stack-allocated (zero heap allocs vs ~1.2M in Java)
+  - HitRecord on stack vs heap-allocated in Java
+  - BVH nodes in flat array vs Java linked objects
+  - Framebuffer: single malloc(w*h*3) vs Java BufferedImage arrays
+  - No object headers on any math types (saves 16 bytes each)
+
+Operation Counters:
+  bvh_nodes_traversed           : C=     518,454  Java=     518,454  ratio=1.000
+  pixels_shaded                 : C=       1,024  Java=       1,024  ratio=1.000
+  ray_sphere_tests              : C=      18,604  Java=      18,604  ratio=1.000
+  ray_triangle_tests            : C=     184,554  Java=     184,554  ratio=1.000
+  rays_cast                     : C=       4,906  Java=       4,906  ratio=1.000

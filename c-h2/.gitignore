@@ -1,0 +1,16 @@
+# Build artifacts
+*.o
+h2
+h2_tcmalloc
+h2_mimalloc
+h2_jemalloc
+test_btree_main
+test_schema_main
+test_transactions_main
+
+# Generated files
+scratch/
+golden/
+test_outputs/
+__pycache__/
+*.class

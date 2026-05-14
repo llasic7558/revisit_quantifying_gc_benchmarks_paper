@@ -1,0 +1,16 @@
+{
+  "recording": {
+    "events": [
+      {"type": "jdk.ObjectAllocationOutsideTLAB", "values": {"startTime": "00:00:00.001", "eventThread": {"javaName": "main"}, "objectClass": {"name": "java.lang.String"}, "allocationSize": 16}},
+      {"type": "jdk.ObjectAllocationOutsideTLAB", "values": {"startTime": "00:00:00.002", "eventThread": {"javaName": "main"}, "objectClass": {"name": "java.lang.String"}, "allocationSize": 16}},
+      {"type": "jdk.ObjectAllocationOutsideTLAB", "values": {"startTime": "00:00:00.003", "eventThread": {"javaName": "main"}, "objectClass": {"name": "java.lang.String"}, "allocationSize": 32}},
+      {"type": "jdk.ObjectAllocationOutsideTLAB", "values": {"startTime": "00:00:00.004", "eventThread": {"javaName": "main"}, "objectClass": {"name": "[C"}, "allocationSize": 64}},
+      {"type": "jdk.ObjectAllocationOutsideTLAB", "values": {"startTime": "00:00:00.005", "eventThread": {"javaName": "main"}, "objectClass": {"name": "[C"}, "allocationSize": 128}},
+      {"type": "jdk.ObjectAllocationOutsideTLAB", "values": {"startTime": "00:00:00.006", "eventThread": {"javaName": "main"}, "objectClass": {"name": "[C"}, "allocationSize": 256}},
+      {"type": "jdk.ObjectAllocationOutsideTLAB", "values": {"startTime": "00:00:00.007", "eventThread": {"javaName": "main"}, "objectClass": {"name": "java.util.HashMap$Node"}, "allocationSize": 512}},
+      {"type": "jdk.ObjectAllocationOutsideTLAB", "values": {"startTime": "00:00:00.008", "eventThread": {"javaName": "main"}, "objectClass": {"name": "java.util.HashMap$Node"}, "allocationSize": 1024}},
+      {"type": "jdk.ObjectAllocationOutsideTLAB", "values": {"startTime": "00:00:00.009", "eventThread": {"javaName": "main"}, "objectClass": {"name": "org.dom.Element"}, "allocationSize": 2048}},
+      {"type": "jdk.ObjectAllocationOutsideTLAB", "values": {"startTime": "00:00:00.010", "eventThread": {"javaName": "main"}, "objectClass": {"name": "org.dom.Element"}, "allocationSize": 4096}}
+    ]
+  }
+}

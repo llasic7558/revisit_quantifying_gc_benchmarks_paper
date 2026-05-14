@@ -1,0 +1,15 @@
+1	d	Hello, world!
+2	d	don't stop 3.14 1,000 foo-bar foo_bar
+3	d	café naïve résumé
+4	d	חַיִּים 'shalom' WB7a
+5	d	สวัสดีครับ
+6	d	東京 大阪 京都
+7	d	ひらがな カタカナシーケンス
+8	d	한국어 테스트
+9	d	한국어foo promote to ALPHANUM
+10	d	Good morning 🌞 flag 🇺🇸 keycap 1️⃣ and ©®™
+11	d	Surrogate 𐀀 𐀁 CJK 𠀀
+12	d	Combining á é ó
+13	d	AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA truncate-255
+14	d	Email foo@bar.com URL https://example.com
+15	d	Numbers: 10 100 1.5 3,14 1_000_000

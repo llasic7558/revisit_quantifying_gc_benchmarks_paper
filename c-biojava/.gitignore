@@ -1,0 +1,12 @@
+*.o
+biojava
+biojava_mimalloc
+biojava_jemalloc
+biojava_tcmalloc
+test_*_main
+!test_*_main.c
+*.class
+scratch/*
+!scratch/.gitkeep
+data/*
+!data/.gitkeep

@@ -1,0 +1,36 @@
+SEGMENT _0 maxDoc=3 codec=Lucene95
+FIELD _0 contents
+TERM _0 contents brown docFreq=2
+POSTING _0 contents brown doc=0 freq=1 pos=[2]
+POSTING _0 contents brown doc=2 freq=1 pos=[1]
+TERM _0 contents dog docFreq=2
+POSTING _0 contents dog doc=1 freq=1 pos=[2]
+POSTING _0 contents dog doc=2 freq=1 pos=[4]
+TERM _0 contents fox docFreq=2
+POSTING _0 contents fox doc=0 freq=1 pos=[3]
+POSTING _0 contents fox doc=2 freq=1 pos=[3]
+TERM _0 contents lazy docFreq=2
+POSTING _0 contents lazy doc=1 freq=1 pos=[1]
+POSTING _0 contents lazy doc=2 freq=1 pos=[2]
+TERM _0 contents quick docFreq=2
+POSTING _0 contents quick doc=0 freq=1 pos=[1]
+POSTING _0 contents quick doc=2 freq=1 pos=[0]
+TERM _0 contents the docFreq=2
+POSTING _0 contents the doc=0 freq=1 pos=[0]
+POSTING _0 contents the doc=1 freq=1 pos=[0]
+FIELD _0 path
+TERM _0 path doc1 docFreq=1
+POSTING _0 path doc1 doc=0 freq=1 pos=[]
+TERM _0 path doc2 docFreq=1
+POSTING _0 path doc2 doc=1 freq=1 pos=[]
+TERM _0 path doc3 docFreq=1
+POSTING _0 path doc3 doc=2 freq=1 pos=[]
+STORED _0 0 contents STRING the quick brown fox
+STORED _0 0 path STRING doc1
+STORED _0 1 contents STRING the lazy dog
+STORED _0 1 path STRING doc2
+STORED _0 2 contents STRING quick brown lazy fox dog
+STORED _0 2 path STRING doc3
+NORM _0 contents 0 4
+NORM _0 contents 1 3
+NORM _0 contents 2 5

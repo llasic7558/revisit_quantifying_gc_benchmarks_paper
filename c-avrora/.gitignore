@@ -1,0 +1,15 @@
+# Build artifacts
+*.o
+*.dSYM/
+avrora
+avrora_mimalloc
+avrora_jemalloc
+avrora_tcmalloc
+test_*_main
+
+# Run outputs
+scratch/*
+!scratch/.gitkeep
+
+# Reference Java working tree (see reference-java/AVRORA_JAR.md)
+reference-java/extracted/

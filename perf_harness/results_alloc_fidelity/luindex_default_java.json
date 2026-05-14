@@ -1,0 +1,48 @@
+{
+  "benchmark": "luindex",
+  "size": "default",
+  "mode": "exact",
+  "host": "ip-172-31-24-155",
+  "jdk_version": "openjdk version \"21.0.10\" 2026-01-20",
+  "capture_wall_seconds": 200.94391058300062,
+  "total_alloc_bytes": 356671432,
+  "peak_heap_bytes": 192937984,
+  "gc_count": 16,
+  "total_alloc_count": 8115554,
+  "size_histogram": {
+    "le_16": 54780,
+    "17_64": 6459140,
+    "65_256": 1594564,
+    "257_1024": 7070,
+    "gt_1024": 0
+  },
+  "top_types_by_bytes": [
+    {
+      "class": "org.apache.lucene.codecs.lucene90.Lucene90PostingsFormat$IntBlockTermState",
+      "bytes": 106064816,
+      "count": 1205282
+    },
+    {
+      "class": "byte[]",
+      "bytes": 49633384,
+      "count": 1554313
+    },
+    {
+      "class": "org.apache.lucene.codecs.lucene90.Lucene90NormsProducer$3",
+      "bytes": 37799776,
+      "count": 1181243
+    },
+    {
+      "class": "org.apache.lucene.codecs.lucene90.blocktree.Lucene90BlockTreeTermsWriter$PendingTerm",
+      "bytes": 28924800,
+      "count": 1205200
+    },
+    {
+      "class": "int[]",
+      "bytes": 27871992,
+      "count": 188867
+    }
+  ],
+  "jfr_gc_bytes_agreement": 0.16714908309299178,
+  "jfr_drop_events": 0
+}

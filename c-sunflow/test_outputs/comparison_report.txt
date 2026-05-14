@@ -1,0 +1,6 @@
+=== c-sunflow Equivalence Report ===
+Resolution:       32x32
+Pixel agreement:  1.0000 (100.0%)
+PSNR:             inf dB
+Non-black pixels: 0.9590 (95.9%)
+Color clusters:   16

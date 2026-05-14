@@ -1,0 +1,14 @@
+{
+  "benchmark": "sunflow",
+  "size": "default",
+  "total_alloc_count": 26,
+  "total_alloc_bytes": 3709056,
+  "size_histogram": {
+    "le_16": 2,
+    "17_64": 4,
+    "65_256": 3,
+    "257_1024": 4,
+    "gt_1024": 13
+  },
+  "peak_rss_bytes": 5267456
+}

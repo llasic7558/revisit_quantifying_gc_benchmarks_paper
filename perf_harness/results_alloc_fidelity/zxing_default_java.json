@@ -1,0 +1,16 @@
+{
+  "benchmark": "zxing",
+  "size": "default",
+  "mode": "aggregate",
+  "host": "ip-172-31-24-155",
+  "jdk_version": "openjdk version \"21.0.10\" 2026-01-20",
+  "capture_wall_seconds": 55.495413720000215,
+  "total_alloc_bytes": 1647312896,
+  "peak_heap_bytes": 166723584,
+  "gc_count": 12,
+  "total_alloc_count": null,
+  "size_histogram": null,
+  "top_types_by_bytes": null,
+  "jfr_gc_bytes_agreement": null,
+  "jfr_drop_events": null
+}

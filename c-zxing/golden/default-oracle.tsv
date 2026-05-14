@@ -1,0 +1,1293 @@
+path	status	format	text
+benchmark/android-1/fail-1.jpg	not_found		
+benchmark/android-1/fail-2.jpg	decoded	UPC_A	854818000116
+benchmark/android-1/fail-2.jpg	decoded	UPC_E	10315514
+benchmark/android-1/fail-3.jpg	decoded	UPC_A	854818000116
+benchmark/android-1/fail-4.jpg	decoded	QR_CODE	MECARD:N:Sean Owen;TEL:+12125658770;EMAIL:srowen@google.com;;
+benchmark/android-1/qrcode-1.jpg	decoded	QR_CODE	MECARD:N:Google 411,;TEL:18665881077;;
+benchmark/android-1/qrcode-2.jpg	decoded	QR_CODE	UI office hours signup\r\nhttp://www.corp.google.com/sparrow/ui_office_hours/ \r\n
+benchmark/android-1/qrcode-3.jpg	decoded	QR_CODE	MECARD:N:Sean Owen;TEL:+12125658770;EMAIL:srowen@google.com;;
+benchmark/android-1/qrcode-4.jpg	decoded	QR_CODE	MECARD:N:Sean Owen;TEL:+12125658770;EMAIL:srowen@google.com;;
+benchmark/android-1/upca-1.jpg	decoded	EAN_8	89040003
+benchmark/android-1/upca-2.jpg	decoded	UPC_A	890444000335
+benchmark/android-1/upca-3.jpg	decoded	UPC_A	890444000335
+benchmark/android-2/code128-1.png	decoded	CODE_128	Code 128
+benchmark/android-2/code39-1.png	decoded	CODE_39	429250
+benchmark/android-2/datamatrix-1.png	decoded	DATA_MATRIX	Miss Kylie Minogue\r\n123-45-6789\r\n01/01/00-31/03/00\r\n
+benchmark/android-2/ean13-1.png	decoded	EAN_13	9780201310054
+benchmark/android-2/fail-1.png	not_found		
+benchmark/android-2/fail-2.png	not_found		
+benchmark/android-2/fail-3.png	not_found		
+benchmark/android-2/itf-1.png	decoded	ITF	05012345678900
+benchmark/android-2/pdf417-1.png	decoded	PDF_417	Morovia Corporation\r\n505 Consumers Road, #912\r\nToronto, ON M2J4V8\r\nTel: 877-MOROVIA\r\nWeb: www.morovia.com
+benchmark/android-2/qrcode-1.png	decoded	QR_CODE	MECARD:N:Sean Owen;TEL:+12125658770;EMAIL:srowen@google.com;;
+benchmark/android-2/upca-1.png	decoded	UPC_A	073333531084
+blackbox/aztec-1/7.png	decoded	AZTEC	Code 2D!
+blackbox/aztec-1/Historico.png	decoded	AZTEC	Histórico
+blackbox/aztec-1/HistoricoLong.png	decoded	AZTEC	Históóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóóórico
+blackbox/aztec-1/abc-19x19C.png	decoded	AZTEC	abcdefghijklmnopqrstuvwxyz
+blackbox/aztec-1/abc-37x37.png	decoded	AZTEC	abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ
+blackbox/aztec-1/dlusbs.png	decoded	AZTEC	3333h3i3jITIT
+blackbox/aztec-1/hello-with-errors.png	decoded	AZTEC	hello
+blackbox/aztec-1/hello.png	decoded	AZTEC	hello
+blackbox/aztec-1/lorem-075x075.png	decoded	AZTEC	In ut magna vel mauris malesuada dictum. Nulla ullamcorper metus quis diam cursus facilisis. Sed mollis quam id justo rutrum sagittis. Donec laoreet rutrum est, nec convallis mauris condimentum sit amet. Phasellus gravida, justo et congue auctor, nisi ipsum viverra erat, eget hendrerit felis turpis nec lorem. Nulla ultrices, elit pellentesque aliquet laoreet, justo erat pulvinar nisi, id elementum sapien dolor et diam. Donec ac nunc sodales elit placerat eleifend. Sed ornare luctus ornare. Vestibulum vehicula, massa at pharetra fringilla, risus justo faucibus erat, nec porttitor nibh tellus sed est. Ut justo diam, lobortis eu tristique ac, p
+blackbox/aztec-1/lorem-105x105.png	decoded	AZTEC	In ut magna vel mauris malesuada dictum. Nulla ullamcorper metus quis diam cursus facilisis. Sed mollis quam id justo rutrum sagittis. Donec laoreet rutrum est, nec convallis mauris condimentum sit amet. Phasellus gravida, justo et congue auctor, nisi ipsum viverra erat, eget hendrerit felis turpis nec lorem. Nulla ultrices, elit pellentesque aliquet laoreet, justo erat pulvinar nisi, id elementum sapien dolor et diam. Donec ac nunc sodales elit placerat eleifend. Sed ornare luctus ornare. Vestibulum vehicula, massa at pharetra fringilla, risus justo faucibus erat, nec porttitor nibh tellus sed est. Ut justo diam, lobortis eu tristique ac, p.In ut magna vel mauris malesuada dictum. Nulla ullamcorper metus quis diam cursus facilisis. Sed mollis quam id justo rutrum sagittis. Donec laoreet rutrum est, nec convallis mauris condimentum sit amet. Phasellus gravida, justo et congue auctor, nisi ipsum viverra erat, eget hendrerit felis turpis nec lorem. Nulla ultrices, elit pellentesque aliquet laoreet, justo erat pulvinar nisi, id elementum sapien dolor et diam. Donec ac nunc sodales elit placerat eleifend. Sed ornare luctus ornare. Vestibulum vehicula, massa at pharetra fringilla, risus justo faucibus erat, nec porttitor nibh tellus sed est. Ut justo diam, lobortis eu tristique ac, p
+blackbox/aztec-1/lorem-131x131.png	decoded	AZTEC	In ut magna vel mauris malesuada dictum. Nulla ullamcorper metus quis diam cursus facilisis. Sed mollis quam id justo rutrum sagittis. Donec laoreet rutrum est, nec convallis mauris condimentum sit amet. Phasellus gravida, justo et congue auctor, nisi ipsum viverra erat, eget hendrerit felis turpis nec lorem. Nulla ultrices, elit pellentesque aliquet laoreet, justo erat pulvinar nisi, id elementum sapien dolor et diam. Donec ac nunc sodales elit placerat eleifend. Sed ornare luctus ornare. Vestibulum vehicula, massa at pharetra fringilla, risus justo faucibus erat, nec porttitor nibh tellus sed est. Ut justo diam, lobortis eu tristique ac, p.In ut magna vel mauris malesuada dictum. Nulla ullamcorper metus quis diam cursus facilisis. Sed mollis quam id justo rutrum sagittis. Donec laoreet rutrum est, nec convallis mauris condimentum sit amet. Phasellus gravida, justo et congue auctor, nisi ipsum viverra erat, eget hendrerit felis turpis nec lorem. Nulla ultrices, elit pellentesque aliquet laoreet, justo erat pulvinar nisi, id elementum sapien dolor et diam. Donec ac nunc sodales elit placerat eleifend. Sed ornare luctus ornare. Vestibulum vehicula, massa at pharetra fringilla, risus justo faucibus erat, nec porttitor nibh tellus sed est. Ut justo diam, lobortis eu tristique ac, p. In ut magna vel mauris malesuada dictum. Nulla ullamcorper metus quis diam cursus facilisis. Sed mollis quam id justo rutrum sagittis. Donec laoreet rutrum est, nec convallis mauris condimentum sit amet. Phasellus gravida, justo et congue auctor, nisi ipsum viverra erat, eget hendrerit felis turpis nec lorem. Nulla ultrices, elit pellentesque aliquet laoreet, justo erat pulvinar nisi, id elementum sapien dolor et diam. Donec ac nunc sodales elit placerat eleifend. Sed ornare luctus ornare. Vestibulum vehicula, massa at pharetra fringilla, risus justo faucibus erat, nec porttitor nibh tellus sed est. Ut justo diam, lobortis eu tristique ac, p.In ut magna vel mauris malesuada dictum. Nulla ullamcorper metus quis diam cursus facilisis. Sed mollis quam id justo rutrum sagittis. Donec laoreet rutrum est, nec convallis mauris condimentum sit amet. Phasellus gravida, justo et congue auctor, nisi ipsum viverra erat, eget hendrerit felis turpis nec lorem. Nulla ultrices, elit pellentesque aliquet laoreet, justo erat pulvinar nisi, id elementum sapien dolor et diam. Donec ac nunc sodales elit placerat eleifend. Sed ornare luctus ornare. Vestibulum vehicula, massa at pharetra fringilla, risus justo faucibus erat, nec porttitor nibh tellus sed est. Ut justo diam, lobortis eu tris. In ut magna vel mauris malesuada dictum. Nulla ullamcorper metus quis diam cursus facilisis. Sed mollis quam id justo rutrum sagittis. Donec laoreet rutrum est, nec convallis mauris condimentum sit amet. Phasellus gravida, justo e.
+blackbox/aztec-1/lorem-151x151.png	decoded	AZTEC	In ut magna vel mauris malesuada dictum. Nulla ullamcorper metus quis diam cursus facilisis. Sed mollis quam id justo rutrum sagittis. Donec laoreet rutrum est, nec convallis mauris condimentum sit amet. Phasellus gravida, justo et congue auctor, nisi ipsum viverra erat, eget hendrerit felis turpis nec lorem. Nulla ultrices, elit pellentesque aliquet laoreet, justo erat pulvinar nisi, id elementum sapien dolor et diam. Donec ac nunc sodales elit placerat eleifend. Sed ornare luctus ornare. Vestibulum vehicula, massa at pharetra fringilla, risus justo faucibus erat, nec porttitor nibh tellus sed est. Ut justo diam, lobortis eu tristique ac, p.In ut magna vel mauris malesuada dictum. Nulla ullamcorper metus quis diam cursus facilisis. Sed mollis quam id justo rutrum sagittis. Donec laoreet rutrum est, nec convallis mauris condimentum sit amet. Phasellus gravida, justo et congue auctor, nisi ipsum viverra erat, eget hendrerit felis turpis nec lorem. Nulla ultrices, elit pellentesque aliquet laoreet, justo erat pulvinar nisi, id elementum sapien dolor et diam. Donec ac nunc sodales elit placerat eleifend. Sed ornare luctus ornare. Vestibulum vehicula, massa at pharetra fringilla, risus justo faucibus erat, nec porttitor nibh tellus sed est. Ut justo diam, lobortis eu tristique ac, p. In ut magna vel mauris malesuada dictum. Nulla ullamcorper metus quis diam cursus facilisis. Sed mollis quam id justo rutrum sagittis. Donec laoreet rutrum est, nec convallis mauris condimentum sit amet. Phasellus gravida, justo et congue auctor, nisi ipsum viverra erat, eget hendrerit felis turpis nec lorem. Nulla ultrices, elit pellentesque aliquet laoreet, justo erat pulvinar nisi, id elementum sapien dolor et diam. Donec ac nunc sodales elit placerat eleifend. Sed ornare luctus ornare. Vestibulum vehicula, massa at pharetra fringilla, risus justo faucibus erat, nec porttitor nibh tellus sed est. Ut justo diam, lobortis eu tristique ac, p.In ut magna vel mauris malesuada dictum. Nulla ullamcorper metus quis diam cursus facilisis. Sed mollis quam id justo rutrum sagittis. Donec laoreet rutrum est, nec convallis mauris condimentum sit amet. Phasellus gravida, justo et congue auctor, nisi ipsum viverra erat, eget hendrerit felis turpis nec lorem. Nulla ultrices, elit pellentesque aliquet laoreet, justo erat pulvinar nisi, id elementum sapien dolor et diam. Donec ac nunc sodales elit placerat eleifend. Sed ornare luctus ornare. Vestibulum vehicula, massa at pharetra fringilla, risus justo faucibus erat, nec porttitor nibh tellus sed est. Ut justo diam, lobortis eu tris. In ut magna vel mauris malesuada dictum. Nulla ullamcorper metus quis diam cursus facilisis. Sed mollis quam id justo rutrum sagittis. Donec laoreet rutrum est, nec convallis mauris condimentum sit amet. Phasellus gravida, justo et congue auctor, nisi ipsum viverra erat, eget hendrerit felis turpis nec lorem.
+blackbox/aztec-1/tableShifts.png	decoded	AZTEC	AhUUDgdy672;..:8KjHH776JHHn3g. 8lm/%22Nn873R2897ks4JKDJ9JJaza2323!::;09UJRrhDQSKJDKdSJSdskjdslkEdjseze:ze
+blackbox/aztec-1/tag.png	decoded	AZTEC	Ceci est un tag.
+blackbox/aztec-1/texte.png	decoded	AZTEC	Ceci est un texte!
+blackbox/aztec-2/01.png	decoded	AZTEC	This is a real world Aztec barcode test.
+blackbox/aztec-2/02.png	decoded	AZTEC	This is a real world Aztec barcode test.
+blackbox/aztec-2/03.png	not_found		
+blackbox/aztec-2/04.png	not_found		
+blackbox/aztec-2/05.png	decoded	AZTEC	This is a real world Aztec barcode test.
+blackbox/aztec-2/06.png	not_found		
+blackbox/aztec-2/07.png	not_found		
+blackbox/aztec-2/08.png	not_found		
+blackbox/aztec-2/09.png	decoded	AZTEC	mailto:zxing@googlegroups.com
+blackbox/aztec-2/10.png	not_found		
+blackbox/aztec-2/11.png	not_found		
+blackbox/aztec-2/12.png	not_found		
+blackbox/aztec-2/13.png	not_found		
+blackbox/aztec-2/14.png	not_found		
+blackbox/aztec-2/15.png	not_found		
+blackbox/aztec-2/16.png	not_found		
+blackbox/aztec-2/17.png	not_found		
+blackbox/aztec-2/18.png	decoded	AZTEC	http://code.google.com/p/zxing/source/browse/trunk/android/src/com/google/zxing/client/android/result/URIResultHandler.java
+blackbox/aztec-2/19.png	not_found		
+blackbox/aztec-2/20.png	not_found		
+blackbox/aztec-2/21.png	not_found		
+blackbox/aztec-2/22.png	not_found		
+blackbox/codabar-1/01.png	decoded	CODABAR	1234567890
+blackbox/codabar-1/02.png	decoded	CODABAR	1234567890
+blackbox/codabar-1/03.png	decoded	CODABAR	294/586
+blackbox/codabar-1/04.png	decoded	CODABAR	123455
+blackbox/codabar-1/09.png	decoded	CODABAR	12345
+blackbox/codabar-1/10.png	decoded	CODABAR	123456
+blackbox/codabar-1/11.png	decoded	CODABAR	3419500
+blackbox/codabar-1/12.png	decoded	CODABAR	31117013206375
+blackbox/codabar-1/13.png	decoded	CODABAR	12345
+blackbox/codabar-1/14.png	decoded	CODABAR	31117013206375
+blackbox/codabar-1/15.png	decoded	CODABAR	123456789012
+blackbox/code128-1/1.png	decoded	CODE_128	168901
+blackbox/code128-1/2.png	decoded	CODE_128	Code 128
+blackbox/code128-1/3.png	decoded	CODE_128	102030405060708090
+blackbox/code128-1/4.png	decoded	CODE_128	123456
+blackbox/code128-1/5.png	decoded	CODE_128	8101054321120021123456
+blackbox/code128-1/6.png	decoded	CODE_128	óóóó1234óóabózz
+blackbox/code128-2/01.png	decoded	CODE_128	005-3379497200006
+blackbox/code128-2/02.png	decoded	CODE_128	005-3379497200006
+blackbox/code128-2/03.png	decoded	CODE_128	005-3379497200006
+blackbox/code128-2/03.png	decoded	EAN_13	9719752545851
+blackbox/code128-2/04.png	decoded	CODE_128	005-3379497200006
+blackbox/code128-2/05.png	decoded	CODE_128	15182881
+blackbox/code128-2/06.png	decoded	CODE_128	15182881
+blackbox/code128-2/07.png	decoded	CODE_128	15182881
+blackbox/code128-2/08.png	decoded	CODE_128	15182881
+blackbox/code128-2/09.png	decoded	CODE_128	CNK8181G2C
+blackbox/code128-2/10.png	decoded	CODE_128	CNK8181G2C
+blackbox/code128-2/11.png	decoded	CODE_128	CNK8181G2C
+blackbox/code128-2/12.png	decoded	CODE_128	CNK8181G2C
+blackbox/code128-2/13.png	decoded	CODE_128	1PEF224A4
+blackbox/code128-2/14.png	decoded	CODE_128	1PEF224A4
+blackbox/code128-2/15.png	decoded	CODE_128	1PEF224A4
+blackbox/code128-2/16.png	decoded	CODE_128	1PEF224A4
+blackbox/code128-2/17.png	decoded	CODE_128	FW727
+blackbox/code128-2/18.png	decoded	CODE_128	FW727
+blackbox/code128-2/19.png	decoded	CODE_128	FW727
+blackbox/code128-2/20.png	decoded	CODE_128	FW727
+blackbox/code128-2/21.png	decoded	CODE_128	005-3354174500018
+blackbox/code128-2/22.png	decoded	CODE_128	005-3354174500018
+blackbox/code128-2/23.png	decoded	CODE_128	005-3354174500018
+blackbox/code128-2/24.png	decoded	CODE_128	005-3354174500018
+blackbox/code128-2/25.png	decoded	CODE_128	31001171800000017989625355702636
+blackbox/code128-2/26.png	decoded	CODE_128	31001171800000017989625355702636
+blackbox/code128-2/27.png	decoded	CODE_128	31001171800000017989625355702636
+blackbox/code128-2/28.png	decoded	CODE_128	31001171800000017989625355702636
+blackbox/code128-2/28.png	decoded	UPC_E	17172828
+blackbox/code128-2/29.png	decoded	CODE_128	42094043
+blackbox/code128-2/30.png	not_found		
+blackbox/code128-2/31.png	decoded	CODE_128	42094043
+blackbox/code128-2/32.png	decoded	CODE_128	42094043
+blackbox/code128-2/33.png	decoded	CODE_128	30885909173823
+blackbox/code128-2/34.png	decoded	CODE_128	30885909173823
+blackbox/code128-2/35.png	decoded	CODE_128	30885909173823
+blackbox/code128-2/36.png	decoded	CODE_128	30885909173823
+blackbox/code128-2/37.png	decoded	CODE_128	FGGQ6D1
+blackbox/code128-2/38.png	decoded	CODE_128	FGGQ6D1
+blackbox/code128-2/39.png	decoded	CODE_128	FGGQ6D1
+blackbox/code128-2/40.png	decoded	CODE_128	FGGQ6D1
+blackbox/code128-3/1.png	decoded	CODE_128	10064908
+blackbox/code128-3/2.png	decoded	CODE_128	10068408
+blackbox/code39-1/1.png	decoded	CODE_39	TEST-SHEET
+blackbox/code39-1/2.png	decoded	CODE_39	 WWW.CITRONSOFT.COM 
+blackbox/code39-1/3.png	decoded	CODE_39	MOROVIA
+blackbox/code39-1/4.png	decoded	CODE_39	ABC123
+blackbox/code39-2/1.png	decoded	CODE_39	E+X+T+E+N+D+E+D /A%J/J/C
+blackbox/code39-2/2.png	decoded	CODE_39	12+A+B
+blackbox/code39-3/01.png	decoded	CODE_39	165627
+blackbox/code39-3/02.png	decoded	CODE_39	001EC947D49B
+blackbox/code39-3/02.png	decoded	CODE_39	165627
+blackbox/code39-3/03.png	decoded	CODE_39	001EC947D49B
+blackbox/code39-3/04.png	decoded	CODE_39	001EC947D49B
+blackbox/code39-3/05.png	decoded	CODE_39	001EC947D49B
+blackbox/code39-3/06.png	decoded	CODE_39	165340
+blackbox/code39-3/07.png	decoded	CODE_39	165340
+blackbox/code39-3/08.png	decoded	CODE_39	001EC9476B0A
+blackbox/code39-3/08.png	decoded	CODE_39	165340
+blackbox/code39-3/09.png	decoded	CODE_39	165340
+blackbox/code39-3/10.png	decoded	CODE_39	001EC94767E0
+blackbox/code39-3/11.png	decoded	CODE_39	001EC94767E0
+blackbox/code39-3/12.png	decoded	CODE_39	001EC94767E0
+blackbox/code39-3/12.png	decoded	UPC_E	01800403
+blackbox/code39-3/13.png	decoded	CODE_39	001EC94767E0
+blackbox/code39-3/14.png	decoded	CODE_39	404785
+blackbox/code39-3/15.png	decoded	CODE_39	404785
+blackbox/code39-3/16.png	decoded	CODE_39	404785
+blackbox/code39-3/17.png	decoded	CODE_39	404785
+blackbox/code93-1/1.png	decoded	CODE_93	1234567890
+blackbox/code93-1/2.png	decoded	CODE_93	CODE 93
+blackbox/code93-1/3.png	decoded	CODE_93	DATA
+blackbox/datamatrix-1/0123456789.png	decoded	DATA_MATRIX	0123456789
+blackbox/datamatrix-1/C40.png	not_found		
+blackbox/datamatrix-1/EDIFACT.png	decoded	DATA_MATRIX	EDIFACTEDIFACT
+blackbox/datamatrix-1/GUID.png	decoded	DATA_MATRIX	10f27ce-acb7-4e4e-a7ae-a0b98da6ed4a
+blackbox/datamatrix-1/HelloWorld_Text_L_Kaywa.png	decoded	DATA_MATRIX	Hello World
+blackbox/datamatrix-1/HelloWorld_Text_L_Kaywa_1_error_byte.png	decoded	DATA_MATRIX	Hello World
+blackbox/datamatrix-1/HelloWorld_Text_L_Kaywa_2_error_byte.png	decoded	DATA_MATRIX	Hello World
+blackbox/datamatrix-1/HelloWorld_Text_L_Kaywa_3_error_byte.png	decoded	DATA_MATRIX	Hello World
+blackbox/datamatrix-1/HelloWorld_Text_L_Kaywa_4_error_byte.png	decoded	DATA_MATRIX	Hello World
+blackbox/datamatrix-1/X12.png	decoded	DATA_MATRIX	X12X12X12X12
+blackbox/datamatrix-1/abcd-18x8.png	decoded	DATA_MATRIX	abcde
+blackbox/datamatrix-1/abcd-26x12.png	decoded	DATA_MATRIX	abcdefghijklm
+blackbox/datamatrix-1/abcd-32x8.png	decoded	DATA_MATRIX	abcdef
+blackbox/datamatrix-1/abcd-36x12.png	decoded	DATA_MATRIX	abcdefghijklmnopq
+blackbox/datamatrix-1/abcd-36x16.png	decoded	DATA_MATRIX	abcdefghijklmnopqrstuvwxyz
+blackbox/datamatrix-1/abcd-48x16.png	decoded	DATA_MATRIX	abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVW
+blackbox/datamatrix-1/abcd-52x52-IDAutomation.png	decoded	DATA_MATRIX	abcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcd
+blackbox/datamatrix-1/abcd-52x52.png	decoded	DATA_MATRIX	abcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcd
+blackbox/datamatrix-1/abcdefg-64x64.png	decoded	DATA_MATRIX	abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890!@#$%^&*(),./\\abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890!@#$%^&*(),./\\abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890!@#$%^&*(),./\\
+blackbox/datamatrix-1/abcdefg-with-errors.png	decoded	DATA_MATRIX	abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890!@#$%^&*(),./\\
+blackbox/datamatrix-1/abcdefg.png	decoded	DATA_MATRIX	abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890!@#$%^&*(),./\\
+blackbox/datamatrix-1/zxing_URL_L_Kayway.png	decoded	DATA_MATRIX	http://code.google.com/p/zxing/
+blackbox/datamatrix-2/01.png	decoded	DATA_MATRIX	http://google.com/m
+blackbox/datamatrix-2/02.png	decoded	DATA_MATRIX	http://google.com/m
+blackbox/datamatrix-2/03.png	not_found		
+blackbox/datamatrix-2/04.png	decoded	DATA_MATRIX	http://google.com/m
+blackbox/datamatrix-2/05.png	decoded	DATA_MATRIX	http://google.com/m
+blackbox/datamatrix-2/06.png	decoded	DATA_MATRIX	http://google.com/m
+blackbox/datamatrix-2/07.png	decoded	DATA_MATRIX	http://google.com/m
+blackbox/datamatrix-2/08.png	decoded	DATA_MATRIX	http://google.com/m
+blackbox/datamatrix-2/09.png	decoded	DATA_MATRIX	This is a test of our DataMatrix support using a longer piece of text, and therefore a more dense barcode.
+blackbox/datamatrix-2/10.png	decoded	DATA_MATRIX	This is a test of our DataMatrix support using a longer piece of text, and therefore a more dense barcode.
+blackbox/datamatrix-2/11.png	not_found		
+blackbox/datamatrix-2/12.png	decoded	DATA_MATRIX	This is a test of our DataMatrix support using a longer piece of text, and therefore a more dense barcode.
+blackbox/datamatrix-2/13.png	decoded	DATA_MATRIX	This is a test of our DataMatrix support using a longer piece of text, and therefore a more dense barcode.
+blackbox/datamatrix-2/14.png	decoded	DATA_MATRIX	This is a test of our DataMatrix support using a longer piece of text, and therefore a more dense barcode.
+blackbox/datamatrix-2/15.png	decoded	DATA_MATRIX	This is a test of our DataMatrix support using a longer piece of text, and therefore a more dense barcode.
+blackbox/datamatrix-2/16.png	decoded	UPC_E	01211115
+blackbox/datamatrix-2/17.png	not_found		
+blackbox/datamatrix-2/18.png	not_found		
+blackbox/datamatrix-3/abcd-120x8.png	not_found		
+blackbox/datamatrix-3/abcd-144x8.png	not_found		
+blackbox/datamatrix-3/abcd-36x20.png	decoded	DATA_MATRIX	abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijkl
+blackbox/datamatrix-3/abcd-40x26.png	not_found		
+blackbox/datamatrix-3/abcd-44x20.png	not_found		
+blackbox/datamatrix-3/abcd-48x22.png	decoded	DATA_MATRIX	abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzab
+blackbox/datamatrix-3/abcd-48x24.png	decoded	DATA_MATRIX	abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmn
+blackbox/datamatrix-3/abcd-48x26.png	decoded	DATA_MATRIX	abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabc
+blackbox/datamatrix-3/abcd-48x8.png	decoded	DATA_MATRIX	abcdefghijklmnopqrstuvwxy
+blackbox/datamatrix-3/abcd-64x12.png	not_found		
+blackbox/datamatrix-3/abcd-64x16.png	not_found		
+blackbox/datamatrix-3/abcd-64x20.png	decoded	DATA_MATRIX	abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrst
+blackbox/datamatrix-3/abcd-64x24.png	not_found		
+blackbox/datamatrix-3/abcd-64x26.png	not_found		
+blackbox/datamatrix-3/abcd-64x8.png	not_found		
+blackbox/datamatrix-3/abcd-80x8.png	not_found		
+blackbox/datamatrix-3/abcd-88x12.png	not_found		
+blackbox/datamatrix-3/abcd-96x8.png	not_found		
+blackbox/ean13-1/1.png	decoded	EAN_13	8413000065504
+blackbox/ean13-1/10.png	decoded	EAN_13	8480010001136
+blackbox/ean13-1/12.png	decoded	EAN_13	5201815331227
+blackbox/ean13-1/13.png	decoded	EAN_13	8413600298517
+blackbox/ean13-1/14.png	decoded	EAN_13	3560070169443
+blackbox/ean13-1/14.png	decoded	UPC_E	13204819
+blackbox/ean13-1/15.png	decoded	EAN_13	4045787034318
+blackbox/ean13-1/18.png	decoded	EAN_13	3086126100326
+blackbox/ean13-1/19.png	decoded	EAN_13	4820024790635
+blackbox/ean13-1/2.png	decoded	EAN_13	8480010092271
+blackbox/ean13-1/20.png	decoded	EAN_13	4000539017100
+blackbox/ean13-1/21.png	decoded	EAN_13	7622200008018
+blackbox/ean13-1/22.png	decoded	EAN_13	5603667020517
+blackbox/ean13-1/23.png	decoded	EAN_13	7622400791949
+blackbox/ean13-1/24.png	decoded	EAN_13	5709262942503
+blackbox/ean13-1/25.png	decoded	EAN_13	9780140013993
+blackbox/ean13-1/26.png	decoded	EAN_13	4901780188352
+blackbox/ean13-1/28.png	decoded	EAN_13	9771699057002
+blackbox/ean13-1/29.png	decoded	EAN_13	4007817327098
+blackbox/ean13-1/3.png	decoded	EAN_13	8480000823274
+blackbox/ean13-1/30.png	decoded	EAN_13	5025121072311
+blackbox/ean13-1/31.png	decoded	EAN_13	9780393058673
+blackbox/ean13-1/32.png	decoded	EAN_13	9780393058673
+blackbox/ean13-1/32.png	decoded	UPC_E	13316167
+blackbox/ean13-1/33.png	decoded	EAN_13	9781558604971
+blackbox/ean13-1/34.png	not_found		
+blackbox/ean13-1/35.png	decoded	EAN_13	5030159003930
+blackbox/ean13-1/35.png	decoded	EAN_13	7034759003930
+blackbox/ean13-1/36.png	not_found		
+blackbox/ean13-1/37.png	decoded	EAN_13	5000213002834
+blackbox/ean13-1/38.png	decoded	EAN_13	9780201752847
+blackbox/ean13-1/4.png	decoded	EAN_13	5449000039231
+blackbox/ean13-1/5.png	decoded	EAN_13	8410054010412
+blackbox/ean13-1/6.png	decoded	EAN_13	8480010045062
+blackbox/ean13-1/7.png	decoded	EAN_13	9788430532674
+blackbox/ean13-1/8.png	decoded	EAN_13	8480017507990
+blackbox/ean13-1/9.png	decoded	EAN_13	3166298099809
+blackbox/ean13-2/01.png	not_found		
+blackbox/ean13-2/02.png	not_found		
+blackbox/ean13-2/03.png	decoded	EAN_13	9780804816632
+blackbox/ean13-2/04.png	not_found		
+blackbox/ean13-2/05.png	decoded	EAN_13	9780804816632
+blackbox/ean13-2/06.png	decoded	EAN_13	9780804816632
+blackbox/ean13-2/07.png	decoded	EAN_13	9780804816632
+blackbox/ean13-2/08.png	decoded	EAN_13	9780345348036
+blackbox/ean13-2/09.png	decoded	EAN_13	9780345348036
+blackbox/ean13-2/10.png	not_found		
+blackbox/ean13-2/11.png	not_found		
+blackbox/ean13-2/12.png	not_found		
+blackbox/ean13-2/13.png	decoded	EAN_13	9784872348880
+blackbox/ean13-2/14.png	decoded	EAN_13	1920081045006
+blackbox/ean13-2/14.png	decoded	EAN_13	9784872348880
+blackbox/ean13-2/15.png	decoded	EAN_13	9784872348880
+blackbox/ean13-2/16.png	decoded	EAN_13	9784872348880
+blackbox/ean13-2/17.png	decoded	EAN_13	9784872348880
+blackbox/ean13-2/18.png	decoded	EAN_13	9784872348880
+blackbox/ean13-2/19.png	decoded	EAN_13	9784872348880
+blackbox/ean13-2/20.png	decoded	EAN_13	1920081045006
+blackbox/ean13-2/20.png	decoded	EAN_13	9784872348880
+blackbox/ean13-2/21.png	not_found		
+blackbox/ean13-2/22.png	not_found		
+blackbox/ean13-2/23.png	decoded	EAN_13	1920081045006
+blackbox/ean13-2/24.png	decoded	EAN_13	1920081045006
+blackbox/ean13-2/25.png	not_found		
+blackbox/ean13-2/26.png	not_found		
+blackbox/ean13-2/27.png	decoded	EAN_13	9784872348880
+blackbox/ean13-2/28.png	decoded	EAN_13	1920081045006
+blackbox/ean13-3/01.png	decoded	EAN_13	9780764544200
+blackbox/ean13-3/02.png	decoded	EAN_13	9780764544200
+blackbox/ean13-3/03.png	decoded	EAN_13	9780764544200
+blackbox/ean13-3/04.png	decoded	EAN_13	9780764544200
+blackbox/ean13-3/05.png	decoded	EAN_13	9780764544200
+blackbox/ean13-3/06.png	decoded	EAN_13	9780764544200
+blackbox/ean13-3/07.png	decoded	EAN_13	9780764544200
+blackbox/ean13-3/08.png	decoded	EAN_13	9780764544200
+blackbox/ean13-3/09.png	decoded	EAN_13	9780764544200
+blackbox/ean13-3/10.png	decoded	EAN_13	9780596008574
+blackbox/ean13-3/11.png	decoded	EAN_13	9780596008574
+blackbox/ean13-3/12.png	decoded	EAN_13	9780596008574
+blackbox/ean13-3/13.png	decoded	EAN_13	9780596008574
+blackbox/ean13-3/14.png	decoded	EAN_13	9780596008574
+blackbox/ean13-3/15.png	decoded	EAN_13	9780596008574
+blackbox/ean13-3/16.png	decoded	EAN_13	9780596008574
+blackbox/ean13-3/17.png	decoded	EAN_13	9780596008574
+blackbox/ean13-3/18.png	decoded	EAN_13	9780596008574
+blackbox/ean13-3/19.png	decoded	EAN_13	9780596008574
+blackbox/ean13-3/20.png	decoded	EAN_13	9780596008574
+blackbox/ean13-3/21.png	decoded	EAN_13	9780596008574
+blackbox/ean13-3/22.png	decoded	EAN_13	9780201310054
+blackbox/ean13-3/23.png	decoded	EAN_13	9780201310054
+blackbox/ean13-3/24.png	decoded	EAN_13	9780201310054
+blackbox/ean13-3/25.png	decoded	EAN_13	9780201310054
+blackbox/ean13-3/26.png	decoded	EAN_13	9780201310054
+blackbox/ean13-3/27.png	decoded	EAN_13	9780201310054
+blackbox/ean13-3/28.png	decoded	EAN_13	9780201310054
+blackbox/ean13-3/29.png	decoded	EAN_13	9780201310054
+blackbox/ean13-3/30.png	decoded	EAN_13	9780201310054
+blackbox/ean13-3/31.png	decoded	EAN_13	9780201310054
+blackbox/ean13-3/32.png	decoded	EAN_13	9780201310054
+blackbox/ean13-3/33.png	decoded	EAN_13	9780201310054
+blackbox/ean13-3/34.png	decoded	EAN_13	9780201310054
+blackbox/ean13-3/35.png	decoded	EAN_13	9780201310054
+blackbox/ean13-3/36.png	decoded	EAN_13	9781585730575
+blackbox/ean13-3/36.png	decoded	UPC_E	14153710
+blackbox/ean13-3/37.png	decoded	EAN_13	9781585730575
+blackbox/ean13-3/38.png	decoded	EAN_13	9781585730575
+blackbox/ean13-3/39.png	decoded	EAN_13	9781585730575
+blackbox/ean13-3/40.png	decoded	EAN_13	9781585730575
+blackbox/ean13-3/41.png	decoded	EAN_13	9781585730575
+blackbox/ean13-3/42.png	decoded	EAN_13	9781585730575
+blackbox/ean13-3/43.png	decoded	EAN_13	9781585730575
+blackbox/ean13-3/44.png	decoded	EAN_13	9780735619937
+blackbox/ean13-3/45.png	decoded	EAN_13	9780735619937
+blackbox/ean13-3/46.png	decoded	EAN_13	9780735619937
+blackbox/ean13-3/47.png	decoded	EAN_13	9780735619937
+blackbox/ean13-3/48.png	decoded	EAN_13	9780735619937
+blackbox/ean13-3/49.png	decoded	EAN_13	9780735619937
+blackbox/ean13-3/50.png	decoded	EAN_13	9780735619937
+blackbox/ean13-3/51.png	decoded	EAN_13	9780735619937
+blackbox/ean13-3/52.png	decoded	EAN_13	9780735619937
+blackbox/ean13-3/53.png	decoded	EAN_13	9780735619937
+blackbox/ean13-3/54.png	decoded	EAN_13	9780735619937
+blackbox/ean13-3/55.png	decoded	EAN_13	9780735619937
+blackbox/ean13-4/01.png	decoded	EAN_13	9780441014989
+blackbox/ean13-4/01.png	decoded	UPC_E	17804419
+blackbox/ean13-4/02.png	decoded	EAN_13	9780441014989
+blackbox/ean13-4/03.png	not_found		
+blackbox/ean13-4/04.png	decoded	EAN_13	9780441014989
+blackbox/ean13-4/05.png	decoded	EAN_13	9780441014989
+blackbox/ean13-4/06.png	decoded	EAN_13	9780441014989
+blackbox/ean13-4/06.png	decoded	UPC_E	17804419
+blackbox/ean13-4/07.png	decoded	EAN_13	9780441014989
+blackbox/ean13-4/08.png	not_found		
+blackbox/ean13-4/09.png	decoded	EAN_13	9780441014989
+blackbox/ean13-4/10.png	not_found		
+blackbox/ean13-4/11.png	decoded	EAN_13	9780441014989
+blackbox/ean13-4/12.png	decoded	EAN_13	9780441014989
+blackbox/ean13-4/13.png	decoded	EAN_13	9780441014989
+blackbox/ean13-4/14.png	decoded	EAN_13	9780441014989
+blackbox/ean13-4/15.png	decoded	EAN_13	9780441014989
+blackbox/ean13-4/16.png	not_found		
+blackbox/ean13-4/17.png	not_found		
+blackbox/ean13-4/18.png	decoded	EAN_13	9780441014989
+blackbox/ean13-4/19.png	not_found		
+blackbox/ean13-4/20.png	decoded	EAN_13	9780441014989
+blackbox/ean13-4/21.png	not_found		
+blackbox/ean13-4/22.png	not_found		
+blackbox/ean13-5/01.png	not_found		
+blackbox/ean13-5/02.png	not_found		
+blackbox/ean13-5/03.png	not_found		
+blackbox/ean13-5/04.png	not_found		
+blackbox/ean13-5/05.png	not_found		
+blackbox/ean13-5/06.png	not_found		
+blackbox/ean13-5/07.png	not_found		
+blackbox/ean13-5/08.png	not_found		
+blackbox/ean13-5/09.png	not_found		
+blackbox/ean13-5/10.png	not_found		
+blackbox/ean13-5/11.png	not_found		
+blackbox/ean13-5/12.png	not_found		
+blackbox/ean13-5/13.png	not_found		
+blackbox/ean13-5/14.png	not_found		
+blackbox/ean13-5/15.png	not_found		
+blackbox/ean13-5/16.png	not_found		
+blackbox/ean13-5/17.png	not_found		
+blackbox/ean13-5/18.png	not_found		
+blackbox/ean8-1/1.png	decoded	EAN_8	48512343
+blackbox/ean8-1/2.png	decoded	EAN_8	12345670
+blackbox/ean8-1/3.png	decoded	EAN_8	12345670
+blackbox/ean8-1/4.png	decoded	EAN_8	67678983
+blackbox/ean8-1/5.png	decoded	EAN_8	80674313
+blackbox/ean8-1/6.png	decoded	EAN_8	59001270
+blackbox/ean8-1/7.png	decoded	EAN_8	50487066
+blackbox/ean8-1/8.png	decoded	EAN_8	55123457
+blackbox/falsepositives-2/01.png	not_found		
+blackbox/falsepositives-2/02.png	not_found		
+blackbox/falsepositives-2/03.png	not_found		
+blackbox/falsepositives-2/04.png	not_found		
+blackbox/falsepositives-2/05.png	not_found		
+blackbox/falsepositives-2/06.png	not_found		
+blackbox/falsepositives-2/07.png	not_found		
+blackbox/falsepositives-2/08.png	not_found		
+blackbox/falsepositives-2/09.png	not_found		
+blackbox/falsepositives-2/10.png	decoded	EAN_8	12251117
+blackbox/falsepositives-2/10.png	decoded	UPC_E	17711713
+blackbox/falsepositives-2/11.png	not_found		
+blackbox/falsepositives-2/12.png	not_found		
+blackbox/falsepositives-2/13.png	decoded	UPC_E	02371672
+blackbox/falsepositives-2/13.png	decoded	UPC_E	17321679
+blackbox/falsepositives-2/14.png	not_found		
+blackbox/falsepositives-2/15.png	not_found		
+blackbox/falsepositives-2/16.png	not_found		
+blackbox/falsepositives-2/17.png	decoded	UPC_E	06117825
+blackbox/falsepositives-2/18.png	not_found		
+blackbox/falsepositives-2/19.png	not_found		
+blackbox/falsepositives-2/20.png	decoded	UPC_E	06182218
+blackbox/falsepositives-2/21.png	not_found		
+blackbox/falsepositives-2/22.png	not_found		
+blackbox/falsepositives-2/23.png	not_found		
+blackbox/falsepositives-2/24.png	not_found		
+blackbox/falsepositives-2/25.png	not_found		
+blackbox/falsepositives/01.png	decoded	EAN_13	1858176738383
+blackbox/falsepositives/02.png	not_found		
+blackbox/falsepositives/03.png	not_found		
+blackbox/falsepositives/04.png	not_found		
+blackbox/falsepositives/05.png	not_found		
+blackbox/falsepositives/06.png	not_found		
+blackbox/falsepositives/07.png	not_found		
+blackbox/falsepositives/08.png	not_found		
+blackbox/falsepositives/09.png	not_found		
+blackbox/falsepositives/10.png	not_found		
+blackbox/falsepositives/11.png	not_found		
+blackbox/falsepositives/12.png	not_found		
+blackbox/falsepositives/13.png	decoded	UPC_E	03017932
+blackbox/falsepositives/14.png	not_found		
+blackbox/falsepositives/15.png	not_found		
+blackbox/falsepositives/16.png	not_found		
+blackbox/falsepositives/17.png	not_found		
+blackbox/falsepositives/18.png	not_found		
+blackbox/falsepositives/19.png	not_found		
+blackbox/falsepositives/20.png	not_found		
+blackbox/falsepositives/21.png	not_found		
+blackbox/falsepositives/22.png	not_found		
+blackbox/inverted/datamatrix-0123456789.png	not_found		
+blackbox/itf-1/1.png	decoded	ITF	30712345000010
+blackbox/itf-1/10.png	decoded	ITF	0053611912
+blackbox/itf-1/13.png	decoded	ITF	0829220875
+blackbox/itf-1/14.png	decoded	ITF	0829220875
+blackbox/itf-1/15.png	decoded	ITF	0829220875
+blackbox/itf-1/16.png	decoded	ITF	0829220874
+blackbox/itf-1/17.png	decoded	ITF	3018108390
+blackbox/itf-1/2.png	decoded	ITF	00012345678905
+blackbox/itf-1/3.png	decoded	ITF	0053611912
+blackbox/itf-1/5.png	decoded	ITF	0829220875
+blackbox/itf-1/6.png	decoded	ITF	0829220874
+blackbox/itf-1/7.png	decoded	ITF	0817605453
+blackbox/itf-1/8.png	decoded	ITF	0829220874
+blackbox/itf-1/9.png	decoded	ITF	0053611912
+blackbox/itf-2/01.png	decoded	ITF	070429
+blackbox/itf-2/02.png	decoded	ITF	070429
+blackbox/itf-2/03.png	decoded	ITF	070429
+blackbox/itf-2/04.png	decoded	ITF	070429
+blackbox/itf-2/05.png	decoded	ITF	070429
+blackbox/itf-2/06.png	decoded	ITF	070429
+blackbox/itf-2/07.png	decoded	ITF	070429
+blackbox/itf-2/08.png	decoded	ITF	070429
+blackbox/itf-2/09.png	decoded	ITF	070429
+blackbox/itf-2/10.png	decoded	ITF	070429
+blackbox/itf-2/11.png	decoded	ITF	070429
+blackbox/itf-2/12.png	decoded	ITF	070429
+blackbox/itf-2/13.png	decoded	ITF	070429
+blackbox/maxicode-1/1.png	decoded	MAXICODE	\rABCDEFGHIJKLMNOPQRSTUVWXYZ "#$%&'()*+,-./01234:56789
+blackbox/maxicode-1/MODE2.png	decoded	MAXICODE	[)>0196123450000222111MODE2
+blackbox/maxicode-1/MODE3.png	decoded	MAXICODE	[)>0196123450000222111MODE3
+blackbox/maxicode-1/MODE4.png	decoded	MAXICODE	[)>0196123450000222111MODE4
+blackbox/maxicode-1/MODE5.png	decoded	MAXICODE	[)>0196123450000222111MODE5
+blackbox/maxicode-1/MODE6.png	decoded	MAXICODE	[)>0196123450000222111MODE6
+blackbox/maxicode-1/mode4-mixed-sets.png	decoded	MAXICODE	ABCDE12abcde1ÀÁÂÃ¢£¤¥1àáâãabcde123A123456789àáâã¢£¤¥abcdÚÛÜÝ123456789¾
+blackbox/maxicode-1/with-errors.png	decoded	MAXICODE	\rABCDEFGHIJKLMNOPQRSTUVWXYZ "#$%&'()*+,-./01234:56789
+blackbox/multi-1/1.png	decoded	QR_CODE	www.airtable.com/jobs
+blackbox/multi-1/1.png	decoded	UPC_A	031415926531
+blackbox/multi-qrcode-1/1.png	decoded	QR_CODE	You earned the class 5 EXTRA MINUTES OF RECESS!!  Fabulous!!  Way to go!!
+blackbox/multi-qrcode-1/1.png	decoded	QR_CODE	You earned the class a 5 MINUTE DANCE PARTY!!  Awesome!  Way to go!  Let's boogie!
+blackbox/multi-qrcode-1/1.png	decoded	QR_CODE	You get to CREATE OUR JOURNAL PROMPT FOR THE DAY!  Yay!  Way to go!  
+blackbox/multi-qrcode-1/1.png	decoded	QR_CODE	You get to SIT AT MRS. SIGMON'S DESK FOR A DAY!!  Awesome!!  Way to go!! Guess I better clean up! :)
+blackbox/partial/01.png	not_found		
+blackbox/partial/02.png	not_found		
+blackbox/partial/03.png	not_found		
+blackbox/partial/04.png	not_found		
+blackbox/partial/05.png	not_found		
+blackbox/partial/06.png	not_found		
+blackbox/partial/07.png	not_found		
+blackbox/partial/08.png	not_found		
+blackbox/partial/09.png	not_found		
+blackbox/partial/10.png	not_found		
+blackbox/partial/11.png	not_found		
+blackbox/partial/12.png	not_found		
+blackbox/partial/13.png	not_found		
+blackbox/partial/14.png	not_found		
+blackbox/partial/15.png	not_found		
+blackbox/partial/16.png	not_found		
+blackbox/partial/17.png	not_found		
+blackbox/partial/18.png	not_found		
+blackbox/partial/19.png	not_found		
+blackbox/partial/20.png	not_found		
+blackbox/partial/21.png	not_found		
+blackbox/partial/22.png	not_found		
+blackbox/partial/23.png	not_found		
+blackbox/partial/24.png	not_found		
+blackbox/partial/25.png	not_found		
+blackbox/partial/26.png	not_found		
+blackbox/partial/27.png	not_found		
+blackbox/partial/28.png	not_found		
+blackbox/partial/29.png	not_found		
+blackbox/partial/30.png	not_found		
+blackbox/partial/31.png	not_found		
+blackbox/partial/32.png	not_found		
+blackbox/partial/33.png	decoded	UPC_E	02751160
+blackbox/partial/34.png	not_found		
+blackbox/partial/35.png	not_found		
+blackbox/partial/36.png	not_found		
+blackbox/partial/37.png	not_found		
+blackbox/partial/38.png	not_found		
+blackbox/partial/39.png	not_found		
+blackbox/partial/40.png	not_found		
+blackbox/partial/41.png	not_found		
+blackbox/partial/42.png	not_found		
+blackbox/partial/43.png	not_found		
+blackbox/partial/44.png	not_found		
+blackbox/partial/45.png	not_found		
+blackbox/partial/46.png	not_found		
+blackbox/partial/47.png	not_found		
+blackbox/partial/48.png	not_found		
+blackbox/partial/49.png	not_found		
+blackbox/partial/50.png	not_found		
+blackbox/partial/51.png	not_found		
+blackbox/partial/52.png	not_found		
+blackbox/partial/53.png	not_found		
+blackbox/partial/54.png	not_found		
+blackbox/partial/55.png	not_found		
+blackbox/partial/56.png	not_found		
+blackbox/partial/57.png	not_found		
+blackbox/partial/59.png	not_found		
+blackbox/partial/60.png	not_found		
+blackbox/partial/61.png	not_found		
+blackbox/pdf417-1/01.png	decoded	PDF_417	This is PDF417
+blackbox/pdf417-1/02.png	decoded	PDF_417	12345678
+blackbox/pdf417-1/03.png	decoded	PDF_417	ActiveBarcode
+blackbox/pdf417-1/04.png	decoded	PDF_417	-ActiveBarcode-ABCDEFGHIJKLMNOPQRSTUVWXYZ
+blackbox/pdf417-1/05.png	decoded	PDF_417	-ActiveBarcode-ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890-ActiveBarcode-ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890
+blackbox/pdf417-1/06.png	decoded	PDF_417	-ActiveBarcode-ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890-ActiveBarcode-ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890-ActiveBarcode-ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890-ActiveBarcode-ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890-ActiveBarcode-ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890-ActiveBarcode-ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890
+blackbox/pdf417-1/07.png	decoded	PDF_417	-ActiveBarcode-ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890-ActiveBarcode-ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890-ActiveBarcode-ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890-ActiveBarcode-ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890-ActiveBarcode-ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890-ActiveBarcode-ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890-ActiveBarcode-ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890-ActiveBarcode-ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890-ActiveBarcode-ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890-ActiveBarcode-ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890-ActiveBarcode-ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890-ActiveBarcode-ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890
+blackbox/pdf417-1/09.png	decoded	PDF_417	!\t!Eô\t5/D?\t?FZ\tc'ÿ\tmAÉ\t #F
+blackbox/pdf417-1/10.png	decoded	PDF_417	PDF-417
+blackbox/pdf417-1/11.png	decoded	PDF_417	This is just a test.
+blackbox/pdf417-1/12.png	decoded	PDF_417	+A+CDMEABCDEFGHIJABCDFEFGH
+blackbox/pdf417-1/13.png	decoded	PDF_417	+ABCDEFGHIJABCDEFGHIJABCDEFGHIJABBCDEV
+blackbox/pdf417-1/14.png	decoded	PDF_417	This is PDF417
+blackbox/pdf417-2/01.png	decoded	PDF_417	1234567890
+blackbox/pdf417-2/02.png	decoded	PDF_417	1234567890
+blackbox/pdf417-2/03.png	decoded	PDF_417	1234567890
+blackbox/pdf417-2/04.png	decoded	PDF_417	1234567890
+blackbox/pdf417-2/05.png	decoded	PDF_417	1234567890
+blackbox/pdf417-2/06.png	decoded	PDF_417	1234567890
+blackbox/pdf417-2/07.png	decoded	PDF_417	1234567890
+blackbox/pdf417-2/08.png	decoded	PDF_417	A PDF 417 barcode with ASCII text
+blackbox/pdf417-2/09.png	decoded	PDF_417	A PDF 417 barcode with ASCII text
+blackbox/pdf417-2/10.png	decoded	PDF_417	A PDF 417 barcode with ASCII text
+blackbox/pdf417-2/11.png	decoded	PDF_417	A PDF 417 barcode with ASCII text
+blackbox/pdf417-2/12.png	decoded	PDF_417	A PDF 417 barcode with ASCII text
+blackbox/pdf417-2/13.png	decoded	PDF_417	A PDF 417 barcode with ASCII text
+blackbox/pdf417-2/14.png	decoded	PDF_417	A PDF 417 barcode with ASCII text
+blackbox/pdf417-2/15.png	decoded	PDF_417	A PDF 417 barcode with ASCII text
+blackbox/pdf417-2/16.png	decoded	PDF_417	A larger PDF 417 barcode with a greater amount of text. This is a more difficult test for mobile devices to resolve.
+blackbox/pdf417-2/17.png	decoded	PDF_417	A larger PDF 417 barcode with a greater amount of text. This is a more difficult test for mobile devices to resolve.
+blackbox/pdf417-2/18.png	decoded	PDF_417	A larger PDF 417 barcode with a greater amount of text. This is a more difficult test for mobile devices to resolve.
+blackbox/pdf417-2/19.png	decoded	PDF_417	A larger PDF 417 barcode with a greater amount of text. This is a more difficult test for mobile devices to resolve.
+blackbox/pdf417-2/20.png	decoded	PDF_417	A larger PDF 417 barcode with a greater amount of text. This is a more difficult test for mobile devices to resolve.
+blackbox/pdf417-2/21.png	decoded	PDF_417	A larger PDF 417 barcode with a greater amount of text. This is a more difficult test for mobile devices to resolve.
+blackbox/pdf417-2/22.png	decoded	PDF_417	A larger PDF 417 barcode with a greater amount of text. This is a more difficult test for mobile devices to resolve.
+blackbox/pdf417-2/23.png	decoded	PDF_417	A larger PDF 417 barcode with a greater amount of text. This is a more difficult test for mobile devices to resolve.
+blackbox/pdf417-2/24.png	decoded	PDF_417	xÅ[@ß7ñ?LyÙ§.jlRui·ÝTÛdû6QIÌûÇöôuAíg°ú"ç3ß¹Ìå:÷ûM¾Sq4Tô®¦ y±D«¡òyñp×WîÝÎMçÆy3þ8Z<?MÐz!a$å=Ðüy¾<¢Û]×OýÛ¢ËÖEYR¶$-d®Yý$JôÅOõ(´?QÄ¾5ço¹|ã!©ðÀå8ê©¢Àª¿q³Q·ä2÷HùnÏèÛºnç.¶dCÝ)#»2GÍ¥%i)\tû¶K2t©¯IJ]«kwõÝwÔ\\M_í(ö©;05ÃQKI4²LãÐ'ÞÚQs©ðä`yáÍ¡¡ÿ;]òlj6PÐ2SO÷C§w³\rÐÅã¡AÂÇ§§¿t¾\tµ©GZ_óÙ ±ãeØ!`Ã¼nÄÍD$å}Î8^³FR%ýéÇë&H¼õÝ;®ã0{º.1ÕßS?X±&$äoã8¤$Bâ;r¨,IP©çZ ñ¼] àï¤lw¾4ïÛM¿v-h/\t0L¾5[~ bV¬øniÙ§¨MVÇR¤\t×î_\rÍ>\n9RÔ\\S&Ê\\©ìÂ¹Tv{pR»°õ£id¯hñÄ°ÛÛ®a|Èf]FnKÔ¦Re)hEåu(Öº:îWÏ3S\\sý)N9k®?\rÀÙ=Ä¬Ú¦/ÈÔ«{é ëUë:p3ª²Ì«ã¶Vdá»Ö3À¸¶yÞªÖ5\r0õª£S×ì&¬J0+«KRíº-Ü6ÚPne/Ë­¼É^[¹¬p%ò[½p¡P,d\tgej>8Ë,¡FÜü$%â'ñùn»YÊôqì%e_´h6»¥*úÿÑyòïEöwÆOZ+
+blackbox/pdf417-2/25.png	decoded	PDF_417	This is PDF417
+blackbox/pdf417-3/01.png	decoded	PDF_417	A larger PDF417 barcode with text and error correction level 8.
+blackbox/pdf417-3/02.png	decoded	PDF_417	A larger PDF417 barcode with text and error correction level 8.
+blackbox/pdf417-3/03.png	decoded	PDF_417	A larger PDF417 barcode with text and error correction level 8.
+blackbox/pdf417-3/04.png	decoded	PDF_417	A larger PDF417 barcode with text and error correction level 8.
+blackbox/pdf417-3/05.png	decoded	PDF_417	A larger PDF417 barcode with text and error correction level 8.
+blackbox/pdf417-3/06.png	decoded	PDF_417	A larger PDF417 barcode with text and error correction level 8.
+blackbox/pdf417-3/07.png	decoded	PDF_417	A larger PDF417 barcode with text and error correction level 4.
+blackbox/pdf417-3/08.png	decoded	PDF_417	A larger PDF417 barcode with text and error correction level 4.
+blackbox/pdf417-3/09.png	decoded	PDF_417	A larger PDF417 barcode with text and error correction level 4.
+blackbox/pdf417-3/10.png	decoded	PDF_417	A larger PDF417 barcode with text and error correction level 4.
+blackbox/pdf417-3/11.png	decoded	PDF_417	A larger PDF417 barcode with text and error correction level 4.
+blackbox/pdf417-3/12.png	decoded	PDF_417	[)>010210011840539080122327430201FDE238351251289 1/13.0LBY76 NINTH AVENUENEW YORK CITYNYSUSAN ZOLEZZI0610ZED00411ZGOOGLE12Z212565418630Z3100119200000114Z4TH FLOOR15Z39795720Z0.000.0028Z9080122327430201K533 PROGRAMS26Z584a
+blackbox/pdf417-3/13.png	decoded	PDF_417	A larger PDF417 barcode with text and error correction level 8.
+blackbox/pdf417-3/14.png	decoded	PDF_417	A larger PDF417 barcode with text and error correction level 8.
+blackbox/pdf417-3/15.png	decoded	PDF_417	A larger PDF417 barcode with text and error correction level 8.
+blackbox/pdf417-3/16.png	decoded	PDF_417	A larger PDF417 barcode with text and error correction level 8.
+blackbox/pdf417-3/17.png	decoded	PDF_417	A larger PDF417 barcode with text and error correction level 8.
+blackbox/pdf417-3/18.png	decoded	PDF_417	A larger PDF417 barcode with text and error correction level 8.
+blackbox/pdf417-3/19.png	decoded	PDF_417	0123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123
+blackbox/pdf417-4/01-01.png	decoded	PDF_417	xÅ[@ß7ñ?LyÙ§.jlRui·ÝTÛdû6QIÌûÇöôuAíg°ú"ç3ß¹Ìå:÷ûM¾Sq4Tô®¦ y±D«¡òyñp×WîÝÎMçÆy3þ8Z<?MÐz!a$å=Ðüy¾<¢Û]×OýÛ¢ËÖEYR¶$-d®Yý$JôÅOõ(´?QÄ¾5ço¹|ã!©ðÀå8ê©¢Àª¿q³Q·ä2÷HùnÏèÛºnç.¶dCÝ)#»2GÍ¥%i)\tû¶K2t©¯IJ]«kwõÝwÔ\\M_í(ö©;05ÃQKI4²LãÐ'ÞÚQs©ðä`yáÍ¡¡ÿ;]òlj6PÐ2SO÷C§w³\rÐÅã¡AÂÇ§§¿t¾\tµ©GZ_óÙ ±ãeØ!`Ã¼nÄÍD$å}Î8^³FR%ýéÇë&H¼õÝ;®ã0{º.1ÕßS?X±&$äoã8¤$Bâ;r¨,IP©çZ ñ¼] àï¤lw¾4ïÛM¿v-h/\t0L¾5[~ bV¬øniÙ§¨MVÇR¤\t×î_\rÍ>\n9RÔ\\S&Ê\\©ìÂ¹Tv{pR»°õ£id¯hñÄ°ÛÛ®a|Èf]FnKÔ¦Re)hEåu(Öº:îWÏ3S\\sý)N9k®?\rÀÙ=Ä¬Ú¦/ÈÔ«{é ëUë:p3ª²Ì«ã¶Vdá»Ö3À¸¶yÞªÖ5\r0õª£S×ì&¬J0+«KRíº-Ü6ÚPne/Ë­¼É^[¹¬p%ò[½p¡P,d\tgej>8Ë,¡FÜü$%â'ñùn»YÊôqì%e_´h6»¥*úÿÑyòïEöwÆOZ+
+blackbox/pdf417-4/02-01.png	decoded	PDF_417	!Õ}ø/ÇªÙùÂºYpöòøÉOÚ´Õ»ïÏôN¯ÎçWºPß®ó?¯>Ü´óä'ãª.|Q%/Få(89&?ôfÜ­âE4çn=9"ZýåÝª'ÄU¼[OøwëÉ_õ¯ß7 ¥·1gþ\r*¸ÿæ".ÀÓrüþ]Õ<8.{ß|,§±þ©\nFßÌËùài5Ó_\\}ÓÑÕ,øöY5~*çÃOUð|8.ÇÿgZV.«ñ¼Òñª¼êÿ§jËUÒQ¡¶<Lêh~TÑàßúûõÉ'ÿø.èêâàmuùA¿(ÒN¼|ú]ðËº´ÄX¶Jq3¾¼ÒA\\'O³OÕxökpò¹>ôë²ëüø x=W³@H©;ÊìW]þjDÎ=Y-bªSºdu1W?ªx»²NÅº òCâ}yÍñ´þ¸gÿSuÝs=Ð/ºÄé«ãë±ÿm5«ÊéùÅ!½2h\rän9Ð"Ê_¿mAK7w¬¦¾,¿ZqúâhUìoÐGêÕäòC9íozÃõtpÕy_Tãjª+\\·Åøð 8Ýi®©â¦qõA4S7NiDZCK~g?¿<;;~òúÝ]}ïï§oÞ¾{þæÕË7Áó÷¯mUæÉû·÷·D©I) ´So¦×¯?Ö¯­:Y¢N(Ý_o-sÞ>þè<8ì¸5wÂVTÿú­\tZÇ=+§ål8^´y=Ä5½nW«ÏÏ®fóRFÕÊ«y¨'L{I6 nÍÝòÈ å;öè_ÿ -?¹Ôv\rZVÉÉ¥]ý¥àçÉtTWÎû]zÒµó°U»»¨å7(+HÎ´úþêÅ;]qã_Ý÷_\r«óÙ¼Ò^p¥_Ö9q´uÕð¢ß E+?ááúÇbéGkwXÃ;YºòëWKøµÐL:Ú¯}É97±Sq'Ï9Xä°*âNd.rPh.rH2érFh.r8E±È¡`ªb RÅì»XF¦ÅPÊ/&Ìú%<û¼m'§Á+¥´#À^íEôÚ¬ Å\nµëJâB)ÀÎ/çÊ.B }\t] Þì"È°¬6ÚX×íJuêï°/É²5®ÁzJâbYiRiü;@AÛáV-:î¨.ÍyRi÷: ×dÙ¤nÖHÒaÇY÷¤¤§B°
+blackbox/pdf417-4/02-01.png	decoded	PDF_417	xåko·¶¿è6@¢çª)Ro$æ4;1â¤E÷·5ÊR*ÉiºÛùvþØá.)Éå»øjè6@ZøÅËËÅErññ??_OÕt6¿¿§:á½ OzÃñàû{ïß=Ø½÷Ï£¯¿úú«ÇÿõìÍñ»_NOgÕù¨sý/³_ÎÞü+øfã½NoÞûfñO6Þ=\n¾þ*¿Ï«i¿<¯¯õ;ïÊÏ'ãùpþÇÑÙÇ®_m|~ZMÞQª¨ùÆòõêÏ£jiÁ6àñ£Í7ØG·þ­Ë?ªéÑ5åeï(ÍUä~¹üìuyYý\\Õôñ£æÅ<ÍÇõOFÃóª¯ÞX~ãY9¯ÒNÖQEÖ}ü¨y¹üèßÃÇ^uT©þdõjùáq]/&£^y~ñøQójaÇú¹fè_X^?M5êýT®ª`Zõu]aXÜúõÛÃq¯úüý=]¹ýÉôRÿ ?®?Xþý{ÎæS]ùK¥eË7¨G×¬ÛèJN_×ÉÁëBãÄgyÇ¹^·ÂÀÉöÒoéTª>ùTê"\rgçßVÍw«é\\h½C[Uõ!6úÓÉdTã`ùÿæW~¯_fÕ½àúË¹O i»`>½Â 5}fD¢æÇ}^%È@Ô}î_ÿ÷¿£Q=ºKú \tV¾À/pìø§¾À/pîÜõ.¼\t?éò¦]ª=ñrð¼"Ar~ZB§Ô¤"e¬M%QÑám9ú(Xdlx©g*20¼-/'$,2,<U9TdLø¡£\tï.&*2<eU,4ü<$.¤PC¨ã±I5Mt"L;¡êDaJÂ&×ªorkUÌ7¹k5Üäf®Õ`°æf57gp­öÂ`&×j<¸É-\\«áWQÚÕpKé¿VcÂM.¥ÿÚ\rkpZc\nS¬PÀdeò*NåóÁOéìüâjTæÒùÈP|'@FåÃ<28Ì@ó<2·8Ì ÓÃ<2å8Ì Ã<29"ÝQô¯ÐdóI&BájºrËY¯_ÿÜzÇ eIè?Yó÷bûÇàz·^«ù³^)7\\Â½ax*6ºë®ÉIÚõ4`a%ÇN­Ì\t,Y°|}uù¡wê ÄòÀu27Ò4+Ú³QÊi&Ã:6gT´Ààu
+blackbox/pdf417-4/02-01.png	decoded	PDF_417	é@JEIEivCisNE;Qnta9u1\\ZÚ¡ÊV*>,Ã°|]z®¼Zu\t»¥­8í"Y¦Âq7sª<Í<MCUä±9mÖ|öìùÙ§³ÍEÜúÞ¬ì´EB#î|9«<Ûm6ß="khì@ÓYh$ á4ØF#ºñõ(t$Q7¯#Ñmom6±ÂÈ±²¡p(YoÖo|Ñ1¦Å Ñ¸¨±¸ ~ñÀt1\rFÉõ$Y"Y4(¦W4,æxÕÃ!ÈVIfOÉªC ÌÖÊÖo,0êw±¸¨l\rhcÂ%;´è¤»µs^8[ßF[é×õl=É·ÑV¶aq­l£´Y\\+õ:½VÊu {­ë öZ\t×¸V²ur¶Ò­uO]Ü!¨lÑÀh1-$\t4+Í1ú`_¢e7M¼n\\4®/Õ²&é±MCºE4Øn¢¸áóÐÀn1=-H·ÄK|;Àn1ëÒ-¦ÅnÁ¾Ën¢xAáâYy\\²Á)r$*¥²¸èÀÊigtçI¤\\t¥ÐÈiê´£Hu³Lì²A`±f«4Në¼K\r«T¥Efq"ºÓn!ÒeÿI\n¡.ºrSYëJÜwdèoF*\tuºvg²âÖ,Úv³ZôëÐ©,hÛY;5©ÈRD)¸S- Øâ\tÚÎÂIE7zp¨í¬ÔvVJ·d¢½[X?òíì bu¢Ê"´±KFd*V²Ã5ÛTT§Ä{w¶Èèi_º)mèÜÁ¹6k=|ØÁgD.7Ä[e®ÍÚgh\\(jÉ¦»¸PÐLOPX\\,fF3«\n¹P¼¬H²Í}yc+*¢µ,l\tö%YØ\n%sLDKöú;î«HBwÇ=Ð/ôvÁn¾Nªº² áS]i°°p\tÏòÆ¦Ó¨PúÑEèÈí¬©Úéàe\\tJeNHì´äÐ41Ö¥OEY(æ:µ¯¸HòLXÒ*EçkÉÕ3^fsß¥I=s¸ÉaàrHÀ8¤²lnÑ-,rÜj®üÎèB,Àõm5"æ>9 sïj´SÞjð¾hn;·§½·!ÜFeiFÃwhÐËóÒÃ®\r^ÒÄ\\³26à}Ø¥Â:².èEy÷%ñÌ;Ñ«{_¦ÛðS*yÞèxÚêkC_[½¸æM
+blackbox/pdf417-4/02-02.png	decoded	PDF_417	q37¸9CÜ.Û¸[ \\òt,E,H±bínáºGv­,>ÙJ¥oÄ´hh+¡v§í [)õê½Þ@s%× í [IõAªÙJ¬o5Éd+µÞ¼¶ëëËyEm¥×3eÄ£AÖ9TôÞ¸Ç-`÷Hµ²w3ÐC#[Iöz*îÀZÉµ{ÀvÙJ¯7¶òèI¶ì Ïf+Á>ÙJ±ùýÉJ¯ùX+µ¦Äk·.¢v¡âåÐºöFõlú²lµi2g-$Õ²e¦TT©IXH¦úÑÞ%LË¶LkT¨F°m\tôÞÅËV­ÅÕÇE¥YÊÝ»êaUÝE­Õ_#1/Z¶&¾jsÒX£^t(_ùØ¯Î\\!«qúw«!f3$ÐY:Ð¼f:ÐIQ°êUin¼wØ¦Çi+ÑYÌi?-¸\tÛGAóóÙÕÇé|8<ÏVÿäÆ»ÁËguÅëxtÛçÝÛ?ÿäßÇòïìöÏÓäÖÏ£ìöÏãëçüh«PtUç£rZÎ±~ýõWÿòO
+blackbox/pdf417-4/02-02.png	decoded	PDF_417	o¬Ýô×ñ°Á..&W<.¤WÂÝç»¸`eâÝÐ»Ðbñ,½bËÒ+b9cÅ+gH²êa±¸¾<,H²T³¸dÅ²óo»¸^©XtàoÒ+m/±¨!Éegwq!É"r!É"6-H²xMËnFJ°×¸\tÂWÍ}@!dA!dA!udA!itndÌ;Uóåäc½ç¬BÆ<9Z!·6ù4¹D\tOhîâbO±¸mÍ<M.*W,®'±g<{!¹"ÚëI¯°g%ò¹¶In+\\fr!Åâ9®ØÜÓa"¶÷®ùOö^úÞ²½b¹b)bÃ$XÁèÌÆ&u¼ïTÇmØë»¾¾w@­tr\tÒ¡l·ÿ®Nk¥àZéä¸V:¹:Ô&4®N®¹4¬L®°\tk¥×Å¬ÚJ(Ð²ì&£ #ÅlÓvÓÑÅÄ*¶.IzÌC²Å´Ñ-*.*.f«µFKOy¾¢\\Líf¥h\\vÓÒ%©^©#/*/*¯(V<0"^zÆÄ#â¥gL<0"^T0"^L°ÝìÞwôÿÀ1SòVxl[Ût\r,¶ëf-Åãa±\ro©4þ2ºIÅvèÒÊ¹­\ro¶­ýn¦b´v¢À{Ò*lXÐÔ\n[&%r!½rX6¹Zñìäh/¤W¼A¡µ\rº¦¯-ÒÊ¹µERé§°¸Ø"©|AÉäBzE´Ò+"·­ER-ò¸Ø)ÛÖî\\s-Ê¹ûRTÙ5ç4OÒ®½/7ÕÅÝ®°%kÂk»º'ÒóHEÒ¢VI²ªß§Õô·ß+ÙId¤\\¨sùX0?VsðÆdIO}d<Cf!Á}.K°À¦#\tÜ2KdIn RVc«éü÷ê·)ÈÖP­£ZLIlDÓ>ÿqþéSýþCÂCidu>µÁÅ4qÍµ~9`6r\\ÕpPÔÜò¦lÑÁY<³%VÎHt4;VSâ48Ð1SÎ]ä«Ñl¸kN7,;ÖÌ5AÕÊå#iÈ\\¤P}ãQ]ãQQk"f4[cDÅ/¨×ââk\n-y;¦F/\\²ÉjL,Qw9nl±â%ÛRR1LiÜ2ôXô¤|iÊ$·tPÒÄ¶´ ¸%¾Äª¥=[Ü6,lq[:×½Å
+blackbox/pdf417-4/02-02.png	decoded	PDF_417	&´Äs&´&ÊÉ¶Ó¶Ó¶Ó¶Ó¶Ó¶sKüHM²Ð©^TÉ.nB§zÑ%»\têEìâ%tªm²Ð©~ü%/Úd#¡S½h]|Nõ¢Mv±:Õ6ÙEèS\r/Úd¡SýLæ¼h],Nõ¢Mvagª$%ýduÂðEölêBMJúBzoúQmzT_üIACi2Wäíô)IZúëÂ^\\N+o/]õ×÷-¤\tËhhü_àIdÈXüø-EÁ$i7HYôkR3j;ÃB*k\\YhHËjpÆ»0Q£V7¤hì¶p\rT-mZ\rÉuüÂb/ÔÇ0{]XhHÓX\\ì.·<¢y¤¨±¸¨Ñ°ñ¤biÓ´YhLÅ"É-æz¬)$aË+m,N4C%M2S¢El¨Û$Ìò]2^GÌÁoÿJ*ÙÆÅ7í_Ie"£$d·`ÈnÁ2-Üe"#ø$doÈ.ÞÚòãA ,¦²Ý±4JÇÆbzP!(ÓéA $_,¦?ÈAyªXL:¥`b1=èÅô CPrÖ¤ÁA9rXL2:ea1=èOEÈLAäb#ÒX{:5=hßæ8ÜÇ\rÕs¥ RIöWh¬Ðå\t²,O"*b%¿>à¯­TkÂ\\ÅÒºlS*J,Jó°¸ä¶èÕÆ8K<²°Iö%jËþÔú(\tE­.¹ÅäCR÷oßûsjÒQÓ0÷5ñèÏrÖÓÿõõß}Á ±® ø¬7¨ápY=½cä~9#_à,k8ÁÄ&#ôþE¯O²ºÖó 1Ã.¶¦^d±º±ô0-{³þ`Þ#Á!ë\rz³ÕÆ¢bÚñ]¬BGLÃkíî7-ÄGm9~°ÌGd­éÝµñ,Û!UÓðþà¥M·øíª\\°ðºé¡D÷õº¿<ÐQ»Ô-^ó ¹kÓ²±æ±!j7¸ôiV#Z×ù¢Ó±ðßV÷õ¾V¡#RWkÜRmXxÔT<$v³L,{LíúµÞ1|¹eµó¬A¹kª^nü¾ÀmðÍc/ÒÉ¸ÁµØ\r.\tk%­|¬°nne[áw­4o°^oªw­tôæ6ÙJB7È$¬v^ð Q­$
+blackbox/pdf417-4/04-01.png	decoded	PDF_417	01234567890123456789
+blackbox/pdf417-4/04-01.png	decoded	PDF_417	012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789
+blackbox/qrcode-1/1.png	decoded	QR_CODE	MEBKM:URL:http\\://en.wikipedia.org/wiki/Main_Page;;
+blackbox/qrcode-1/10.png	decoded	QR_CODE	MEBKM:URL:http\\://en.wikipedia.org/wiki/Main_Page;;
+blackbox/qrcode-1/11.png	decoded	QR_CODE	MEBKM:URL:http\\://en.wikipedia.org/wiki/Main_Page;;
+blackbox/qrcode-1/12.png	decoded	QR_CODE	MEBKM:URL:http\\://en.wikipedia.org/wiki/Main_Page;;
+blackbox/qrcode-1/13.png	not_found		
+blackbox/qrcode-1/14.png	not_found		
+blackbox/qrcode-1/15.png	decoded	QR_CODE	http://google.com/gwt/n?u=bluenile.com
+blackbox/qrcode-1/16.png	decoded	QR_CODE	Sean Owen\r\nsrowen@google.com\r\n917-364-2918\r\nhttp://awesome-thoughts.com
+blackbox/qrcode-1/17.png	decoded	QR_CODE	Sean Owen\r\nsrowen@google.com\r\n917-364-2918\r\nhttp://awesome-thoughts.com
+blackbox/qrcode-1/18.png	not_found		
+blackbox/qrcode-1/19.png	decoded	QR_CODE	Sean Owen\r\nsrowen@google.com\r\n917-364-2918\r\nhttp://awesome-thoughts.com
+blackbox/qrcode-1/2.png	decoded	QR_CODE	MEBKM:URL:http\\://en.wikipedia.org/wiki/Main_Page;;
+blackbox/qrcode-1/20.png	decoded	QR_CODE	Sean Owen\r\nsrowen@google.com\r\n917-364-2918\r\nhttp://awesome-thoughts.com
+blackbox/qrcode-1/3.png	decoded	QR_CODE	MEBKM:URL:http\\://en.wikipedia.org/wiki/Main_Page;;
+blackbox/qrcode-1/4.png	decoded	QR_CODE	MEBKM:URL:http\\://en.wikipedia.org/wiki/Main_Page;;
+blackbox/qrcode-1/5.png	decoded	QR_CODE	MEBKM:URL:http\\://en.wikipedia.org/wiki/Main_Page;;
+blackbox/qrcode-1/6.png	decoded	QR_CODE	MEBKM:URL:http\\://en.wikipedia.org/wiki/Main_Page;;
+blackbox/qrcode-1/7.png	decoded	QR_CODE	MEBKM:URL:http\\://en.wikipedia.org/wiki/Main_Page;;
+blackbox/qrcode-1/8.png	decoded	QR_CODE	MEBKM:URL:http\\://en.wikipedia.org/wiki/Main_Page;;
+blackbox/qrcode-1/9.png	decoded	QR_CODE	MEBKM:URL:http\\://en.wikipedia.org/wiki/Main_Page;;
+blackbox/qrcode-2/1.png	decoded	QR_CODE	When we at WRT talk about \\"text,\\" we are generally talking about a particular kind of readable information encoding - and readable is a complex proposition. Text may be stylized in a way we are unfamiliar with, as in blackletter - it may be interspersed with some markup we don\\'t understand, such as HTML - it may be be a substitution system we aren\\'t familiar with, such as braille or morse code - or it may be a system that, while technically human-readable, isn\\'t particularly optimized for reading by humans, as with barcodes (although barcodes can be read).
+blackbox/qrcode-2/10.png	decoded	QR_CODE	Google モバイル\r\nhttp://google.jp
+blackbox/qrcode-2/11.png	decoded	QR_CODE	BEGIN:VCARD\r\nN:Kennedy;Steve\r\nTEL:+44 (0)7775 755503\r\nADR;HOME:;;Flat 2, 43 Howitt Road, Belsize Park;London;;NW34LU;UK\r\nORG:NetTek Ltd;\r\nTITLE:Consultant\r\nEMAIL:steve@nettek.co.uk\r\nURL:www.nettek.co.uk\r\nEMAIL;IM:MSN:steve@gbnet.net\r\nNOTE:Testing 1 2 3\r\nBDAY:19611105\r\nEND:VCARD
+blackbox/qrcode-2/12.png	not_found		
+blackbox/qrcode-2/13.png	not_found		
+blackbox/qrcode-2/14.png	decoded	QR_CODE	http://bbc.co.uk/programmes
+blackbox/qrcode-2/15.png	decoded	QR_CODE	In 25 words or less in the comments, below, tell us how QR codes will make the world less ordinary.
+blackbox/qrcode-2/16.png	decoded	QR_CODE	[外側QRコード]\r\n \r\n*ﾀﾞﾌﾞﾙQR*\r\nhttp://d-qr.net/ex/
+blackbox/qrcode-2/17.png	decoded	QR_CODE	ﾃﾞｻﾞｲﾝQR\r\nhttp://d-qr.net/ex/
+blackbox/qrcode-2/18.png	decoded	QR_CODE	*ﾃﾞｻﾞｲﾝQR*     \r\nhttp://d-qr.net/ex/       
+blackbox/qrcode-2/19.png	decoded	QR_CODE	*ﾃﾞｻﾞｲﾝQR*    \r\nhttp://d-qr.net/ex/         
+blackbox/qrcode-2/2.png	decoded	QR_CODE	LANDBYASCARC   PERCEPTIBLEC EEK,OOZI GITSWAYTHROU  AWILDERNESSOFBESUPPOSED,I  CANT,ORATL ASTDWARFISH.NO REESOFANYM  NITUDEARETOBESOMEMISERA  EFRAMEBUIL I GS,TENANTED, U INGSUMMER   THEFUGITIVE;BUTTHEWHO  ISLAND,WI H   EXCEPTIONOFT   W STERNPOI  ,ANDALINEOFLLIAMLEGR   .HEWASOF N    ENTHUGUENOTF    Y ANDHADON  BEENWEALTHTIONCONSE  ENTUPONH SD   STERS,HELEFTNE   LE NS,THEC   OFHISFOREOUTHCARO   A.THISISLA    AVERYSINGULARO    TCONSISTSO  ITTLEELSEDSAQUART   FAMILE. TI   PARATEDFROMTHEMA   AN BYASCAR   YPERCEPTERESORT     MARSH EN   EVEGETATION,ASMIGH   SU POSED,   CANT,ORATREMITY,      ORT OULTRIESTANDS,ANDWHEREARESOM MIS      FRAMEBUIFEVER,MAYBE      INDEED,                TO;BUTT      EISLAND,WITNYYEARSAGO,IC    ACTED                    LLIAM    AND.HEWASOFANNESHADREDUCEDHIM OWA                       IONC NSEQUENTUPONHISDSIDENCEATSULLIVA \\'S                          HC ROLINA.THISISLANOUTTHR    LESLON .        THATN  OINTE        U RTEROF    E.ITISTHROU       ERNE       DSANDSLI  ,AFAVOR        TOFT       HEN.T
+blackbox/qrcode-2/20.png	decoded	QR_CODE	*ﾃﾞｻﾞｲﾝQR*\r\nhttp://d-qr.net/ex/    
+blackbox/qrcode-2/21.png	decoded	QR_CODE	*ﾃﾞｻﾞｲﾝQR*  \r\nhttp://d-qr.net/ex/        
+blackbox/qrcode-2/22.png	decoded	QR_CODE	http://www.hotpepper.jp/mobile/cgi-bin/MBLC80100.cgi?SA=00&Z=AG&vos=hpp064&uid=NULLGWDOCOMO
+blackbox/qrcode-2/23.png	decoded	QR_CODE	http://aniful.jp/pr/  
+blackbox/qrcode-2/24.png	decoded	QR_CODE	*ﾃﾞｻﾞｲﾝQR* \r\nhttp://d-qr.net/ex/      
+blackbox/qrcode-2/25.png	decoded	QR_CODE	MEBKM:TITLE:;URL:http://d.kaywa.com/2020400102;;
+blackbox/qrcode-2/26.png	decoded	QR_CODE	<ﾃﾞｻﾞｲﾝQR> \r\nｲﾗｽﾄ入りｶﾗｰQRｺｰﾄﾞ\r\nhttp://d-qr.net/ex/ 
+blackbox/qrcode-2/27.png	decoded	QR_CODE	*ﾃﾞｻﾞｲﾝQR*   \r\nhttp://d-qr.net/ex/ 
+blackbox/qrcode-2/28.png	decoded	QR_CODE	http://www.webtech.co.jp/k/
+blackbox/qrcode-2/29.png	decoded	QR_CODE	http://live.fdgm.jp/u/event/hype/hype_top.html \r\n\r\nMEBKM:TITLE:hypeモバイル;URL:http\\://live.fdgm.jp/u/event/hype/hype_top.html;;
+blackbox/qrcode-2/30.png	decoded	QR_CODE	MECARD:N:測試;;
+blackbox/qrcode-2/31.png	decoded	QR_CODE	今度のバージョンでは文章の暗号化ができます。
+blackbox/qrcode-2/32.png	decoded	QR_CODE	BEGIN:VCARD\r\nN:Kennedy;Steve\r\nTEL:+44 (0)7775 755503\r\nADR;HOME:;;Flat 2, 43 Howitt Road, Belsize Park;London;;NW34LU;UK\r\nORG:NetTek Ltd;\r\nTITLE:Consultant\r\nEMAIL:steve@nettek.co.uk\r\nURL:www.nettek.co.uk\r\nEMAIL;IM:MSN:steve@gbnet.net\r\nNOTE:Testing 1 2 3\r\nBDAY:19611105\r\nEND:VCARD
+blackbox/qrcode-2/33.png	decoded	QR_CODE	AD:SUB:阿;;
+blackbox/qrcode-2/34.png	decoded	QR_CODE	http://www.google.com/
+blackbox/qrcode-2/35.png	decoded	QR_CODE	http://www.google.com/
+blackbox/qrcode-2/36.png	decoded	QR_CODE	Morden
+blackbox/qrcode-2/4.png	decoded	QR_CODE	http://wwws.keihin.ktr.mlit.go.jp/keitai/
+blackbox/qrcode-2/5.png	not_found		
+blackbox/qrcode-2/6.png	decoded	QR_CODE	http://d.kaywa.com/20207100
+blackbox/qrcode-2/7.png	decoded	QR_CODE	BIZCARD:N:Todd;X:Ogasawara;T:Tech Geek;C:MobileViews.com;A:MobileTown USA;E:editor@mobileviews.com;;
+blackbox/qrcode-2/8.png	decoded	QR_CODE	http://staticrooster.com
+blackbox/qrcode-2/9.png	decoded	QR_CODE	Morden
+blackbox/qrcode-3/01.png	decoded	QR_CODE	http://arnaud.sahuguet.com/graffiti/test.php?ll=-74.00309961503218,40.74102573163046,0
+blackbox/qrcode-3/02.png	decoded	QR_CODE	http://arnaud.sahuguet.com/graffiti/test.php?ll=-74.00309961503218,40.74102573163046,0
+blackbox/qrcode-3/03.png	decoded	QR_CODE	http://arnaud.sahuguet.com/graffiti/test.php?ll=-74.00309961503218,40.74102573163046,0
+blackbox/qrcode-3/04.png	not_found		
+blackbox/qrcode-3/05.png	decoded	QR_CODE	http://arnaud.sahuguet.com/graffiti/test.php?ll=-74.00309961503218,40.74102573163046,0
+blackbox/qrcode-3/06.png	decoded	QR_CODE	http://arnaud.sahuguet.com/graffiti/test.php?ll=-74.00309961503218,40.74102573163046,0
+blackbox/qrcode-3/07.png	decoded	QR_CODE	http://arnaud.sahuguet.com/graffiti/test.php?ll=-74.00309961503218,40.74102573163046,0
+blackbox/qrcode-3/08.png	decoded	QR_CODE	http://arnaud.sahuguet.com/graffiti/test.php?ll=-74.00309961503218,40.74102573163046,0
+blackbox/qrcode-3/09.png	decoded	QR_CODE	http://arnaud.sahuguet.com/graffiti/test.php?ll=-74.00309961503218,40.74102573163046,0
+blackbox/qrcode-3/10.png	decoded	QR_CODE	MECARD:N:Google 411,;TEL:18665881077;;
+blackbox/qrcode-3/11.png	decoded	QR_CODE	MECARD:N:Google 411,;TEL:18665881077;;
+blackbox/qrcode-3/12.png	decoded	QR_CODE	MECARD:N:Google 411,;TEL:18665881077;;
+blackbox/qrcode-3/13.png	decoded	QR_CODE	MECARD:N:Google 411,;TEL:18665881077;;
+blackbox/qrcode-3/14.png	decoded	QR_CODE	MECARD:N:Google 411,;TEL:18665881077;;
+blackbox/qrcode-3/15.png	decoded	QR_CODE	MECARD:N:Google 411,;TEL:18665881077;;
+blackbox/qrcode-3/16.png	decoded	QR_CODE	MECARD:N:Google 411,;TEL:18665881077;;
+blackbox/qrcode-3/17.png	decoded	QR_CODE	MECARD:N:Google 411,;TEL:18665881077;;
+blackbox/qrcode-3/18.png	decoded	QR_CODE	UI office hours signup\r\nhttp://www.corp.google.com/sparrow/ui_office_hours/ \r\n
+blackbox/qrcode-3/19.png	decoded	QR_CODE	UI office hours signup\r\nhttp://www.corp.google.com/sparrow/ui_office_hours/ \r\n
+blackbox/qrcode-3/20.png	decoded	QR_CODE	UI office hours signup\r\nhttp://www.corp.google.com/sparrow/ui_office_hours/ \r\n
+blackbox/qrcode-3/21.png	not_found		
+blackbox/qrcode-3/22.png	not_found		
+blackbox/qrcode-3/23.png	not_found		
+blackbox/qrcode-3/24.png	decoded	QR_CODE	UI office hours signup\r\nhttp://www.corp.google.com/sparrow/ui_office_hours/ \r\n
+blackbox/qrcode-3/25.png	decoded	QR_CODE	UI office hours signup\r\nhttp://www.corp.google.com/sparrow/ui_office_hours/ \r\n
+blackbox/qrcode-3/26.png	decoded	QR_CODE	MECARD:N:Sean Owen;TEL:+12125658770;EMAIL:srowen@google.com;;
+blackbox/qrcode-3/27.png	decoded	QR_CODE	MECARD:N:Sean Owen;TEL:+12125658770;EMAIL:srowen@google.com;;
+blackbox/qrcode-3/28.png	decoded	QR_CODE	MECARD:N:Sean Owen;TEL:+12125658770;EMAIL:srowen@google.com;;
+blackbox/qrcode-3/29.png	decoded	QR_CODE	MECARD:N:Sean Owen;TEL:+12125658770;EMAIL:srowen@google.com;;
+blackbox/qrcode-3/30.png	decoded	QR_CODE	MECARD:N:Sean Owen;TEL:+12125658770;EMAIL:srowen@google.com;;
+blackbox/qrcode-3/31.png	decoded	QR_CODE	MECARD:N:Sean Owen;TEL:+12125658770;EMAIL:srowen@google.com;;
+blackbox/qrcode-3/32.png	decoded	QR_CODE	MECARD:N:Sean Owen;TEL:+12125658770;EMAIL:srowen@google.com;;
+blackbox/qrcode-3/33.png	decoded	QR_CODE	MECARD:N:Sean Owen;TEL:+12125658770;EMAIL:srowen@google.com;;
+blackbox/qrcode-3/34.png	decoded	QR_CODE	MECARD:N:Sean Owen;TEL:+12125658770;EMAIL:srowen@google.com;;
+blackbox/qrcode-3/35.png	decoded	QR_CODE	MECARD:N:Sean Owen;TEL:+12125658770;EMAIL:srowen@google.com;;
+blackbox/qrcode-3/36.png	decoded	QR_CODE	MECARD:N:Sean Owen;TEL:+12125658770;EMAIL:srowen@google.com;;
+blackbox/qrcode-3/37.png	decoded	QR_CODE	MECARD:N:Sean Owen;TEL:+12125658770;EMAIL:srowen@google.com;;
+blackbox/qrcode-3/38.png	decoded	QR_CODE	MECARD:N:Sean Owen;TEL:+12125658770;EMAIL:srowen@google.com;;
+blackbox/qrcode-3/39.png	decoded	QR_CODE	MECARD:N:Sean Owen;TEL:+12125658770;EMAIL:srowen@google.com;;
+blackbox/qrcode-3/40.png	decoded	QR_CODE	MECARD:N:Sean Owen;TEL:+12125658770;EMAIL:srowen@google.com;;
+blackbox/qrcode-3/41.png	decoded	QR_CODE	MECARD:N:Sean Owen;TEL:+12125658770;EMAIL:srowen@google.com;;
+blackbox/qrcode-3/42.png	decoded	QR_CODE	MECARD:N:Sean Owen;TEL:+12125658770;EMAIL:srowen@google.com;;
+blackbox/qrcode-4/01.png	decoded	QR_CODE	Google Print Ads - T.G.I.A.F. - January 31, 2008
+blackbox/qrcode-4/02.png	decoded	QR_CODE	Google Print Ads - T.G.I.A.F. - January 31, 2008
+blackbox/qrcode-4/03.png	decoded	QR_CODE	Google Print Ads - T.G.I.A.F. - January 31, 2008
+blackbox/qrcode-4/04.png	decoded	QR_CODE	Google Print Ads - T.G.I.A.F. - January 31, 2008
+blackbox/qrcode-4/05.png	not_found		
+blackbox/qrcode-4/06.png	not_found		
+blackbox/qrcode-4/07.png	decoded	QR_CODE	Google Print Ads - T.G.I.A.F. - January 31, 2008
+blackbox/qrcode-4/08.png	not_found		
+blackbox/qrcode-4/09.png	decoded	QR_CODE	Google Print Ads - T.G.I.A.F. - January 31, 2008
+blackbox/qrcode-4/10.png	decoded	QR_CODE	Google Print Ads - T.G.I.A.F. - January 31, 2008
+blackbox/qrcode-4/11.png	decoded	QR_CODE	Google Print Ads - T.G.I.A.F. - January 31, 2008
+blackbox/qrcode-4/12.png	decoded	QR_CODE	Google Print Ads - T.G.I.A.F. - January 31, 2008
+blackbox/qrcode-4/13.png	not_found		
+blackbox/qrcode-4/14.png	not_found		
+blackbox/qrcode-4/15.png	decoded	QR_CODE	http://code.google.com
+blackbox/qrcode-4/16.png	decoded	QR_CODE	http://code.google.com
+blackbox/qrcode-4/17.png	decoded	QR_CODE	http://code.google.com
+blackbox/qrcode-4/18.png	decoded	QR_CODE	http://code.google.com
+blackbox/qrcode-4/19.png	not_found		
+blackbox/qrcode-4/20.png	decoded	QR_CODE	http://code.google.com
+blackbox/qrcode-4/21.png	decoded	QR_CODE	http://code.google.com
+blackbox/qrcode-4/22.png	decoded	QR_CODE	http://code.google.com
+blackbox/qrcode-4/23.png	decoded	QR_CODE	http://code.google.com
+blackbox/qrcode-4/24.png	decoded	QR_CODE	http://code.google.com
+blackbox/qrcode-4/25.png	decoded	QR_CODE	http://code.google.com
+blackbox/qrcode-4/26.png	decoded	QR_CODE	http://code.google.com
+blackbox/qrcode-4/27.png	decoded	QR_CODE	http://code.google.com
+blackbox/qrcode-4/28.png	decoded	QR_CODE	http://code.google.com
+blackbox/qrcode-4/29.png	decoded	QR_CODE	http://code.google.com
+blackbox/qrcode-4/30.png	not_found		
+blackbox/qrcode-4/31.png	not_found		
+blackbox/qrcode-4/32.png	not_found		
+blackbox/qrcode-4/33.png	not_found		
+blackbox/qrcode-4/34.png	not_found		
+blackbox/qrcode-4/35.png	decoded	QR_CODE	http://code.google.com/p/zxing/
+blackbox/qrcode-4/36.png	decoded	QR_CODE	http://code.google.com/p/zxing/
+blackbox/qrcode-4/37.png	decoded	QR_CODE	http://code.google.com/p/zxing/
+blackbox/qrcode-4/38.png	decoded	QR_CODE	http://code.google.com/p/zxing/
+blackbox/qrcode-4/39.png	decoded	QR_CODE	http://code.google.com/p/zxing/
+blackbox/qrcode-4/40.png	decoded	QR_CODE	http://code.google.com/p/zxing/
+blackbox/qrcode-4/41.png	not_found		
+blackbox/qrcode-4/42.png	decoded	QR_CODE	http://code.google.com/p/zxing/
+blackbox/qrcode-4/43.png	decoded	QR_CODE	http://code.google.com/p/zxing/
+blackbox/qrcode-4/44.png	decoded	QR_CODE	http://code.google.com/p/zxing/
+blackbox/qrcode-4/45.png	decoded	QR_CODE	http://code.google.com/p/zxing/
+blackbox/qrcode-4/46.png	decoded	QR_CODE	http://code.google.com/p/zxing/
+blackbox/qrcode-4/47.png	decoded	QR_CODE	http://code.google.com/p/zxing/
+blackbox/qrcode-4/48.png	decoded	QR_CODE	http://code.google.com/p/zxing/
+blackbox/qrcode-5/01.png	decoded	QR_CODE	MECARD:N:Sean Owen;TEL:+12125658770;EMAIL:srowen@google.com;;
+blackbox/qrcode-5/02.png	decoded	QR_CODE	MECARD:N:Sean Owen;TEL:+12125658770;EMAIL:srowen@google.com;;
+blackbox/qrcode-5/03.png	decoded	QR_CODE	MECARD:N:Sean Owen;TEL:+12125658770;EMAIL:srowen@google.com;;
+blackbox/qrcode-5/04.png	decoded	QR_CODE	MECARD:N:Sean Owen;TEL:+12125658770;EMAIL:srowen@google.com;;
+blackbox/qrcode-5/05.png	decoded	QR_CODE	MECARD:N:Sean Owen;TEL:+12125658770;EMAIL:srowen@google.com;;
+blackbox/qrcode-5/06.png	decoded	QR_CODE	MECARD:N:Sean Owen;TEL:+12125658770;EMAIL:srowen@google.com;;
+blackbox/qrcode-5/07.png	decoded	QR_CODE	MECARD:N:Sean Owen;TEL:+12125658770;EMAIL:srowen@google.com;;
+blackbox/qrcode-5/08.png	decoded	QR_CODE	MECARD:N:Sean Owen;TEL:+12125658770;EMAIL:srowen@google.com;;
+blackbox/qrcode-5/09.png	decoded	QR_CODE	MECARD:N:Sean Owen;TEL:+12125658770;EMAIL:srowen@google.com;;
+blackbox/qrcode-5/10.png	decoded	QR_CODE	MECARD:N:Sean Owen;TEL:+12125658770;EMAIL:srowen@google.com;;
+blackbox/qrcode-5/11.png	decoded	QR_CODE	MECARD:N:Sean Owen;TEL:+12125658770;EMAIL:srowen@google.com;;
+blackbox/qrcode-5/12.png	decoded	QR_CODE	MECARD:N:Sean Owen;TEL:+12125658770;EMAIL:srowen@google.com;;
+blackbox/qrcode-5/13.png	decoded	QR_CODE	MECARD:N:Sean Owen;TEL:+12125658770;EMAIL:srowen@google.com;;
+blackbox/qrcode-5/14.png	decoded	QR_CODE	MECARD:N:Sean Owen;TEL:+12125658770;EMAIL:srowen@google.com;;
+blackbox/qrcode-5/15.png	decoded	QR_CODE	MECARD:N:Sean Owen;TEL:+12125658770;EMAIL:srowen@google.com;;
+blackbox/qrcode-5/16.png	decoded	QR_CODE	THROUGH THE LOOKING-GLASS\n\nBy Lewis Carroll\n\n\nCHAPTER I. Looking-Glass house\n\nOne thing was certain, that the WHITE kitten had had nothing to do with\nit:--it was the black kitten's fault entirely. For the white kitten had\nbeen having its face washed by the old cat for the last quarter of\nan hour (and bearing it pretty well, considering); so you see that it\nCOULDN'T have had any hand in the mischief.\n\nThe way Dinah washed her children's faces was this: first she held the\npoor thing down by its ear with one paw, and then with the other paw she\nrubbed its face all over, the wrong way, beginning at the nose: and\njust now, as I said, she was hard at work on the white kitten, which was\nlying quite still and trying to purr--no doubt feeling that it was all\nmeant for its good.\n\nBut the black kitten had been finished with earlier in the afternoon,\nand so, while Alice was sitting curled up in a corner of the great\narm-chair, half talking to herself and half asleep, the kitten had been\nhaving a grand game of romps with the ball of worsted Alice had been\ntrying to wind up, and had been rolling it up and down till it had all\ncome undone again; and there it was, spread over the hearth-rug, all\nknots and tangles, with the kitten running after its own tail in the\nmiddle.\n\n'Oh, you wicked little thing!' cried Alice, catching up the kitten, and\ngiving it a little kiss to make it understand that it was in disgrace.\n'Really, Dinah ought to have taught you better manners! You OUGHT,\nDinah, you know you ought!' she added, looking reproachfully at the old\ncat, and speaking in as cross a voice as she could manage--and then she\nscrambled back into the arm-chair, taking the kitten and the worsted\nwith her, and began winding up the ball again. But she didn't get on\nvery fast, as she was talking all the time, sometimes to the kitten, and\nsometimes to herself. Kitty sat very demurely on her knee, pretending to\nwatch the progress of the winding, and now and then putting out one\npaw and gently touching the ball, as if it would be glad to help, if it\nmight.\n\n'Do you know what to-morrow is, Kitty?' Alice began. 'You'd have guessed\nif you'd been up in the window with me--only Dinah was making you tidy,\nso you couldn't. I was watching the boys getting in sticks for the\nbonfire--and it wants plenty of sticks, Kitty! Only it got so cold, and\nit snowed so, they had to leave off. Never mind, Kitty, we'll go and\nsee the bonfire to-morrow.' Here Alice wound two or three turns of the\nworsted round the kitten's neck, just to see how it would look: this led\nto a scramble, in which the ball rolled down upon the floor, and yards\nand yards of it got unwound again.\n\n'Do you know, I was so angry, Kitty,' Alice went on as soon as they were\ncomfortably settled again, 'when I saw all the mischief you had been\ndoing, I was very nearly opening the window, and putting you out into\nthe snow! And you'd have deserved it, you little mischievous darling!\nWha\n
+blackbox/qrcode-5/17.png	decoded	QR_CODE	THROUGH THE LOOKING-GLASS\n\nBy Lewis Carroll\n\n\nCHAPTER I. Looking-Glass house\n\nOne thing was certain, that the WHITE kitten had had nothing to do with\nit:--it was the black kitten's fault entirely. For the white kitten had\nbeen having its face washed by the old cat for the last quarter of\nan hour (and bearing it pretty well, considering); so you see that it\nCOULDN'T have had any hand in the mischief.\n\nThe way Dinah washed her children's faces was this: first she held the\npoor thing down by its ear with one paw, and then with the other paw she\nrubbed its face all over, the wrong way, beginning at the nose: and\njust now, as I said, she was hard at work on the white kitten, which was\nlying quite still and trying to purr--no doubt feeling that it was all\nmeant for its good.\n\nBut the black kitten had been finished with earlier in the afternoon,\nand so, while Alice was sitting curled up in a corner of the great\narm-chair, half talking to herself and half asleep, the kitten had been\nhaving a grand game of romps with the ball of worsted Alice had been\ntrying to wind up, and had been rolling it up and down till it had all\ncome undone again; and there it was, spread over the hearth-rug, all\nknots and tangles, with the kitten running after its own tail in the\nmiddle.\n\n'Oh, you wicked little thing!' cried Alice, catching up the kitten, and\ngiving it a little kiss to make it understand that it was in disgrace.\n'Really, Dinah ought to have taught you better manners! You OUGHT,\nDinah, you know you ought!' she added, looking reproachfully at the old\ncat, and speaking in as cross a voice as she could manage--and then she\nscrambled back into the arm-chair, taking the kitten and the worsted\nwith her, and began winding up the ball again. But she didn't get on\nvery fast, as she was talking all the time, sometimes to the kitten, and\nsometimes to herself. Kitty sat very demurely on her knee, pretending to\nwatch the progress of the winding, and now and then putting out one\npaw and gently touching the ball, as if it would be glad to help, if it\nmight.\n\n'Do you know what to-morrow is, Kitty?' Alice began. 'You'd have guessed\nif you'd been up in the window with me--only Dinah was making you tidy,\nso you couldn't. I was watching the boys getting in sticks for the\nbonfire--and it wants plenty of sticks, Kitty! Only it \n
+blackbox/qrcode-5/18.png	decoded	QR_CODE	THROUGH THE LOOKING-GLASS\n\nBy Lewis Carroll\n\n\nCHAPTER I. Looking-Glass house\n\nOne thing was certain, that the WHITE kitten had had nothing to do with\nit:--it was the black kitten's fault entirely. For the white kitten had\nbeen having its face washed by the old cat for the last quarter of\nan hour (and bearing it pretty well, considering); so you see that it\nCOULDN'T have had any hand in the mischief.\n\nThe way Dinah washed her children's faces was this: first she held the\npoor thing down by its ear with one paw, and then with the other paw she\nrubbed its face all over, the wrong way, beginning at the nose: and\njust now, as I said, she was hard at work on the white kitten, which was\nlying quite still and trying to purr--no doubt feeling that it was all\nmeant for its good.\n\nBut the black kitten had been finished with earlier in the afternoon,\nand so, while Alice was sitting curled up in a corner of the great\narm-chair, half talking to herself and half asleep, the kitten had been\nhaving a grand game of romps with the ball of worsted Alice had been\ntrying to wind up, and had been rolling it up and down till it had all\ncome undone again; and there it was, spread over the hearth-rug, all\nknots and tangles, with the kitten running after its own tail in the\nmiddle.\n\n'Oh, you wicked little thing!' cried Alice, catching up the kitten, and\ngiving it a little kiss to make it understand that it was in disgrace.\n'Really, Dinah ought to have taught you better manners! You OUGHT,\nDinah, you know you ought!' she added, looking reproachfully at the old\ncat, and speaking in as cross a voice as she could manage--and then she\nscrambled back into the arm-ch\n\n
+blackbox/qrcode-5/19.png	decoded	QR_CODE	THROUGH THE LOOKING-GLASS\n\nBy Lewis Carroll\n\n\nCHAPTER I. Looking-Glass house\n\nOne thing was certain, that the WHITE kitten had had nothing to do with\nit:--it was the black kitten's fault entirely. For the white kitten had\nbeen having its face washed by the old cat for the last quarter of\nan hour (and bearing it pretty well, considering); so you see that it\nCOULDN'T have had any hand in the mischief.\n\nThe way Dinah washed her children's faces was this: first she held the\npoor thing down by its ear with one paw, and then with the other paw she\nrubbed its face all over, the wrong way, beginning at the nose: and\njust now, as I said, she was hard at work on the white kitten, which was\nlying quite still and trying to purr--no doubt feeling that it was all\nmeant for its good.\n\nBut the black kitten had been finished with earlier in the afternoon,\nand so, while Alice was sitting curled up in a corner of the great\narm-chair, half talking to herself and half asleep, the kitten had been\nhaving a grand game of romps with the ball of worsted Alice had been\ntrying to wind up, and had been rolling it up and down till it had all\ncome undone again; and there it was, spread over the hearth-rug, all\nknots and tangles, with the kitten running after its own tail in the\nmidd\n
+blackbox/qrcode-6/1.png	decoded	QR_CODE	1234567890
+blackbox/qrcode-6/10.png	decoded	QR_CODE	1234567890
+blackbox/qrcode-6/11.png	decoded	QR_CODE	1234567890
+blackbox/qrcode-6/12.png	decoded	QR_CODE	1234567890
+blackbox/qrcode-6/13.png	decoded	QR_CODE	1234567890
+blackbox/qrcode-6/14.png	decoded	QR_CODE	1234567890
+blackbox/qrcode-6/15.png	decoded	QR_CODE	TEST
+blackbox/qrcode-6/2.png	decoded	QR_CODE	1234567890
+blackbox/qrcode-6/3.png	decoded	QR_CODE	1234567890
+blackbox/qrcode-6/4.png	decoded	QR_CODE	1234567890
+blackbox/qrcode-6/5.png	decoded	QR_CODE	1234567890
+blackbox/qrcode-6/6.png	decoded	QR_CODE	1234567890
+blackbox/qrcode-6/7.png	decoded	QR_CODE	1234567890
+blackbox/qrcode-6/8.png	decoded	QR_CODE	1234567890
+blackbox/qrcode-6/9.png	decoded	QR_CODE	1234567890
+blackbox/rss14-1/1.png	decoded	RSS_14	04412345678909
+blackbox/rss14-1/2.png	decoded	RSS_14	00821935106427
+blackbox/rss14-1/3.png	decoded	RSS_14	00075678164125
+blackbox/rss14-1/4.png	decoded	RSS_14	20012345678909
+blackbox/rss14-1/5.png	decoded	RSS_14	00034567890125
+blackbox/rss14-1/6.png	decoded	RSS_14	00012345678905
+blackbox/rss14-2/1.png	not_found		
+blackbox/rss14-2/10.png	not_found		
+blackbox/rss14-2/11.png	decoded	UPC_E	02244358
+blackbox/rss14-2/12.png	not_found		
+blackbox/rss14-2/13.png	decoded	RSS_14	02001234567893
+blackbox/rss14-2/14.png	decoded	RSS_14	02001234567893
+blackbox/rss14-2/15.png	not_found		
+blackbox/rss14-2/16.png	not_found		
+blackbox/rss14-2/17.png	not_found		
+blackbox/rss14-2/18.png	not_found		
+blackbox/rss14-2/19.png	not_found		
+blackbox/rss14-2/2.png	not_found		
+blackbox/rss14-2/20.png	decoded	RSS_14	00012345678905
+blackbox/rss14-2/21.png	not_found		
+blackbox/rss14-2/22.png	not_found		
+blackbox/rss14-2/23.png	decoded	RSS_14	00012345678905
+blackbox/rss14-2/24.png	decoded	RSS_14	00012345678905
+blackbox/rss14-2/3.png	not_found		
+blackbox/rss14-2/4.png	not_found		
+blackbox/rss14-2/5.png	not_found		
+blackbox/rss14-2/6.png	decoded	RSS_14	02001234567893
+blackbox/rss14-2/7.png	decoded	RSS_14	02001234567893
+blackbox/rss14-2/8.png	decoded	RSS_14	02001234567893
+blackbox/rss14-2/9.png	not_found		
+blackbox/rssexpanded-1/1.png	decoded	RSS_EXPANDED	(11)100224(17)110224(3102)000100
+blackbox/rssexpanded-1/10.png	decoded	RSS_EXPANDED	(01)98898765432106(15)991231(3103)001750(10)12A(422)123(21)123456(423)012345678901
+blackbox/rssexpanded-1/11.png	decoded	RSS_EXPANDED	(01)98898765432106(15)991231(3103)001750(10)12A(422)123(21)123456
+blackbox/rssexpanded-1/12.png	decoded	RSS_EXPANDED	(01)98898765432106(3103)001750
+blackbox/rssexpanded-1/13.png	decoded	RSS_EXPANDED	(01)90012345678908(3922)795
+blackbox/rssexpanded-1/14.png	decoded	RSS_EXPANDED	(01)90012345678908(3932)0401234
+blackbox/rssexpanded-1/15.png	decoded	RSS_EXPANDED	(01)90012345678908(3102)001750(11)100312
+blackbox/rssexpanded-1/16.png	decoded	RSS_EXPANDED	(01)90012345678908(3202)001750(11)100312
+blackbox/rssexpanded-1/17.png	decoded	RSS_EXPANDED	(01)90012345678908(3102)001750(13)100312
+blackbox/rssexpanded-1/18.png	decoded	RSS_EXPANDED	(01)90012345678908(3202)001750(13)100312
+blackbox/rssexpanded-1/19.png	decoded	RSS_EXPANDED	(01)90012345678908(3102)001750(15)100312
+blackbox/rssexpanded-1/2.png	decoded	RSS_EXPANDED	(01)90012345678908(3103)001750
+blackbox/rssexpanded-1/20.png	decoded	RSS_EXPANDED	(01)90012345678908(3202)001750(15)100312
+blackbox/rssexpanded-1/21.png	decoded	RSS_EXPANDED	(01)90012345678908(3102)001750(17)100312
+blackbox/rssexpanded-1/22.png	decoded	RSS_EXPANDED	(01)90012345678908(3202)001750(17)100312
+blackbox/rssexpanded-1/23.png	decoded	RSS_EXPANDED	(10)56789(11)010101
+blackbox/rssexpanded-1/24.png	decoded	RSS_EXPANDED	(10)567890(11)010101
+blackbox/rssexpanded-1/25.png	decoded	RSS_EXPANDED	(10)123
+blackbox/rssexpanded-1/26.png	decoded	RSS_EXPANDED	(10)5678(11)010101
+blackbox/rssexpanded-1/27.png	decoded	RSS_EXPANDED	(10)1098-1234
+blackbox/rssexpanded-1/28.png	decoded	RSS_EXPANDED	(10)1098/1234
+blackbox/rssexpanded-1/29.png	decoded	RSS_EXPANDED	(10)1098.1234
+blackbox/rssexpanded-1/3.png	decoded	RSS_EXPANDED	(10)12A
+blackbox/rssexpanded-1/30.png	decoded	RSS_EXPANDED	(10)1098*1234
+blackbox/rssexpanded-1/31.png	decoded	RSS_EXPANDED	(10)1098,1234
+blackbox/rssexpanded-1/32.png	decoded	RSS_EXPANDED	(15)991231(3103)001750(10)12A(422)123(21)123456(423)0123456789012
+blackbox/rssexpanded-1/4.png	decoded	RSS_EXPANDED	(01)98898765432106(3202)012345(15)991231
+blackbox/rssexpanded-1/5.png	decoded	RSS_EXPANDED	(01)90614141000015(3202)000150
+blackbox/rssexpanded-1/6.png	decoded	RSS_EXPANDED	(10)567(01)90012345678908(11)010101
+blackbox/rssexpanded-1/7.png	decoded	RSS_EXPANDED	(10)567(11)010101
+blackbox/rssexpanded-1/8.png	decoded	RSS_EXPANDED	(10)567(11)010101(13)010101
+blackbox/rssexpanded-1/9.png	decoded	RSS_EXPANDED	(10)567(3102)123456
+blackbox/rssexpanded-2/12.png	decoded	RSS_EXPANDED	(01)98898765432106(3103)001750
+blackbox/rssexpanded-2/13.png	decoded	RSS_EXPANDED	(01)90012345678908(3922)795
+blackbox/rssexpanded-2/16.png	decoded	RSS_EXPANDED	(01)90012345678908(3202)001750(11)100312
+blackbox/rssexpanded-2/17.png	decoded	RSS_EXPANDED	(01)90012345678908(3102)001750(13)100312
+blackbox/rssexpanded-2/18.png	decoded	RSS_EXPANDED	(01)90012345678908(3202)001750(13)100312
+blackbox/rssexpanded-2/18b.png	decoded	RSS_EXPANDED	(01)90012345678908(3202)001750(13)100312
+blackbox/rssexpanded-2/19.png	decoded	RSS_EXPANDED	(01)90012345678908(3102)001750(15)100312
+blackbox/rssexpanded-2/21.png	decoded	RSS_EXPANDED	(01)90012345678908(3102)001750(17)100312
+blackbox/rssexpanded-2/3_01.png	decoded	RSS_EXPANDED	(10)12A
+blackbox/rssexpanded-2/3_02.png	decoded	RSS_EXPANDED	(10)12A
+blackbox/rssexpanded-2/3_03.png	decoded	RSS_EXPANDED	(10)12A
+blackbox/rssexpanded-2/3_04.png	decoded	RSS_EXPANDED	(10)12A
+blackbox/rssexpanded-2/3_05.png	decoded	RSS_EXPANDED	(10)12A
+blackbox/rssexpanded-2/3_06.png	decoded	RSS_EXPANDED	(10)12A
+blackbox/rssexpanded-2/3_07.png	decoded	RSS_EXPANDED	(10)12A
+blackbox/rssexpanded-2/3_09.png	decoded	RSS_EXPANDED	(10)12A
+blackbox/rssexpanded-2/4_00.png	decoded	RSS_EXPANDED	(01)98898765432106(3202)012345(15)991231
+blackbox/rssexpanded-2/4_01.png	decoded	RSS_EXPANDED	(01)98898765432106(3202)012345(15)991231
+blackbox/rssexpanded-2/4_02.png	decoded	RSS_EXPANDED	(01)98898765432106(3202)012345(15)991231
+blackbox/rssexpanded-2/4_03.png	decoded	RSS_EXPANDED	(01)98898765432106(3202)012345(15)991231
+blackbox/rssexpanded-2/4_04.png	decoded	RSS_EXPANDED	(01)98898765432106(3202)012345(15)991231
+blackbox/rssexpanded-2/4_05.png	decoded	RSS_EXPANDED	(01)98898765432106(3202)012345(15)991231
+blackbox/rssexpanded-2/5.png	decoded	RSS_EXPANDED	(01)90614141000015(3202)000150
+blackbox/rssexpanded-3/1.png	decoded	RSS_EXPANDED	(01)90012345678908(3103)012233(15)991231
+blackbox/rssexpanded-3/10.png	decoded	RSS_EXPANDED	(01)90012345678908(3203)010000
+blackbox/rssexpanded-3/100.png	decoded	RSS_EXPANDED	(10)1098 1234
+blackbox/rssexpanded-3/101.png	decoded	RSS_EXPANDED	(10)123456A
+blackbox/rssexpanded-3/102.png	decoded	RSS_EXPANDED	(10)123456A1
+blackbox/rssexpanded-3/103.png	decoded	RSS_EXPANDED	(10)123456A123
+blackbox/rssexpanded-3/104.png	decoded	RSS_EXPANDED	(10)123456A1234
+blackbox/rssexpanded-3/105.png	decoded	RSS_EXPANDED	(10)123456A1234A
+blackbox/rssexpanded-3/106.png	decoded	RSS_EXPANDED	(10)123456A123456
+blackbox/rssexpanded-3/107.png	decoded	RSS_EXPANDED	(10)123456A12345678
+blackbox/rssexpanded-3/108.png	decoded	RSS_EXPANDED	(10)123456A1234A(15)991231
+blackbox/rssexpanded-3/109.png	decoded	RSS_EXPANDED	(10)1ABCDEF;:/1234567
+blackbox/rssexpanded-3/11.png	decoded	RSS_EXPANDED	(01)90012345678908(3203)032767
+blackbox/rssexpanded-3/110.png	decoded	RSS_EXPANDED	(10)1ABCDEF;:/ABCDEFG
+blackbox/rssexpanded-3/111.png	decoded	RSS_EXPANDED	(10)1;:/ABCDEFGHIJKLM
+blackbox/rssexpanded-3/112.png	decoded	RSS_EXPANDED	(10)1;:/0123456789012
+blackbox/rssexpanded-3/113.png	decoded	RSS_EXPANDED	(10)1;:/0123
+blackbox/rssexpanded-3/114.png	decoded	RSS_EXPANDED	(10)1;:/0123(15)991231
+blackbox/rssexpanded-3/115.png	decoded	RSS_EXPANDED	(10)1
+blackbox/rssexpanded-3/116.png	decoded	RSS_EXPANDED	(10)12A
+blackbox/rssexpanded-3/117.png	decoded	RSS_EXPANDED	(10)123
+blackbox/rssexpanded-3/12.png	decoded	RSS_EXPANDED	(01)90012345678908(3922)795
+blackbox/rssexpanded-3/13.png	decoded	RSS_EXPANDED	(01)90012345678908(3922)795888888888888888888888888888888888888888888888888888
+blackbox/rssexpanded-3/14.png	decoded	RSS_EXPANDED	(01)90012345678908(3932)0401234
+blackbox/rssexpanded-3/15.png	decoded	RSS_EXPANDED	(01)00012345678905(10)ABC123
+blackbox/rssexpanded-3/16.png	decoded	RSS_EXPANDED	(01)12345678901231(10)UNIVERSITY-OF-DEUSTO
+blackbox/rssexpanded-3/17.png	decoded	RSS_EXPANDED	(01)12345678901231(10)PIRAMIDE-PROJECT
+blackbox/rssexpanded-3/18.png	decoded	RSS_EXPANDED	(01)12345678901231(10)TREELOGIC
+blackbox/rssexpanded-3/19.png	decoded	RSS_EXPANDED	(10)5678(11)010101
+blackbox/rssexpanded-3/2.png	decoded	RSS_EXPANDED	(01)91234567980129(3103)012233(15)991231
+blackbox/rssexpanded-3/20.png	decoded	RSS_EXPANDED	(10)5678(11)001010
+blackbox/rssexpanded-3/21.png	decoded	RSS_EXPANDED	(10)567890(11)010101
+blackbox/rssexpanded-3/22.png	decoded	RSS_EXPANDED	(10)567(11)010101
+blackbox/rssexpanded-3/23.png	decoded	RSS_EXPANDED	(10)1098-1234
+blackbox/rssexpanded-3/24.png	decoded	RSS_EXPANDED	(10)1098,1234
+blackbox/rssexpanded-3/25.png	decoded	RSS_EXPANDED	(10)1098/1234
+blackbox/rssexpanded-3/26.png	decoded	RSS_EXPANDED	(10)1098.1234
+blackbox/rssexpanded-3/27.png	decoded	RSS_EXPANDED	(10)1098*1234
+blackbox/rssexpanded-3/28.png	decoded	RSS_EXPANDED	(10)1098a1234
+blackbox/rssexpanded-3/29.png	decoded	RSS_EXPANDED	(10)1098!1234
+blackbox/rssexpanded-3/3.png	decoded	RSS_EXPANDED	(01)91234567980129(3102)012233(15)991231
+blackbox/rssexpanded-3/30.png	decoded	RSS_EXPANDED	(10)1098"1234
+blackbox/rssexpanded-3/31.png	decoded	RSS_EXPANDED	(10)1098%1234
+blackbox/rssexpanded-3/32.png	decoded	RSS_EXPANDED	(10)1098&1234
+blackbox/rssexpanded-3/33.png	decoded	RSS_EXPANDED	(10)1098'1234
+blackbox/rssexpanded-3/34.png	decoded	RSS_EXPANDED	(10)1098+1234
+blackbox/rssexpanded-3/35.png	decoded	RSS_EXPANDED	(10)1098:1234
+blackbox/rssexpanded-3/36.png	decoded	RSS_EXPANDED	(10)1098;1234
+blackbox/rssexpanded-3/37.png	decoded	RSS_EXPANDED	(10)1098<1234
+blackbox/rssexpanded-3/38.png	decoded	RSS_EXPANDED	(10)1098=1234
+blackbox/rssexpanded-3/39.png	decoded	RSS_EXPANDED	(10)1098>1234
+blackbox/rssexpanded-3/4.png	decoded	RSS_EXPANDED	(01)91234567980129(3102)012233(15)000101
+blackbox/rssexpanded-3/40.png	decoded	RSS_EXPANDED	(10)1098?1234
+blackbox/rssexpanded-3/41.png	decoded	RSS_EXPANDED	(10)1098_1234
+blackbox/rssexpanded-3/42.png	decoded	RSS_EXPANDED	(10)1098 1234
+blackbox/rssexpanded-3/43.png	decoded	RSS_EXPANDED	(10)123456A
+blackbox/rssexpanded-3/44.png	decoded	RSS_EXPANDED	(10)123456A1234
+blackbox/rssexpanded-3/45.png	decoded	RSS_EXPANDED	(10)123456A1234A
+blackbox/rssexpanded-3/46.png	decoded	RSS_EXPANDED	(10)123456A123456
+blackbox/rssexpanded-3/47.png	decoded	RSS_EXPANDED	(10)123456A12345678
+blackbox/rssexpanded-3/48.png	decoded	RSS_EXPANDED	(10)1ABCDEF;:/1234567
+blackbox/rssexpanded-3/49.png	decoded	RSS_EXPANDED	(10)1ABCDEF;:/ABCDEFG
+blackbox/rssexpanded-3/5.png	decoded	RSS_EXPANDED	(01)90012345678908(3103)001750
+blackbox/rssexpanded-3/50.png	decoded	RSS_EXPANDED	(10)1;:/ABCDEFGHIJKLM
+blackbox/rssexpanded-3/51.png	decoded	RSS_EXPANDED	(10)1;:/0123456789012
+blackbox/rssexpanded-3/52.png	decoded	RSS_EXPANDED	(10)1;:/0123
+blackbox/rssexpanded-3/53.png	decoded	RSS_EXPANDED	(10)1;:/0123(15)991231
+blackbox/rssexpanded-3/54.png	decoded	RSS_EXPANDED	(01)90012345678908(3103)012233(15)991231
+blackbox/rssexpanded-3/55.png	decoded	RSS_EXPANDED	(01)91234567980129(3103)012233(15)991231
+blackbox/rssexpanded-3/56.png	decoded	RSS_EXPANDED	(01)91234567980129(3102)012233(15)991231
+blackbox/rssexpanded-3/57.png	decoded	RSS_EXPANDED	(01)91234567980129(3102)012233(15)000101
+blackbox/rssexpanded-3/58.png	decoded	RSS_EXPANDED	(01)90012345678908(3103)001750
+blackbox/rssexpanded-3/59.png	decoded	RSS_EXPANDED	(01)92109876543213(3103)032767
+blackbox/rssexpanded-3/6.png	decoded	RSS_EXPANDED	(01)92109876543213(3103)032767
+blackbox/rssexpanded-3/60.png	decoded	RSS_EXPANDED	(01)92109876543213(3103)000000
+blackbox/rssexpanded-3/61.png	decoded	RSS_EXPANDED	(01)90012345678908(3202)000156
+blackbox/rssexpanded-3/62.png	decoded	RSS_EXPANDED	(01)90012345678908(3202)009999
+blackbox/rssexpanded-3/63.png	decoded	RSS_EXPANDED	(01)90012345678908(3203)010000
+blackbox/rssexpanded-3/64.png	decoded	RSS_EXPANDED	(01)90012345678908(3203)032767
+blackbox/rssexpanded-3/65.png	decoded	RSS_EXPANDED	(01)90012345678908(3922)795
+blackbox/rssexpanded-3/66.png	decoded	RSS_EXPANDED	(01)90012345678908(3922)795888888888888888888888888888888888888888888888888888
+blackbox/rssexpanded-3/67.png	decoded	RSS_EXPANDED	(01)90012345678908(3932)0401234
+blackbox/rssexpanded-3/68.png	decoded	RSS_EXPANDED	(01)90012345678908(3932)040EUR
+blackbox/rssexpanded-3/69.png	decoded	RSS_EXPANDED	(01)90012345678908(3932)04055GBP
+blackbox/rssexpanded-3/7.png	decoded	RSS_EXPANDED	(01)92109876543213(3103)000000
+blackbox/rssexpanded-3/70.png	decoded	RSS_EXPANDED	(01)90012345678908(3932)04066USD778899
+blackbox/rssexpanded-3/71.png	decoded	RSS_EXPANDED	(01)00012345678905(10)ABC123
+blackbox/rssexpanded-3/72.png	decoded	RSS_EXPANDED	(01)12345678901231(10)UNIVERSITY-OF-DEUSTO
+blackbox/rssexpanded-3/73.png	decoded	RSS_EXPANDED	(01)12345678901231(10)PIRAMIDE-PROJECT
+blackbox/rssexpanded-3/74.png	decoded	RSS_EXPANDED	(01)12345678901231(10)TREELOGIC
+blackbox/rssexpanded-3/75.png	decoded	RSS_EXPANDED	(01)98898765432106(15)991231(3103)001750(10)12A(422)123(21)123456(423)012345678901
+blackbox/rssexpanded-3/76.png	decoded	RSS_EXPANDED	(15)991231(3103)001750(10)12A(422)123(21)123456(423)0123456789012
+blackbox/rssexpanded-3/77.png	decoded	RSS_EXPANDED	(10)5678(11)010101
+blackbox/rssexpanded-3/78.png	decoded	RSS_EXPANDED	(10)5678(11)001010
+blackbox/rssexpanded-3/79.png	decoded	RSS_EXPANDED	(10)567890(11)010101
+blackbox/rssexpanded-3/8.png	decoded	RSS_EXPANDED	(01)90012345678908(3202)000156
+blackbox/rssexpanded-3/80.png	decoded	RSS_EXPANDED	(10)567(11)010101
+blackbox/rssexpanded-3/81.png	decoded	RSS_EXPANDED	(10)1098-1234
+blackbox/rssexpanded-3/82.png	decoded	RSS_EXPANDED	(10)1098,1234
+blackbox/rssexpanded-3/83.png	decoded	RSS_EXPANDED	(10)1098/1234
+blackbox/rssexpanded-3/84.png	decoded	RSS_EXPANDED	(10)1098.1234
+blackbox/rssexpanded-3/85.png	decoded	RSS_EXPANDED	(10)1098*1234
+blackbox/rssexpanded-3/86.png	decoded	RSS_EXPANDED	(10)1098a1234
+blackbox/rssexpanded-3/87.png	decoded	RSS_EXPANDED	(10)1098!1234
+blackbox/rssexpanded-3/88.png	decoded	RSS_EXPANDED	(10)1098"1234
+blackbox/rssexpanded-3/89.png	decoded	RSS_EXPANDED	(10)1098%1234
+blackbox/rssexpanded-3/9.png	decoded	RSS_EXPANDED	(01)90012345678908(3202)009999
+blackbox/rssexpanded-3/90.png	decoded	RSS_EXPANDED	(10)1098&1234
+blackbox/rssexpanded-3/91.png	decoded	RSS_EXPANDED	(10)1098'1234
+blackbox/rssexpanded-3/92.png	decoded	RSS_EXPANDED	(10)1098+1234
+blackbox/rssexpanded-3/93.png	decoded	RSS_EXPANDED	(10)1098:1234
+blackbox/rssexpanded-3/94.png	decoded	RSS_EXPANDED	(10)1098;1234
+blackbox/rssexpanded-3/95.png	decoded	RSS_EXPANDED	(10)1098<1234
+blackbox/rssexpanded-3/96.png	decoded	RSS_EXPANDED	(10)1098=1234
+blackbox/rssexpanded-3/97.png	decoded	RSS_EXPANDED	(10)1098>1234
+blackbox/rssexpanded-3/98.png	decoded	RSS_EXPANDED	(10)1098?1234
+blackbox/rssexpanded-3/99.png	decoded	RSS_EXPANDED	(10)1098_1234
+blackbox/rssexpandedstacked-1/1.png	decoded	RSS_EXPANDED	(01)90012345678908(3103)012233(15)991231
+blackbox/rssexpandedstacked-1/10.png	decoded	RSS_EXPANDED	(01)90012345678908(3203)010000
+blackbox/rssexpandedstacked-1/11.png	decoded	RSS_EXPANDED	(01)90012345678908(3203)032767
+blackbox/rssexpandedstacked-1/12.png	decoded	RSS_EXPANDED	(01)90012345678908(3922)795
+blackbox/rssexpandedstacked-1/13.png	decoded	RSS_EXPANDED	(01)90012345678908(3922)795888888888888888888888888888888888888888888888888888
+blackbox/rssexpandedstacked-1/14.png	decoded	RSS_EXPANDED	(01)90012345678908(3932)0401234
+blackbox/rssexpandedstacked-1/15.png	decoded	RSS_EXPANDED	(01)90012345678908(3932)040EUR
+blackbox/rssexpandedstacked-1/16.png	decoded	RSS_EXPANDED	(01)90012345678908(3932)04055GBP
+blackbox/rssexpandedstacked-1/17.png	decoded	RSS_EXPANDED	(01)90012345678908(3932)04066USD778899
+blackbox/rssexpandedstacked-1/18.png	decoded	RSS_EXPANDED	(01)00012345678905(10)ABC123
+blackbox/rssexpandedstacked-1/19.png	decoded	RSS_EXPANDED	(01)12345678901231(10)UNIVERSITY-OF-DEUSTO
+blackbox/rssexpandedstacked-1/2.png	decoded	RSS_EXPANDED	(01)91234567980129(3103)012233(15)991231
+blackbox/rssexpandedstacked-1/20.png	decoded	RSS_EXPANDED	(01)12345678901231(10)PIRAMIDE-PROJECT
+blackbox/rssexpandedstacked-1/21.png	decoded	RSS_EXPANDED	(01)12345678901231(10)TREELOGIC
+blackbox/rssexpandedstacked-1/22.png	decoded	RSS_EXPANDED	(01)98898765432106(15)991231(3103)001750(10)12A(422)123(21)123456(423)012345678901
+blackbox/rssexpandedstacked-1/23.png	decoded	RSS_EXPANDED	(15)991231(3103)001750(10)12A(422)123(21)123456(423)0123456789012
+blackbox/rssexpandedstacked-1/24.png	decoded	RSS_EXPANDED	(10)5678(11)010101
+blackbox/rssexpandedstacked-1/25.png	decoded	RSS_EXPANDED	(10)5678(11)001010
+blackbox/rssexpandedstacked-1/26.png	decoded	RSS_EXPANDED	(10)567890(11)010101
+blackbox/rssexpandedstacked-1/27.png	decoded	RSS_EXPANDED	(10)567(11)010101
+blackbox/rssexpandedstacked-1/28.png	decoded	RSS_EXPANDED	(10)1098-1234
+blackbox/rssexpandedstacked-1/29.png	decoded	RSS_EXPANDED	(10)1098,1234
+blackbox/rssexpandedstacked-1/3.png	decoded	RSS_EXPANDED	(01)91234567980129(3102)012233(15)991231
+blackbox/rssexpandedstacked-1/30.png	decoded	RSS_EXPANDED	(10)1098/1234
+blackbox/rssexpandedstacked-1/31.png	decoded	RSS_EXPANDED	(10)1098.1234
+blackbox/rssexpandedstacked-1/32.png	decoded	RSS_EXPANDED	(10)1098*1234
+blackbox/rssexpandedstacked-1/33.png	decoded	RSS_EXPANDED	(10)1098a1234
+blackbox/rssexpandedstacked-1/34.png	decoded	RSS_EXPANDED	(10)1098!1234
+blackbox/rssexpandedstacked-1/35.png	decoded	RSS_EXPANDED	(10)1098"1234
+blackbox/rssexpandedstacked-1/36.png	decoded	RSS_EXPANDED	(10)1098%1234
+blackbox/rssexpandedstacked-1/37.png	decoded	RSS_EXPANDED	(10)1098&1234
+blackbox/rssexpandedstacked-1/38.png	decoded	RSS_EXPANDED	(10)1098'1234
+blackbox/rssexpandedstacked-1/39.png	decoded	RSS_EXPANDED	(10)1098+1234
+blackbox/rssexpandedstacked-1/4.png	decoded	RSS_EXPANDED	(01)91234567980129(3102)012233(15)000101
+blackbox/rssexpandedstacked-1/40.png	decoded	RSS_EXPANDED	(10)1098:1234
+blackbox/rssexpandedstacked-1/41.png	decoded	RSS_EXPANDED	(10)1098;1234
+blackbox/rssexpandedstacked-1/42.png	decoded	RSS_EXPANDED	(10)1098<1234
+blackbox/rssexpandedstacked-1/43.png	decoded	RSS_EXPANDED	(10)1098=1234
+blackbox/rssexpandedstacked-1/44.png	decoded	RSS_EXPANDED	(10)1098>1234
+blackbox/rssexpandedstacked-1/45.png	decoded	RSS_EXPANDED	(10)1098?1234
+blackbox/rssexpandedstacked-1/46.png	decoded	RSS_EXPANDED	(10)1098_1234
+blackbox/rssexpandedstacked-1/47.png	decoded	RSS_EXPANDED	(10)1098 1234
+blackbox/rssexpandedstacked-1/48.png	decoded	RSS_EXPANDED	(10)123456A
+blackbox/rssexpandedstacked-1/49.png	decoded	RSS_EXPANDED	(10)123456A1
+blackbox/rssexpandedstacked-1/5.png	decoded	RSS_EXPANDED	(01)90012345678908(3103)001750
+blackbox/rssexpandedstacked-1/50.png	decoded	RSS_EXPANDED	(10)123456A123
+blackbox/rssexpandedstacked-1/51.png	decoded	RSS_EXPANDED	(10)123456A1234
+blackbox/rssexpandedstacked-1/52.png	decoded	RSS_EXPANDED	(10)123456A1234A
+blackbox/rssexpandedstacked-1/53.png	decoded	RSS_EXPANDED	(10)123456A123456
+blackbox/rssexpandedstacked-1/54.png	decoded	RSS_EXPANDED	(10)123456A12345678
+blackbox/rssexpandedstacked-1/55.png	decoded	RSS_EXPANDED	(10)123456A1234A(15)991231
+blackbox/rssexpandedstacked-1/56.png	decoded	RSS_EXPANDED	(10)1ABCDEF;:/1234567
+blackbox/rssexpandedstacked-1/57.png	decoded	RSS_EXPANDED	(10)1ABCDEF;:/ABCDEFG
+blackbox/rssexpandedstacked-1/58.png	decoded	RSS_EXPANDED	(10)1;:/ABCDEFGHIJKLM
+blackbox/rssexpandedstacked-1/59.png	decoded	RSS_EXPANDED	(10)1;:/0123456789012
+blackbox/rssexpandedstacked-1/6.png	decoded	RSS_EXPANDED	(01)92109876543213(3103)032767
+blackbox/rssexpandedstacked-1/60.png	decoded	RSS_EXPANDED	(10)1;:/0123
+blackbox/rssexpandedstacked-1/61.png	decoded	RSS_EXPANDED	(10)1;:/0123(15)991231
+blackbox/rssexpandedstacked-1/62.png	decoded	RSS_EXPANDED	(10)1
+blackbox/rssexpandedstacked-1/63.png	decoded	RSS_EXPANDED	(10)12A
+blackbox/rssexpandedstacked-1/64.png	decoded	RSS_EXPANDED	(10)123
+blackbox/rssexpandedstacked-1/7.png	decoded	RSS_EXPANDED	(01)92109876543213(3103)000000
+blackbox/rssexpandedstacked-1/8.png	decoded	RSS_EXPANDED	(01)90012345678908(3202)000156
+blackbox/rssexpandedstacked-1/9.png	decoded	RSS_EXPANDED	(01)90012345678908(3202)009999
+blackbox/rssexpandedstacked-2/1.png	decoded	RSS_EXPANDED	(8110)10014141012345290110100
+blackbox/rssexpandedstacked-2/1000.png	decoded	RSS_EXPANDED	(01)98898765432106(3202)012345(15)991231
+blackbox/rssexpandedstacked-2/13.png	decoded	RSS_EXPANDED	(01)90012345678908(3922)795888888888888888888888888888888888888888888888888888
+blackbox/rssexpandedstacked-2/19.png	decoded	RSS_EXPANDED	(01)12345678901231(10)UNIVERSITY-OF-DEUSTO
+blackbox/rssexpandedstacked-2/20.png	decoded	RSS_EXPANDED	(01)12345678901231(10)PIRAMIDE-PROJECT
+blackbox/rssexpandedstacked-2/22.png	decoded	RSS_EXPANDED	(01)98898765432106(15)991231(3103)001750(10)12A(422)123(21)123456(423)012345678901
+blackbox/rssexpandedstacked-2/23.png	decoded	RSS_EXPANDED	(15)991231(3103)001750(10)12A(422)123(21)123456(423)0123456789012
+blackbox/unsupported/01.png	not_found		
+blackbox/unsupported/03.png	not_found		
+blackbox/unsupported/04.png	not_found		
+blackbox/unsupported/05.png	not_found		
+blackbox/upca-1/1.png	not_found		
+blackbox/upca-1/10.png	decoded	UPC_A	027011006951
+blackbox/upca-1/11.png	decoded	UPC_A	027011006951
+blackbox/upca-1/12.png	decoded	UPC_A	781735802045
+blackbox/upca-1/13.png	decoded	UPC_A	781735802045
+blackbox/upca-1/16.png	decoded	UPC_A	456314319671
+blackbox/upca-1/17.png	decoded	UPC_A	434704791429
+blackbox/upca-1/18.png	decoded	UPC_A	024543136538
+blackbox/upca-1/19.png	decoded	UPC_A	024543136538
+blackbox/upca-1/2.png	decoded	UPC_A	036602301467
+blackbox/upca-1/20.png	not_found		
+blackbox/upca-1/21.png	decoded	UPC_A	752919460009
+blackbox/upca-1/27.png	decoded	UPC_A	606949762520
+blackbox/upca-1/28.png	decoded	UPC_A	061869053712
+blackbox/upca-1/29.png	decoded	UPC_A	619659023935
+blackbox/upca-1/3.png	decoded	UPC_A	070097025088
+blackbox/upca-1/35.png	decoded	UPC_A	045496442736
+blackbox/upca-1/4.png	decoded	UPC_A	070097025088
+blackbox/upca-1/4.png	decoded	UPC_A	070097026788
+blackbox/upca-1/5.png	decoded	UPC_A	070097025088
+blackbox/upca-1/8.png	decoded	UPC_A	071831007995
+blackbox/upca-1/9.png	decoded	UPC_A	071831007995
+blackbox/upca-2/01.png	decoded	EAN_8	89040003
+blackbox/upca-2/02.png	decoded	EAN_8	89041444
+blackbox/upca-2/02.png	decoded	UPC_A	890444000335
+blackbox/upca-2/03.png	decoded	UPC_A	890444000335
+blackbox/upca-2/04.png	not_found		
+blackbox/upca-2/05.png	not_found		
+blackbox/upca-2/06.png	decoded	EAN_8	89040003
+blackbox/upca-2/07.png	decoded	UPC_A	890444000335
+blackbox/upca-2/08.png	not_found		
+blackbox/upca-2/09.png	decoded	UPC_A	181497000879
+blackbox/upca-2/10.png	not_found		
+blackbox/upca-2/11.png	not_found		
+blackbox/upca-2/12.png	decoded	UPC_A	181497000879
+blackbox/upca-2/13.png	decoded	UPC_A	181497000879
+blackbox/upca-2/14.png	decoded	UPC_A	051000000675
+blackbox/upca-2/15.png	not_found		
+blackbox/upca-2/16.png	decoded	UPC_A	051000000675
+blackbox/upca-2/17.png	decoded	UPC_A	051000000675
+blackbox/upca-2/18.png	decoded	UPC_A	051000000675
+blackbox/upca-2/19.png	decoded	UPC_A	051000000675
+blackbox/upca-2/20.png	decoded	UPC_A	051000000675
+blackbox/upca-2/21.png	decoded	UPC_A	051000000675
+blackbox/upca-2/22.png	decoded	UPC_A	051000000675
+blackbox/upca-2/23.png	decoded	UPC_A	752050200137
+blackbox/upca-2/24.png	decoded	UPC_A	752050200137
+blackbox/upca-2/25.png	decoded	UPC_A	752050200137
+blackbox/upca-2/26.png	decoded	UPC_A	752050200137
+blackbox/upca-2/27.png	decoded	UPC_A	752050200137
+blackbox/upca-2/28.png	not_found		
+blackbox/upca-2/29.png	decoded	UPC_A	752050200137
+blackbox/upca-2/30.png	decoded	UPC_A	752050200137
+blackbox/upca-2/31.png	not_found		
+blackbox/upca-2/32.png	decoded	UPC_A	899684001003
+blackbox/upca-2/33.png	decoded	UPC_A	899684001003
+blackbox/upca-2/34.png	not_found		
+blackbox/upca-2/35.png	decoded	UPC_A	899684001003
+blackbox/upca-2/36.png	decoded	UPC_A	899684001003
+blackbox/upca-2/37.png	decoded	UPC_A	899684001003
+blackbox/upca-2/38.png	not_found		
+blackbox/upca-2/39.png	decoded	UPC_A	012546619592
+blackbox/upca-2/40.png	not_found		
+blackbox/upca-2/41.png	decoded	UPC_A	012546619592
+blackbox/upca-2/42.png	decoded	UPC_A	012546619592
+blackbox/upca-2/43.png	decoded	UPC_A	012546619592
+blackbox/upca-2/44.png	not_found		
+blackbox/upca-2/45.png	decoded	UPC_A	075720003259
+blackbox/upca-2/46.png	decoded	UPC_A	075720003259
+blackbox/upca-2/47.png	decoded	UPC_A	075720003259
+blackbox/upca-2/48.png	not_found		
+blackbox/upca-2/49.png	decoded	UPC_A	075720003259
+blackbox/upca-2/50.png	not_found		
+blackbox/upca-2/51.png	decoded	UPC_A	075720003259
+blackbox/upca-2/52.png	decoded	UPC_A	075720003259
+blackbox/upca-3/01.png	not_found		
+blackbox/upca-3/02.png	not_found		
+blackbox/upca-3/03.png	not_found		
+blackbox/upca-3/04.png	not_found		
+blackbox/upca-3/05.png	not_found		
+blackbox/upca-3/06.png	not_found		
+blackbox/upca-3/07.png	not_found		
+blackbox/upca-3/08.png	not_found		
+blackbox/upca-3/09.png	not_found		
+blackbox/upca-3/10.png	not_found		
+blackbox/upca-3/11.png	decoded	UPC_A	854818000116
+blackbox/upca-3/11.png	decoded	UPC_E	10315514
+blackbox/upca-3/12.png	decoded	UPC_A	854818000116
+blackbox/upca-3/13.png	decoded	UPC_A	854818000116
+blackbox/upca-3/14.png	decoded	UPC_A	854818000116
+blackbox/upca-3/14.png	decoded	UPC_A	854818097116
+blackbox/upca-3/15.png	decoded	UPC_A	854818000116
+blackbox/upca-3/16.png	decoded	UPC_A	854818000116
+blackbox/upca-3/16.png	decoded	UPC_A	854818003629
+blackbox/upca-3/17.png	decoded	EAN_8	85484443
+blackbox/upca-3/17.png	decoded	UPC_A	854818000116
+blackbox/upca-3/18.png	decoded	UPC_A	854818000116
+blackbox/upca-3/19.png	decoded	UPC_A	854818000116
+blackbox/upca-3/20.png	decoded	UPC_A	854818000116
+blackbox/upca-3/21.png	decoded	UPC_A	854818000116
+blackbox/upca-4/1.png	not_found		
+blackbox/upca-4/10.png	decoded	EAN_13	9000771010995
+blackbox/upca-4/10.png	decoded	UPC_A	066721010995
+blackbox/upca-4/11.png	decoded	UPC_A	059290522143
+blackbox/upca-4/12.png	decoded	UPC_A	057961000228
+blackbox/upca-4/13.png	decoded	UPC_A	059290522143
+blackbox/upca-4/14.png	decoded	EAN_8	01811001
+blackbox/upca-4/14.png	decoded	UPC_A	066721017185
+blackbox/upca-4/15.png	decoded	UPC_A	059290571110
+blackbox/upca-4/16.png	decoded	UPC_A	067932000263
+blackbox/upca-4/17.png	decoded	UPC_A	069000061015
+blackbox/upca-4/18.png	decoded	UPC_A	071691155775
+blackbox/upca-4/19.png	decoded	UPC_A	807648011401
+blackbox/upca-4/2.png	not_found		
+blackbox/upca-4/3.png	not_found		
+blackbox/upca-4/4.png	not_found		
+blackbox/upca-4/5.png	not_found		
+blackbox/upca-4/6.png	not_found		
+blackbox/upca-4/7.png	decoded	UPC_A	023942431015
+blackbox/upca-4/8.png	decoded	UPC_A	060410049235
+blackbox/upca-4/9.png	not_found		
+blackbox/upca-5/01.png	not_found		
+blackbox/upca-5/02.png	not_found		
+blackbox/upca-5/03.png	decoded	UPC_A	312547701310
+blackbox/upca-5/04.png	decoded	EAN_8	31259644
+blackbox/upca-5/04.png	decoded	UPC_A	312547701310
+blackbox/upca-5/05.png	decoded	UPC_A	312547701310
+blackbox/upca-5/06.png	not_found		
+blackbox/upca-5/07.png	not_found		
+blackbox/upca-5/08.png	decoded	UPC_A	312547701310
+blackbox/upca-5/09.png	decoded	UPC_A	312547701310
+blackbox/upca-5/10.png	decoded	UPC_A	312547701310
+blackbox/upca-5/11.png	decoded	UPC_A	312547701310
+blackbox/upca-5/12.png	decoded	EAN_8	31259576
+blackbox/upca-5/12.png	decoded	UPC_A	312547701310
+blackbox/upca-5/13.png	decoded	UPC_A	312547701310
+blackbox/upca-5/14.png	decoded	UPC_A	312547701310
+blackbox/upca-5/15.png	decoded	UPC_A	312547701310
+blackbox/upca-5/16.png	not_found		
+blackbox/upca-5/17.png	decoded	UPC_A	312547701310
+blackbox/upca-5/18.png	decoded	UPC_A	312547701310
+blackbox/upca-5/19.png	not_found		
+blackbox/upca-5/20.png	decoded	UPC_A	625034201058
+blackbox/upca-5/21.png	decoded	UPC_A	625034201058
+blackbox/upca-5/22.png	decoded	UPC_A	625034201058
+blackbox/upca-5/23.png	not_found		
+blackbox/upca-5/24.png	decoded	UPC_A	625034201058
+blackbox/upca-5/25.png	not_found		
+blackbox/upca-5/26.png	not_found		
+blackbox/upca-5/27.png	not_found		
+blackbox/upca-5/28.png	decoded	UPC_A	625034201058
+blackbox/upca-5/29.png	not_found		
+blackbox/upca-5/30.png	decoded	UPC_A	625034201058
+blackbox/upca-5/31.png	decoded	UPC_A	625034201058
+blackbox/upca-5/32.png	not_found		
+blackbox/upca-5/33.png	decoded	UPC_A	625034201058
+blackbox/upca-5/34.png	decoded	EAN_8	61082229
+blackbox/upca-5/34.png	decoded	UPC_A	625034201058
+blackbox/upca-5/35.png	decoded	UPC_A	625034201058
+blackbox/upca-6/01.png	not_found		
+blackbox/upca-6/02.png	not_found		
+blackbox/upca-6/03.png	not_found		
+blackbox/upca-6/04.png	not_found		
+blackbox/upca-6/05.png	not_found		
+blackbox/upca-6/06.png	not_found		
+blackbox/upca-6/07.png	not_found		
+blackbox/upca-6/08.png	not_found		
+blackbox/upca-6/09.png	not_found		
+blackbox/upca-6/10.png	not_found		
+blackbox/upca-6/11.png	not_found		
+blackbox/upca-6/12.png	not_found		
+blackbox/upca-6/13.png	not_found		
+blackbox/upca-6/14.png	not_found		
+blackbox/upca-6/15.png	not_found		
+blackbox/upca-6/16.png	not_found		
+blackbox/upca-6/17.png	not_found		
+blackbox/upca-6/18.png	not_found		
+blackbox/upca-6/19.png	not_found		
+blackbox/upce-1/1.png	decoded	UPC_E	01234565
+blackbox/upce-1/2.png	decoded	UPC_E	00123457
+blackbox/upce-1/4.png	decoded	UPC_E	01234531
+blackbox/upce-2/01.png	decoded	UPC_E	05096893
+blackbox/upce-2/02.png	not_found		
+blackbox/upce-2/03.png	decoded	UPC_E	05096893
+blackbox/upce-2/04.png	decoded	UPC_E	05096893
+blackbox/upce-2/05.png	decoded	UPC_E	05096893
+blackbox/upce-2/06.png	decoded	UPC_E	05096893
+blackbox/upce-2/07.png	decoded	UPC_E	05096893
+blackbox/upce-2/08.png	decoded	UPC_E	04963406
+blackbox/upce-2/08.png	decoded	UPC_E	11904102
+blackbox/upce-2/09.png	decoded	UPC_E	04963406
+blackbox/upce-2/10.png	decoded	UPC_E	04963406
+blackbox/upce-2/11.png	decoded	UPC_E	04963406
+blackbox/upce-2/12.png	decoded	UPC_E	04963406
+blackbox/upce-2/13.png	decoded	UPC_E	04963406
+blackbox/upce-2/14.png	decoded	UPC_E	04904144
+blackbox/upce-2/15.png	decoded	UPC_E	04963406
+blackbox/upce-2/16.png	decoded	UPC_E	04124498
+blackbox/upce-2/17.png	decoded	UPC_E	04124498
+blackbox/upce-2/18.png	decoded	UPC_E	04124498
+blackbox/upce-2/19.png	decoded	UPC_E	04124498
+blackbox/upce-2/20.png	not_found		
+blackbox/upce-2/21.png	decoded	UPC_E	04124498
+blackbox/upce-2/22.png	decoded	UPC_E	04124498
+blackbox/upce-2/23.png	decoded	UPC_E	04124498
+blackbox/upce-2/24.png	decoded	UPC_E	04124498
+blackbox/upce-2/25.png	decoded	UPC_E	04124498
+blackbox/upce-2/26.png	decoded	UPC_E	04124498
+blackbox/upce-2/27.png	decoded	UPC_E	04124498
+blackbox/upce-2/28.png	decoded	UPC_E	04124498
+blackbox/upce-2/29.png	decoded	UPC_E	04124498
+blackbox/upce-2/30.png	decoded	UPC_E	04124498
+blackbox/upce-2/31.png	decoded	UPC_E	01264904
+blackbox/upce-2/32.png	decoded	UPC_E	01264904
+blackbox/upce-2/33.png	decoded	UPC_E	01264904
+blackbox/upce-2/34.png	decoded	UPC_E	01264904
+blackbox/upce-2/35.png	not_found		
+blackbox/upce-2/36.png	decoded	UPC_E	01264904
+blackbox/upce-2/37.png	decoded	UPC_E	01264904
+blackbox/upce-2/38.png	not_found		
+blackbox/upce-2/39.png	decoded	UPC_E	01264904
+blackbox/upce-2/39.png	decoded	UPC_E	14761809
+blackbox/upce-2/40.png	decoded	UPC_E	01264904
+blackbox/upce-2/41.png	not_found		
+blackbox/upce-3/01.png	decoded	UPC_E	04965802
+blackbox/upce-3/02.png	decoded	UPC_E	04965802
+blackbox/upce-3/03.png	decoded	UPC_E	04965802
+blackbox/upce-3/04.png	decoded	UPC_E	04965802
+blackbox/upce-3/05.png	decoded	UPC_E	04965802
+blackbox/upce-3/06.png	not_found		
+blackbox/upce-3/07.png	decoded	UPC_E	04965802
+blackbox/upce-3/08.png	not_found		
+blackbox/upce-3/09.png	decoded	UPC_E	04965802
+blackbox/upce-3/10.png	decoded	UPC_E	04965802
+blackbox/upce-3/11.png	not_found		
+blackbox/upcean-extension-1/1.png	decoded	EAN_13	9780735200449
+blackbox/upcean-extension-1/2.png	decoded	EAN_13	9780884271789
+golden/qrcode/renderer-test-01.png	decoded	QR_CODE	http://www.google.com/

@@ -1,0 +1,37 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(grep:*)",
+      "Bash(wc:*)",
+      "WebFetch(domain:dacapobench.sourceforge.net)",
+      "WebFetch(domain:github.com)",
+      "WebFetch(domain:www.steveblackburn.org)",
+      "WebFetch(domain:gitlab.anu.edu.au)",
+      "WebSearch",
+      "Bash(jar tf:*)",
+      "Bash(make clean:*)",
+      "Bash(make test:*)",
+      "Bash(rm:*)",
+      "Bash(unzip:*)",
+      "Bash(java:*)",
+      "Bash(make:*)",
+      "Bash(chmod +x:*)",
+      "Bash(./validate_equivalence.sh:*)",
+      "Bash(TMPDIR_VAL=\"/var/folders/hs/8_ftfz6s32v6gxnmynmvtf4r0000gp/T/tmp.Uger4CZOSb\")",
+      "Read(//Users/luka/Desktop/Honors_Thesis/revisit_quantifying_gc/benchmarks/**)",
+      "Bash(ls:*)",
+      "Bash(./luindex:*)",
+      "Bash(/usr/bin/time -l ./luindex -s small -n 1 --alloc-stats 2>&1)",
+      "Bash(cd:*)",
+      "Bash(jar xf:*)",
+      "Bash(cat /Users/luka/Desktop/Honors_Thesis/revisit_quantifying_gc/benchmarks/dacapo-23.11-MR2-chopin/dat/lusearch/*.cnf)",
+      "Bash(head -30 /Users/luka/Desktop/Honors_Thesis/revisit_quantifying_gc/benchmarks/dacapo-23.11-MR2-chopin/dat/lusearch/queries/*)",
+      "Bash(file /Users/luka/Desktop/Honors_Thesis/revisit_quantifying_gc/benchmarks/dacapo-23.11-MR2-chopin/dat/lusearch/index-default/*)",
+      "WebFetch(domain:raw.githubusercontent.com)",
+      "Bash(gh api:*)",
+      "Bash(curl -sL \"https://raw.githubusercontent.com/dacapobench/dacapobench/main/benchmarks/bms/luindex/src/org/dacapo/luindex/Index.java\")",
+      "Bash(curl -sL \"https://raw.githubusercontent.com/dacapobench/dacapobench/main/benchmarks/libs/libs.xml\")",
+      "Bash(curl:*)"
+    ]
+  }
+}

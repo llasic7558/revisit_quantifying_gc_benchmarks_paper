@@ -1,0 +1,11 @@
+Using scaled threading model. 8 processors detected, 8 threads used to drive the workload, in a possible range of [1,256]
+===== DaCapo simple lusearch starting warmup 1 =====
+===== DaCapo simple lusearch completed warmup 1 in 4321 msec =====
+===== DaCapo simple lusearch starting warmup 2 =====
+===== DaCapo simple lusearch completed warmup 2 in 1876 msec =====
+===== DaCapo simple lusearch starting warmup 3 =====
+===== DaCapo simple lusearch completed warmup 3 in 1654 msec =====
+===== DaCapo simple lusearch starting warmup 4 =====
+===== DaCapo simple lusearch completed warmup 4 in 1612 msec =====
+===== DaCapo simple lusearch starting =====
+===== DaCapo simple lusearch PASSED in 1598 msec =====

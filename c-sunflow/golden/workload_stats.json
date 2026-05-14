@@ -1,0 +1,15 @@
+{
+  "benchmark": "sunflow",
+  "language": "java",
+  "counters": {
+    "rays_cast": 4906,
+    "ray_triangle_tests": 184554,
+    "ray_sphere_tests": 18604,
+    "pixels_shaded": 1024,
+    "bvh_nodes_traversed": 518454
+  },
+  "allocation": {
+    "total_allocs": 1186885,
+    "total_bytes": 33754564
+  }
+}

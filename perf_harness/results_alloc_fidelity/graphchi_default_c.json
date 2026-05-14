@@ -1,0 +1,14 @@
+{
+  "benchmark": "graphchi",
+  "size": "default",
+  "total_alloc_count": 4173050,
+  "total_alloc_bytes": 3610944240,
+  "size_histogram": {
+    "le_16": 0,
+    "17_64": 0,
+    "65_256": 0,
+    "257_1024": 0,
+    "gt_1024": 0
+  },
+  "peak_rss_bytes": 102985728
+}

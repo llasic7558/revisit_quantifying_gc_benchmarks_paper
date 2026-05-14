@@ -1,0 +1,14 @@
+{
+  "benchmark": "luindex",
+  "size": "default",
+  "total_alloc_count": 2181980,
+  "total_alloc_bytes": 457505203,
+  "size_histogram": {
+    "le_16": 474498,
+    "17_64": 1100999,
+    "65_256": 551179,
+    "257_1024": 32552,
+    "gt_1024": 22752
+  },
+  "peak_rss_bytes": 171651072
+}

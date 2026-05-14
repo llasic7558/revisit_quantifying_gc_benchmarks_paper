@@ -1,0 +1,14 @@
+{
+  "benchmark": "lusearch",
+  "size": "default",
+  "total_alloc_count": 3030202,
+  "total_alloc_bytes": 126931527,
+  "size_histogram": {
+    "le_16": 2161177,
+    "17_64": 208833,
+    "65_256": 642034,
+    "257_1024": 10253,
+    "gt_1024": 7905
+  },
+  "peak_rss_bytes": 101437440
+}
