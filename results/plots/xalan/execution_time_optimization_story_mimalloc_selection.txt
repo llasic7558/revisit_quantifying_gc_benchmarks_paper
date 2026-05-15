@@ -1,0 +1,11 @@
+xalan optimization story
+
+Best Java reference config per GC:
+- g1: java-g1-Xmx30m, median 31.742s
+- parallel: java-parallel-Xmx30m, median 29.744s
+- serial: java-serial-Xmx24m, median 30.019s
+- zgc: java-zgc-Xmx54m, median 34.756s
+
+| Allocator | O0 | O1 | O2 | O3 | O3 speedup range vs Java GCs |
+|---|---:|---:|---:|---:|---:|
+| mimalloc | 12.877 | 7.261 | 6.563 | 5.957 | 4.99-5.83x |

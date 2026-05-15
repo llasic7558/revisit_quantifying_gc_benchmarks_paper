@@ -1,0 +1,13 @@
+luindex optimization story
+
+Best Java reference config per GC:
+- g1: java-g1-Xmx87m, median 38.850s
+- parallel: java-parallel-Xmx124m, median 38.264s
+- serial: java-serial-Xmx150m, median 38.234s
+- zgc: java-zgc-Xmx148m, median 39.384s
+
+| Allocator | O0 | O1 | O2 | O3 | O3 speedup range vs Java GCs |
+|---|---:|---:|---:|---:|---:|
+| glibc | 19.900 | 12.645 | 11.249 | 12.149 | 3.15-3.24x |
+
+Note: O2 glibc uses the valid `c-glibc` baseline row. The explicit `c-O2-glibc` rows crashed in this bundle after invoking the legacy `./luindex` binary.

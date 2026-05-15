@@ -1,0 +1,11 @@
+luindex optimization story
+
+Best Java reference config per GC:
+- g1: java-g1-Xmx87m, median 38.798s
+- parallel: java-parallel-Xmx186m, median 38.256s
+- serial: java-serial-Xmx150m, median 38.222s
+- zgc: java-zgc-Xmx148m, median 39.428s
+
+| Allocator | O0 | O1 | O2 | O3 | O3 speedup range vs Java GCs |
+|---|---:|---:|---:|---:|---:|
+| mimalloc | 19.895 | 12.986 | 12.726 | 12.629 | 3.03-3.12x |

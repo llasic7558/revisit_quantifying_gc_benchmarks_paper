@@ -1,0 +1,11 @@
+biojava optimization story
+
+Best Java reference config per GC:
+- g1: java-g1-Xmx570m, median 27.259s
+- parallel: java-parallel-Xmx152m, median 26.841s
+- serial: java-serial-Xmx190m, median 26.719s
+- zgc: java-zgc-Xmx1200m, median 33.139s
+
+| Allocator | O0 | O1 | O2 | O3 | O3 speedup range vs Java GCs |
+|---|---:|---:|---:|---:|---:|
+| jemalloc | 4.584 | 2.951 | 2.593 | 2.387 | 11.19-13.88x |

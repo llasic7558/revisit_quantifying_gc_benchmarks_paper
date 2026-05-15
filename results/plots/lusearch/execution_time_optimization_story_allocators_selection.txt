@@ -1,0 +1,16 @@
+lusearch optimization story
+
+Best Java reference config per GC:
+- g1: java-g1-Xmx114m, median 82.861s
+- parallel: java-parallel-Xmx68m, median 83.711s
+- serial: java-serial-Xmx90m, median 83.561s
+- zgc: java-zgc-Xmx150m, median 87.814s
+
+| Allocator | O0 | O1 | O2 | O3 | O3 speedup range vs Java GCs |
+|---|---:|---:|---:|---:|---:|
+| glibc | 4.340 | 3.531 | 3.440 | 3.513 | 23.58-24.99x |
+| mimalloc | 4.078 | 3.422 | 3.211 | 3.205 | 25.85-27.40x |
+| jemalloc | 4.134 | 3.358 | 3.357 | 3.386 | 24.47-25.93x |
+
+Notes:
+- O2 glibc uses valid `c-glibc` baseline; `c-O2-glibc` was unavailable.

@@ -1,0 +1,11 @@
+graphchi optimization story
+
+Best Java reference config per GC:
+- g1: java-g1-Xmx519m, median 24.800s
+- parallel: java-parallel-Xmx1194m, median 24.518s
+- serial: java-serial-Xmx597m, median 25.075s
+- zgc: java-zgc-Xmx780m, median 25.951s
+
+| Allocator | O0 | O1 | O2 | O3 | O3 speedup range vs Java GCs |
+|---|---:|---:|---:|---:|---:|
+| jemalloc | 53.120 | 9.697 | 9.638 | 7.714 | 3.18-3.36x |
