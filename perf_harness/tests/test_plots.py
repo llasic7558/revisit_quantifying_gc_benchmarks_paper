@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 import pytest
-from perf_harness.plots import _config_sort_key, render_all_plots
+from perf_harness.plots import _config_sort_key, _rss_label, _select_native_rss_rows, render_all_plots
 
 
 def _write_min_bundle(tmp_path: Path, rows: list[dict]) -> Path:
@@ -79,6 +79,58 @@ def test_heap_sweep_dacapo_normalized_plot_is_generated(tmp_path):
     bundle = _write_min_bundle(tmp_path, rows)
     render_all_plots(bundle)
     assert (bundle / "plots/luindex/heap_sweep_dacapo_normalized.png").exists()
+
+
+def test_rss_focus_plot_is_generated(tmp_path):
+    rows = []
+    for cfg, rss in (
+        ("c-glibc", 96_000),
+        ("c-mimalloc", 72_000),
+        ("c-jemalloc", 73_000),
+        ("cpp-glibc", 22_000),
+        ("cpp-mimalloc", 21_500),
+        ("cpp-jemalloc", 22_500),
+        ("java-g1-Xmx64m", 220_000),
+        ("java-g1-Xmx128m", 250_000),
+        ("java-parallel-Xmx64m", 170_000),
+        ("java-serial-Xmx64m", 160_000),
+        ("java-zgc-Xmx128m", 430_000),
+    ):
+        row = _make_row("lusearch", cfg, 1.0)
+        row["lang"] = "java" if cfg.startswith("java-") else ("cpp" if cfg.startswith("cpp-") else "c")
+        row["dacapo_iter_seconds"] = 2.0 if cfg.startswith("java-") else None
+        row["rss_curve"] = [[0, 8_000], [1_000_000_000, rss], [2_000_000_000, rss]]
+        rows.append(row)
+    bundle = _write_min_bundle(tmp_path, rows)
+    render_all_plots(bundle)
+    assert (bundle / "plots/lusearch/rss_over_time.png").exists()
+    assert (bundle / "plots/overview_rss_lusearch.png").exists()
+    rss_only_bundle = _write_min_bundle(tmp_path / "rss_only", rows)
+    render_all_plots(rss_only_bundle, rss_only=True)
+    assert (rss_only_bundle / "plots/lusearch/rss_over_time.png").exists()
+
+
+def test_biojava_rss_uses_only_cpp_a3_for_cpp_port():
+    rows = []
+    for cfg in (
+        "c-glibc",
+        "c-mimalloc",
+        "c-jemalloc",
+        "cpp-a1-glibc",
+        "cpp-a1-mimalloc",
+        "cpp-a1-jemalloc",
+        "cpp-a3-glibc",
+        "cpp-a3-mimalloc",
+        "cpp-a3-jemalloc",
+    ):
+        row = _make_row("biojava", cfg, 1.0)
+        row["rss_curve"] = [[0, 8_000], [1_000_000_000, 20_000]]
+        rows.append(row)
+
+    selected = {r["config"] for r in _select_native_rss_rows("biojava", rows)}
+    assert "cpp-a1-glibc" not in selected
+    assert {"cpp-a3-glibc", "cpp-a3-mimalloc", "cpp-a3-jemalloc"}.issubset(selected)
+    assert _rss_label("cpp-a3-glibc") == "cpp-glibc"
 
 
 def test_multi_bundle_merges_rows(tmp_path):

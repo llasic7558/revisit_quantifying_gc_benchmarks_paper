@@ -76,7 +76,11 @@ TABLE_METRICS = [
 ]
 
 
-def render_all_plots(results_dir: Path, sources: list[Path] | None = None) -> None:
+def render_all_plots(
+    results_dir: Path,
+    sources: list[Path] | None = None,
+    rss_only: bool = False,
+) -> None:
     """Render plots into `results_dir/plots/`.
 
     If `sources` is given, merges raw.jsonl from each source bundle.
@@ -117,6 +121,15 @@ def render_all_plots(results_dir: Path, sources: list[Path] | None = None) -> No
 
     benchmarks = sorted({r["benchmark"] for r in summary})
 
+    if rss_only:
+        for bench in benchmarks:
+            bench_dir = plots_dir / bench
+            bench_dir.mkdir(exist_ok=True)
+            bench_rows = [r for r in rows if r["benchmark"] == bench]
+            _render_benchmark_rss(bench, bench_rows, bench_dir)
+        _render_overview_rss(rows, plots_dir)
+        return
+
     for bench in benchmarks:
         bench_dir = plots_dir / bench
         bench_dir.mkdir(exist_ok=True)
@@ -139,6 +152,7 @@ def render_all_plots(results_dir: Path, sources: list[Path] | None = None) -> No
         _render_exec_time_by_opt(bench, summary, bench_dir)
         _render_exec_time_at_opt(bench, summary, bench_dir)
         _render_exec_time_by_allocator(bench, summary, bench_dir)
+        _render_optimization_story_by_allocator(bench, summary, bench_dir)
         _render_heap_sweep_dacapo_normalized(bench, summary, bench_dir)
         _render_heap_sweep_dacapo_normalized(bench, summary, bench_dir, baseline_kind="cpp")
         _render_heap_sweep_iter(bench, summary, bench_dir)
@@ -188,35 +202,14 @@ def _render_benchmark_bars(bench: str, summary: list[dict], out_dir: Path) -> No
 
 
 def _render_benchmark_rss(bench: str, rows: list[dict], out_dir: Path) -> None:
-    """RSS-over-time line plot for one benchmark."""
-    ok_rows = [r for r in rows if is_effective_ok(r) and not r.get("dropped") and r.get("rss_curve")]
-    if not ok_rows:
+    """RSS-over-time line plot for one benchmark.
+
+    The paper-facing version emphasizes native C/C++ allocator behavior while
+    still showing one best Java heap run per GC for context.
+    """
+    fig = _make_rss_focus_figure(bench, rows)
+    if fig is None:
         return
-
-    fig, ax = plt.subplots(figsize=(9, 4.5))
-    seen: set[str] = set()
-    plotted = False
-    for row in sorted(ok_rows, key=lambda r: _config_sort_key(r["config"])):
-        cfg = row["config"]
-        if cfg in seen:
-            continue
-        seen.add(cfg)
-        curve = row["rss_curve"]
-        if len(curve) < 2:
-            continue
-        t0 = curve[0][0]
-        t = [(p[0] - t0) / 1e9 for p in curve]
-        rss_mb = [p[1] / 1024 for p in curve]
-        ax.plot(t, rss_mb, label=cfg, linewidth=1.4, color=_config_color(cfg))
-        plotted = True
-
-    ax.set_xlabel("seconds", fontsize=10)
-    ax.set_ylabel("RSS (MB)", fontsize=10)
-    ax.set_title(f"{bench} — RSS over time", fontsize=12, fontweight="bold")
-    if plotted:
-        ax.legend(loc="best", fontsize=8, ncol=2)
-    ax.yaxis.grid(True, alpha=0.3)
-    fig.tight_layout()
     fig.savefig(out_dir / "rss_over_time.png", dpi=140)
     plt.close(fig)
 
@@ -269,6 +262,218 @@ def _render_benchmark_rss_per_opt(bench: str, rows: list[dict], out_dir: Path) -
         fig.tight_layout()
         fig.savefig(out_dir / f"rss_over_time_{opt}.png", dpi=140)
         plt.close(fig)
+
+
+def _make_rss_focus_figure(bench: str, rows: list[dict]):
+    """Build the two-panel RSS plot used for paper-facing benchmark figures."""
+    ok_rows = [
+        r for r in rows
+        if is_effective_ok(r)
+        and not r.get("dropped")
+        and r.get("rss_curve")
+        and len(r.get("rss_curve") or []) >= 2
+    ]
+    if not ok_rows:
+        return None
+
+    native_rows = _select_native_rss_rows(bench, ok_rows)
+    java_rows = _select_best_java_rss_rows(ok_rows)
+    if not native_rows and not java_rows:
+        return None
+
+    has_cpp = any(r["config"].startswith("cpp-") for r in native_rows)
+    native_label = "C/C++" if has_cpp else "C"
+
+    fig, (ax_top, ax_zoom) = plt.subplots(
+        2, 1, figsize=(12, 8), sharex=True,
+        gridspec_kw={"height_ratios": [3, 2], "hspace": 0.12},
+    )
+
+    top_plotted = False
+    for row in native_rows + java_rows:
+        _plot_rss_row(ax_top, row)
+        top_plotted = True
+
+    zoom_plotted = False
+    native_max = 0.0
+    for row in native_rows:
+        t, rss_mb = _rss_curve_seconds_mb(row)
+        if not t:
+            continue
+        native_max = max(native_max, max(rss_mb))
+        _plot_rss_row(ax_zoom, row)
+        zoom_plotted = True
+
+    ax_top.set_ylabel("RSS (MB)", fontsize=11)
+    ax_top.set_title(
+        f"{bench} — RSS over time ({native_label} emphasized, best Java GC run per GC)",
+        fontsize=14,
+    )
+    if top_plotted:
+        ax_top.legend(loc="upper left", fontsize=9, ncol=2, frameon=True)
+    ax_top.grid(True, alpha=0.3)
+
+    ax_zoom.set_xlabel("seconds", fontsize=11)
+    ax_zoom.set_ylabel("RSS (MB)", fontsize=11)
+    ax_zoom.set_title(f"Native zoom ({native_label} only)", fontsize=12)
+    if native_max > 0:
+        ax_zoom.set_ylim(bottom=0, top=native_max * 1.12)
+    if zoom_plotted:
+        ax_zoom.legend(loc="upper right", fontsize=9, ncol=2, frameon=True)
+    ax_zoom.grid(True, alpha=0.3)
+
+    fig.subplots_adjust(left=0.08, right=0.98, top=0.92, bottom=0.08, hspace=0.32)
+    return fig
+
+
+def _select_native_rss_rows(bench: str, rows: list[dict]) -> list[dict]:
+    """Return one representative RSS row per native config."""
+    selected: list[dict] = []
+    for cfg in sorted({r["config"] for r in rows if _is_native_rss_config(bench, r["config"])},
+                      key=_config_sort_key):
+        cfg_rows = [r for r in rows if r["config"] == cfg]
+        row = _representative_row(cfg_rows, _rss_selection_metric)
+        if row is not None:
+            selected.append(row)
+    return selected
+
+
+def _select_best_java_rss_rows(rows: list[dict]) -> list[dict]:
+    """Return the best heap/config representative for each Java GC family."""
+    by_gc: dict[str, dict[str, list[dict]]] = defaultdict(lambda: defaultdict(list))
+    base_re = re.compile(r"^java-([^-]+)$")
+    heap_re = re.compile(r"^java-([^-]+)-Xmx(.+)$")
+    for row in rows:
+        cfg = row["config"]
+        m = heap_re.match(cfg) or base_re.match(cfg)
+        if not m:
+            continue
+        by_gc[m.group(1)][cfg].append(row)
+
+    selected: list[dict] = []
+    for gc_name in sorted(by_gc):
+        cfg_groups = by_gc[gc_name]
+        heap_cfgs = [cfg for cfg in cfg_groups if "-Xmx" in cfg]
+        candidate_cfgs = heap_cfgs or list(cfg_groups)
+        best_cfg = min(
+            candidate_cfgs,
+            key=lambda cfg: (_median_metric(cfg_groups[cfg], _rss_selection_metric),
+                             _config_sort_key(cfg)),
+        )
+        row = _representative_row(cfg_groups[best_cfg], _rss_selection_metric)
+        if row is not None:
+            selected.append(row)
+    return selected
+
+
+def _is_native_rss_config(bench: str, cfg: str) -> bool:
+    if "asan" in cfg:
+        return False
+    if cfg.startswith("cpp-"):
+        if bench == "biojava":
+            return cfg.startswith("cpp-a3-")
+        return True
+    return cfg in {"c-glibc", "c-mimalloc", "c-jemalloc"}
+
+
+def _rss_selection_metric(row: dict) -> float | None:
+    for key in ("dacapo_iter_seconds", "dacapo_internal_seconds", "wall_seconds"):
+        value = row.get(key)
+        if value is not None:
+            return float(value)
+    return None
+
+
+def _median_metric(rows: list[dict], metric_fn) -> float:
+    values = [v for r in rows if (v := metric_fn(r)) is not None]
+    if not values:
+        return float("inf")
+    values.sort()
+    mid = len(values) // 2
+    if len(values) % 2:
+        return values[mid]
+    return (values[mid - 1] + values[mid]) / 2.0
+
+
+def _representative_row(rows: list[dict], metric_fn) -> dict | None:
+    if not rows:
+        return None
+    median = _median_metric(rows, metric_fn)
+    if median == float("inf"):
+        return sorted(rows, key=lambda r: len(r.get("rss_curve") or []), reverse=True)[0]
+    return min(rows, key=lambda r: abs((metric_fn(r) or median) - median))
+
+
+def _plot_rss_row(ax, row: dict) -> None:
+    t, rss_mb = _rss_curve_seconds_mb(row)
+    if not t:
+        return
+    style = _rss_line_style(row["config"])
+    ax.plot(t, rss_mb, label=_rss_label(row["config"]), **style)
+
+
+def _rss_curve_seconds_mb(row: dict) -> tuple[list[float], list[float]]:
+    curve = row.get("rss_curve") or []
+    if len(curve) < 2:
+        return [], []
+    t0 = curve[0][0]
+    return (
+        [(p[0] - t0) / 1e9 for p in curve],
+        [p[1] / 1024 for p in curve],
+    )
+
+
+def _rss_label(cfg: str) -> str:
+    m = re.match(r"^cpp-a[0-9]+-(glibc|jemalloc|mimalloc)$", cfg)
+    if m:
+        return f"cpp-{m.group(1)}"
+    m = re.match(r"^(java-[^-]+)-Xmx(.+)$", cfg)
+    if m:
+        return f"{m.group(1)} ({m.group(2)})"
+    return cfg
+
+
+def _rss_line_style(cfg: str) -> dict[str, Any]:
+    allocator_colors = {
+        "glibc": "#4c78a8",
+        "jemalloc": "#f58518",
+        "mimalloc": "#54a24b",
+    }
+    cpp_colors = {
+        "glibc": "#9ecae9",
+        "jemalloc": "#ffbe7d",
+        "mimalloc": "#98df8a",
+    }
+    java_colors = {
+        "g1": "#7fb3d5",
+        "parallel": "#8fd18e",
+        "serial": "#c5b0d5",
+        "zgc": "#f28e95",
+        "oracle": "#17becf",
+    }
+
+    if cfg.startswith("java-"):
+        m = re.match(r"^java-([^-]+)", cfg)
+        gc_name = m.group(1) if m else cfg
+        return {
+            "color": java_colors.get(gc_name, _config_color(cfg)),
+            "linewidth": 1.7,
+            "alpha": 0.85,
+        }
+
+    flavor = cfg.rsplit("-", 1)[-1]
+    if cfg.startswith("cpp-"):
+        return {
+            "color": cpp_colors.get(flavor, _config_color(cfg)),
+            "linewidth": 2.4,
+            "linestyle": "--",
+            "alpha": 0.95,
+        }
+    return {
+        "color": allocator_colors.get(flavor, _config_color(cfg)),
+        "linewidth": 2.6,
+        "alpha": 0.98,
+    }
 
 
 def _render_summary_table(bench: str, summary: list[dict], out_dir: Path) -> None:
@@ -365,28 +570,9 @@ def _render_overview_rss(rows: list[dict], plots_dir: Path) -> None:
         by_bench[row["benchmark"]].append(row)
 
     for bench, entries in by_bench.items():
-        fig, ax = plt.subplots(figsize=(10, 5))
-        seen: set[str] = set()
-        plotted = False
-        for row in sorted(entries, key=lambda r: _config_sort_key(r["config"])):
-            cfg = row["config"]
-            if cfg in seen:
-                continue
-            seen.add(cfg)
-            curve = row["rss_curve"]
-            if len(curve) < 2:
-                continue
-            t = [(p[0] - curve[0][0]) / 1e9 for p in curve]
-            rss_mb = [p[1] / 1024 for p in curve]
-            ax.plot(t, rss_mb, label=cfg, linewidth=1.2, color=_config_color(cfg))
-            plotted = True
-        ax.set_xlabel("seconds")
-        ax.set_ylabel("RSS (MB)")
-        ax.set_title(f"{bench} — RSS over time")
-        if plotted:
-            ax.legend(loc="best", fontsize="small", ncol=2)
-        ax.yaxis.grid(True, alpha=0.3)
-        fig.tight_layout()
+        fig = _make_rss_focus_figure(bench, entries)
+        if fig is None:
+            continue
         fig.savefig(plots_dir / f"overview_rss_{bench}.png", dpi=120)
         plt.close(fig)
 
@@ -783,6 +969,179 @@ def _render_exec_time_by_allocator(bench: str, summary: list[dict], out_dir: Pat
         plt.close(fig)
 
 
+def _render_optimization_story_by_allocator(bench: str, summary: list[dict], out_dir: Path) -> None:
+    """Native optimization levels vs the best heap-sized Java config per GC.
+
+    Produces one figure per allocator plus a combined native-allocator view.
+    O2 uses the explicit c-O2-* row when present; otherwise it falls back to
+    the canonical c-* baseline row from the allocator sweep.
+    """
+    opts = ["O0", "O1", "O2", "O3"]
+    allocators = ["glibc", "mimalloc", "jemalloc"]
+    allocator_colors = {
+        "glibc": "#2f73c6",
+        "mimalloc": "#54a24b",
+        "jemalloc": "#f58518",
+    }
+    java_colors = {
+        "g1": "#7b5aa6",
+        "parallel": "#cdb4db",
+        "serial": "#78a663",
+        "zgc": "#f28e4b",
+    }
+
+    java_refs = _best_java_refs_by_gc(bench, summary)
+    if not java_refs:
+        return
+
+    native: dict[str, list[float | None]] = {}
+    notes: dict[str, list[str]] = {}
+    for allocator in allocators:
+        values: list[float | None] = []
+        alloc_notes: list[str] = []
+        for opt in opts:
+            cfg = f"c-{opt}-{allocator}"
+            row = _summary_row(summary, bench, cfg, "wall_seconds")
+            if row is None and opt == "O2":
+                fallback_cfg = f"c-{allocator}"
+                row = _summary_row(summary, bench, fallback_cfg, "wall_seconds")
+                if row is not None:
+                    alloc_notes.append(
+                        f"O2 {allocator} uses valid `{fallback_cfg}` baseline; `{cfg}` was unavailable."
+                    )
+            values.append(row["median"] if row is not None else None)
+        if any(v is not None for v in values):
+            native[allocator] = values
+            notes[allocator] = alloc_notes
+    if not native:
+        return
+
+    for allocator, values in native.items():
+        fig, ax = plt.subplots(figsize=(10, 6))
+        _plot_optimizer_story_native_line(
+            ax, opts, values, allocator, allocator_colors[allocator], marker_size=9,
+        )
+        _plot_optimizer_story_java_refs(ax, java_refs, java_colors)
+        ax.set_xlabel(f"{allocator} optimization level")
+        ax.set_ylabel("Wall time (s)")
+        ax.set_title(f"{bench} {allocator} optimization levels vs best Java config for each GC")
+        ax.yaxis.grid(True, alpha=0.3)
+        ax.set_axisbelow(True)
+        ax.legend(loc="upper right", fontsize=9, ncol=2)
+        fig.tight_layout()
+        fig.savefig(out_dir / f"execution_time_optimization_story_{allocator}.png", dpi=140)
+        plt.close(fig)
+        _write_optimizer_story_selection(
+            bench, out_dir / f"execution_time_optimization_story_{allocator}_selection.txt",
+            java_refs, {allocator: values}, notes.get(allocator, []),
+        )
+
+    if len(native) >= 2:
+        fig, ax = plt.subplots(figsize=(10, 6))
+        for allocator, values in native.items():
+            _plot_optimizer_story_native_line(
+                ax, opts, values, allocator, allocator_colors[allocator], marker_size=8,
+            )
+        _plot_optimizer_story_java_refs(ax, java_refs, java_colors)
+        ax.set_xlabel("optimization level")
+        ax.set_ylabel("Wall time (s)")
+        ax.set_title(f"{bench} optimization levels vs best Java config for each GC")
+        ax.yaxis.grid(True, alpha=0.3)
+        ax.set_axisbelow(True)
+        ax.legend(loc="upper right", fontsize=9, ncol=2)
+        fig.tight_layout()
+        fig.savefig(out_dir / "execution_time_optimization_story_allocators.png", dpi=140)
+        plt.close(fig)
+        all_notes = [note for allocator in allocators for note in notes.get(allocator, [])]
+        _write_optimizer_story_selection(
+            bench, out_dir / "execution_time_optimization_story_allocators_selection.txt",
+            java_refs, native, all_notes,
+        )
+
+
+def _plot_optimizer_story_native_line(
+    ax, opts: list[str], values: list[float | None], label: str, color: str, marker_size: int
+) -> None:
+    x = np.arange(len(opts))
+    y = [np.nan if v is None else v for v in values]
+    ax.plot(x, y, marker="o", linewidth=2.2, markersize=marker_size,
+            color=color, label=label)
+    ax.set_xticks(x)
+    ax.set_xticklabels(opts)
+
+
+def _plot_optimizer_story_java_refs(ax, java_refs: dict[str, tuple[str, float]], colors: dict[str, str]) -> None:
+    for gc_name, (cfg, median) in java_refs.items():
+        ax.axhline(
+            median,
+            linestyle="--",
+            linewidth=1.5,
+            color=colors.get(gc_name, _config_color(f"java-{gc_name}")),
+            label=f"Java {gc_name}",
+            alpha=0.9,
+        )
+
+
+def _best_java_refs_by_gc(bench: str, summary: list[dict]) -> dict[str, tuple[str, float]]:
+    by_gc: dict[str, list[tuple[str, float]]] = defaultdict(list)
+    heap_re = re.compile(_HEAP_RE_PATTERN)
+    base_re = re.compile(r"^java-(\w+)$")
+    for row in summary:
+        if row["benchmark"] != bench or row["metric"] != "wall_seconds" or row["median"] is None:
+            continue
+        cfg = row["config"]
+        m = heap_re.match(cfg) or base_re.match(cfg)
+        if not m:
+            continue
+        by_gc[m.group(1)].append((cfg, row["median"]))
+    return {
+        gc_name: min(points, key=lambda p: (p[1], _config_sort_key(p[0])))
+        for gc_name, points in sorted(by_gc.items())
+    }
+
+
+def _summary_row(summary: list[dict], bench: str, config: str, metric: str) -> dict | None:
+    return next(
+        (
+            row for row in summary
+            if row["benchmark"] == bench
+            and row["config"] == config
+            and row["metric"] == metric
+            and row["median"] is not None
+        ),
+        None,
+    )
+
+
+def _write_optimizer_story_selection(
+    bench: str,
+    path: Path,
+    java_refs: dict[str, tuple[str, float]],
+    native: dict[str, list[float | None]],
+    notes: list[str],
+) -> None:
+    opts = ["O0", "O1", "O2", "O3"]
+    lines = [f"{bench} optimization story", "", "Best Java reference config per GC:"]
+    for gc_name, (cfg, median) in java_refs.items():
+        lines.append(f"- {gc_name}: {cfg}, median {median:.3f}s")
+    lines.extend(["", "| Allocator | O0 | O1 | O2 | O3 | O3 speedup range vs Java GCs |", "|---|---:|---:|---:|---:|---:|"])
+    java_values = [median for _cfg, median in java_refs.values()]
+    for allocator, values in native.items():
+        cells = ["n/a" if v is None else f"{v:.3f}" for v in values]
+        o3 = values[opts.index("O3")]
+        if o3:
+            speedups = [v / o3 for v in java_values]
+            speedup = f"{min(speedups):.2f}-{max(speedups):.2f}x"
+        else:
+            speedup = "n/a"
+        lines.append(f"| {allocator} | {' | '.join(cells)} | {speedup} |")
+    if notes:
+        lines.extend(["", "Notes:"])
+        for note in notes:
+            lines.append(f"- {note}")
+    path.write_text("\n".join(lines) + "\n")
+
+
 def _render_allocator_deepdive(summary: list[dict], plots_dir: Path) -> None:
     """7-row × 2-col composite at -O2 and -O3, plus delta panel."""
     benchmarks = sorted({r["benchmark"] for r in summary})
@@ -1074,8 +1433,10 @@ def main() -> int:
     p.add_argument("results_dir", type=Path)
     p.add_argument("--sources", nargs="*", type=Path, default=None,
                    help="extra bundle dirs to merge (cross-experiment plots)")
+    p.add_argument("--rss-only", action="store_true",
+                   help="only render RSS-over-time plots")
     args = p.parse_args()
-    render_all_plots(args.results_dir, sources=args.sources)
+    render_all_plots(args.results_dir, sources=args.sources, rss_only=args.rss_only)
     print(f"Rendered plots to {args.results_dir}/plots/")
     return 0
 
