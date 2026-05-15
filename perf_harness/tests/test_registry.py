@@ -27,6 +27,7 @@ def test_lusearch_spec_fields(fixtures_dir: Path):
     assert lus.c.args == ["-s", "{size}"]
     assert lus.c.allocator_variants == ["glibc", "mimalloc", "jemalloc"]
     assert lus.c.expected_seconds == {"small": 2}
+    assert lus.c.pin_cpu is False
     assert isinstance(lus.java, JavaSpec)
     assert lus.java.dacapo_name == "lusearch"
     assert lus.java.warmup_iterations == {"small": 1}
@@ -102,3 +103,27 @@ def test_cspec_defaults_when_fields_missing(tmp_path):
     specs = load_registry(p)
     assert specs[0].c.opt_levels == ["O2"]
     assert specs[0].c.asan is False
+    assert specs[0].c.pin_cpu is False
+
+
+def test_cspec_parses_pin_cpu(tmp_path):
+    yaml_text = """
+- name: bench
+  tags: [core]
+  description: ""
+  c:
+    cwd: c-bench
+    binary: ./bench
+    args: []
+    pin_cpu: true
+    allocator_variants: [glibc]
+    expected_seconds: {small: 1}
+  java:
+    dacapo_name: bench
+    warmup_iterations: {small: 1}
+    expected_seconds: {small: 1}
+"""
+    p = tmp_path / "r.yaml"
+    p.write_text(yaml_text)
+    specs = load_registry(p)
+    assert specs[0].c.pin_cpu is True

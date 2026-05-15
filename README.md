@@ -196,7 +196,7 @@ Run a small measurement:
 ```bash
 python3 -m perf_harness.run_harness \
   --size small \
-  --trials 10 \
+  --trials 5 \
   --benchmarks luindex,zxing \
   --java-configs g1,parallel,zgc,serial \
   --c-allocators glibc,mimalloc,jemalloc \

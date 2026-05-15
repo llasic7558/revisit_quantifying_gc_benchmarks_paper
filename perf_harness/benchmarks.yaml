@@ -3,6 +3,8 @@
 # Path conventions: c.cwd is relative to benchmarks/ (the harness cwd).
 #   java.oracle_csv is also relative to benchmarks/, NOT to c.cwd.
 # {size} is substituted at runtime from --size.
+# c.pin_cpu controls taskset/schedtool CPU affinity. Native ports are unpinned
+# by default for current benchmark runs.
 
 - name: luindex
   tags: [core]
@@ -11,6 +13,7 @@
     cwd: c-luindex
     binary: ./luindex
     args: ["-s", "{size}"]
+    pin_cpu: false
     allocator_variants: [glibc, mimalloc, jemalloc]
     opt_levels: [O0, O1, O2, O3]
     asan: true
@@ -42,6 +45,7 @@
     cwd: c-lusearch
     binary: ./lusearch
     args: ["-s", "{size}", "-t", "1"]
+    pin_cpu: false
     allocator_variants: [glibc, mimalloc, jemalloc]
     opt_levels: [O0, O1, O2, O3]
     asan: true
@@ -77,6 +81,7 @@
     cwd: c-sunflow
     binary: ./sunflow
     args: ["-s", "{size}", "-t", "1", "--output", "scratch/out.ppm"]
+    pin_cpu: false
     allocator_variants: [glibc, mimalloc, jemalloc]
     opt_levels: [O0, O1, O2, O3]
     asan: true
@@ -109,6 +114,7 @@
     cwd: c-xalan
     binary: ./xalan
     args: ["-s", "{size}", "-t", "1"]
+    pin_cpu: false
     allocator_variants: [glibc, mimalloc, jemalloc]
     opt_levels: [O0, O1, O2, O3]
     asan: true
@@ -139,6 +145,7 @@
     cwd: c-h2
     binary: ./h2
     args: ["-s", "{size}", "-t", "1"]
+    pin_cpu: false
     allocator_variants: [glibc, mimalloc, jemalloc]
     opt_levels: [O0, O1, O2, O3]
     asan: true
@@ -175,6 +182,7 @@
     cwd: c-graphchi
     binary: ./graphchi
     args: ["-s", "{size}", "-t", "1"]
+    pin_cpu: false
     allocator_variants: [glibc, mimalloc, jemalloc]
     opt_levels: [O0, O1, O2, O3]
     asan: true
@@ -213,6 +221,7 @@
     cwd: c-biojava
     binary: ./biojava
     args: ["-s", "{size}"]
+    pin_cpu: false
     allocator_variants: [glibc, mimalloc, jemalloc]
     opt_levels: [O0, O1, O2, O3]
     asan: true
@@ -243,6 +252,7 @@
     cwd: c-zxing
     binary: ./zxing
     args: ["-s", "{size}", "-t", "1"]
+    pin_cpu: false
     allocator_variants: [glibc, mimalloc, jemalloc]
     opt_levels: [O0, O1, O2, O3]
     asan: true
@@ -269,6 +279,7 @@
     cwd: cpp-lusearch
     binary: ./cpp_lusearch
     args: ["-s", "{size}", "-i", "../cpp-luindex/index-{size}", "--field", "contents", "-t", "1"]
+    pin_cpu: false
     allocator_variants: [glibc, mimalloc, jemalloc]
     expected_seconds:
       small: 2
@@ -299,6 +310,7 @@
     cwd: cpp-luindex
     binary: ./cpp_luindex
     args: ["-s", "{size}"]
+    pin_cpu: false
     allocator_variants: [glibc, mimalloc, jemalloc]
     expected_seconds:
       small: 2
@@ -330,6 +342,7 @@
     cwd: cpp-biojava/a1
     binary: ./biojava_a1
     args: ["-s", "{size}"]
+    pin_cpu: false
     allocator_variants: [glibc, mimalloc, jemalloc]
     expected_seconds: {small: 1, default: 5, large: 30}
   java:
@@ -349,6 +362,7 @@
     cwd: cpp-biojava/a3
     binary: ./biojava_a3
     args: ["-s", "{size}"]
+    pin_cpu: false
     allocator_variants: [glibc, mimalloc, jemalloc]
     expected_seconds: {small: 1, default: 10, large: 60}
   java:
@@ -372,6 +386,7 @@
     cwd: cpp-biojava/a1
     binary: ./biojava_a1_O0
     args: ["-s", "{size}"]
+    pin_cpu: false
     allocator_variants: [glibc]
     expected_seconds: {small: 2, default: 15, large: 90}
   java:
@@ -387,6 +402,7 @@
     cwd: cpp-biojava/a1
     binary: ./biojava_a1_O3
     args: ["-s", "{size}"]
+    pin_cpu: false
     allocator_variants: [glibc]
     expected_seconds: {small: 1, default: 5, large: 30}
   java:
@@ -402,6 +418,7 @@
     cwd: cpp-biojava/a3
     binary: ./biojava_a3_O0
     args: ["-s", "{size}"]
+    pin_cpu: false
     allocator_variants: [glibc]
     expected_seconds: {small: 3, default: 30, large: 180}
   java:
@@ -417,6 +434,7 @@
     cwd: cpp-biojava/a3
     binary: ./biojava_a3_O3
     args: ["-s", "{size}"]
+    pin_cpu: false
     allocator_variants: [glibc]
     expected_seconds: {small: 1, default: 8, large: 45}
   java:

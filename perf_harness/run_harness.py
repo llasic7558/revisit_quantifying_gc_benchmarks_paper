@@ -2,7 +2,7 @@
 """perf_harness — collect perf-stat + RSS metrics for C and Java DaCapo benchmarks.
 
 Run from benchmarks/ on a Linux host:
-    python3 -m perf_harness.run_harness --size small --trials 10
+    python3 -m perf_harness.run_harness --size small --trials 5
 
 See README.md for full host setup.
 """
@@ -246,7 +246,7 @@ def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="perf_harness — perf-stat measurement driver")
     parser.add_argument("--registry", default="perf_harness/benchmarks.yaml")
     parser.add_argument("--size", default="small", choices=["small", "default", "large"])
-    parser.add_argument("--trials", type=int, default=10)
+    parser.add_argument("--trials", type=int, default=5)
     parser.add_argument("--keep-first", action="store_true")
     parser.add_argument("--benchmarks", default="", help="comma-separated names; empty = all in tag-filter")
     parser.add_argument("--tag-filter", default="core")
@@ -266,7 +266,7 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--java-path", default=os.environ.get("JAVA_HOME", "/usr") + "/bin/java")
     parser.add_argument("--dacapo-jar", default="dacapo-23.11-MR2-chopin.jar")
     parser.add_argument("--oracle-runner", default="../run_oracle_gc.sh")
-    parser.add_argument("--cpu", type=int, default=0, help="CPU to pin via taskset")
+    parser.add_argument("--cpu", type=int, default=0, help="CPU for native entries with c.pin_cpu=true")
     parser.add_argument("--rss-interval-ms", type=int, default=20)
     parser.add_argument("--output-dir", default=None)
     parser.add_argument("--dry-run", action="store_true")
@@ -371,7 +371,8 @@ def _run(args: argparse.Namespace) -> int:
                 timeout = max(30, expected * 10)
 
                 if args.dry_run:
-                    print(f"DRY {spec.name}/{config_label}: {' '.join(perf_prefix + ['-o', '<tmp>', '--'] + pin_prefix + cmd.argv)}")
+                    dry_pin = pin_prefix if lang == "c" and spec.c.pin_cpu else []
+                    print(f"DRY {spec.name}/{config_label}: {' '.join(perf_prefix + ['-o', '<tmp>', '--'] + dry_pin + cmd.argv)}")
                     print(f"    cwd={cmd.cwd}  trials={args.trials}  timeout={timeout}s")
                     continue
 
@@ -382,10 +383,10 @@ def _run(args: argparse.Namespace) -> int:
                     print(f"  warming page cache: {spec.java.cache_warmup}", file=sys.stderr)
                     _warm_page_cache(spec.java.cache_warmup, Path("."))
 
-                # Pin C benchmarks to a single core for determinism;
-                # skip pinning for Java — DaCapo workloads are multi-threaded
-                # and GCs (especially ZGC/G1) need concurrent threads.
-                effective_pin = pin_prefix if lang == "c" else []
+                # CPU affinity is opt-in per native benchmark. Java stays
+                # unpinned so DaCapo worker pools and GC/JIT helper threads
+                # can use the host normally.
+                effective_pin = pin_prefix if lang == "c" and spec.c.pin_cpu else []
 
                 def do_one(_cmd=cmd, _to=timeout, _pin=effective_pin):
                     return run_one(

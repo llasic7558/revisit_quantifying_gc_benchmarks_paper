@@ -2,7 +2,7 @@
 import argparse
 import pytest
 from perf_harness.registry import BenchmarkSpec, CSpec, JavaSpec
-from perf_harness.run_harness import _enumerate_configs
+from perf_harness.run_harness import _build_parser, _enumerate_configs
 
 
 def _spec():
@@ -41,6 +41,11 @@ def test_default_emits_old_labels():
     cfgs = _enumerate_configs(_spec(), _args())
     c_labels = sorted(c for c, lang in cfgs if lang == "c")
     assert c_labels == ["c-glibc", "c-jemalloc", "c-mimalloc"]
+
+
+def test_cli_default_trials_is_five():
+    args = _build_parser().parse_args([])
+    assert args.trials == 5
 
 
 def test_full_opt_sweep_emits_opt_alloc_labels():
@@ -89,6 +94,86 @@ def test_full_opt_sweep_runs_explicit_O2_binary(monkeypatch, tmp_path, capsys):
     assert rc == 0
     assert "./t_O2_glibc" in out
     assert "./t " not in out
+
+
+def test_dry_run_omits_cpu_pin_when_registry_disables_it(monkeypatch, tmp_path, capsys):
+    from perf_harness import run_harness as rh
+
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(rh, "_build_perf_prefix", lambda: [])
+    monkeypatch.setattr(rh, "_build_pin_prefix", lambda cpu: ["taskset", "-c", str(cpu)])
+    (tmp_path / "perf_harness").mkdir()
+    (tmp_path / "perf_harness/benchmarks.yaml").write_text("""
+- name: t
+  tags: [core]
+  description: ""
+  c:
+    cwd: c-t
+    binary: ./t
+    args: []
+    pin_cpu: false
+    allocator_variants: [glibc]
+    opt_levels: [O2]
+    asan: false
+    expected_seconds: {small: 1}
+  java:
+    dacapo_name: t
+    warmup_iterations: {small: 1}
+    expected_seconds: {small: 1}
+""")
+    (tmp_path / "c-t").mkdir()
+    (tmp_path / "c-t/t").touch()
+
+    rc = rh.main_with_argv([
+        "--registry", "perf_harness/benchmarks.yaml",
+        "--size", "small",
+        "--dry-run",
+        "--java-configs", "",
+        "--c-allocators", "glibc",
+    ])
+    out = capsys.readouterr().out
+    assert rc == 0
+    assert "taskset" not in out
+
+
+def test_dry_run_includes_cpu_pin_when_registry_enables_it(monkeypatch, tmp_path, capsys):
+    from perf_harness import run_harness as rh
+
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(rh, "_build_perf_prefix", lambda: [])
+    monkeypatch.setattr(rh, "_build_pin_prefix", lambda cpu: ["taskset", "-c", str(cpu)])
+    (tmp_path / "perf_harness").mkdir()
+    (tmp_path / "perf_harness/benchmarks.yaml").write_text("""
+- name: t
+  tags: [core]
+  description: ""
+  c:
+    cwd: c-t
+    binary: ./t
+    args: []
+    pin_cpu: true
+    allocator_variants: [glibc]
+    opt_levels: [O2]
+    asan: false
+    expected_seconds: {small: 1}
+  java:
+    dacapo_name: t
+    warmup_iterations: {small: 1}
+    expected_seconds: {small: 1}
+""")
+    (tmp_path / "c-t").mkdir()
+    (tmp_path / "c-t/t").touch()
+
+    rc = rh.main_with_argv([
+        "--registry", "perf_harness/benchmarks.yaml",
+        "--size", "small",
+        "--dry-run",
+        "--java-configs", "",
+        "--c-allocators", "glibc",
+    ])
+    out = capsys.readouterr().out
+    assert rc == 0
+    assert "taskset -c 0 ./t" in out
 
 
 def test_with_asan_adds_asan_perf_cells_per_opt():

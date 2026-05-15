@@ -5,13 +5,14 @@ replication. It runs the active C/C++ ports and matching Java DaCapo
 benchmarks under `perf stat`, samples RSS, and produces a JSONL+CSV+plots
 results bundle.
 
-**Linux only.** Requires `perf`, `taskset`, `/proc`, and a stock JDK 21+.
+**Linux only.** Requires `perf`, `/proc`, and a stock JDK 21+. `taskset` is
+only needed for registry entries with `c.pin_cpu: true`.
 
 ## Quick start
 
 ```bash
 # from benchmarks/ on a Linux host
-python3 -m perf_harness.run_harness --size small --trials 10
+python3 -m perf_harness.run_harness --size small --trials 5
 python3 -m perf_harness.aggregate perf_harness/results/<timestamp>
 python3 -m perf_harness.plots     perf_harness/results/<timestamp>
 ```
@@ -44,7 +45,7 @@ python3 -m perf_harness.plots     perf_harness/results/<timestamp>
 | Flag | Default | Description |
 |---|---|---|
 | `--size` | `small` | DaCapo size: `small`, `default`, `large` |
-| `--trials` | `10` | Trials per (benchmark, config). Trial 0 is dropped unless `--keep-first`. |
+| `--trials` | `5` | Trials per (benchmark, config). Trial 0 is dropped unless `--keep-first`. |
 | `--keep-first` | off | Keep trial 0 (do not drop the cold-cache outlier). |
 | `--benchmarks` | all | Comma-separated subset (`lusearch,sunflow`). |
 | `--tag-filter` | `core` | Tag filter from `benchmarks.yaml`. |
@@ -59,7 +60,7 @@ python3 -m perf_harness.plots     perf_harness/results/<timestamp>
 | `--java-path` | `$JAVA_HOME/bin/java` | Path to stock JDK. |
 | `--dacapo-jar` | `dacapo-23.11-MR2-chopin.jar` | DaCapo jar location. |
 | `--oracle-runner` | `../run_oracle_gc.sh` | Path to Oracle GC runner script. |
-| `--cpu` | `0` | CPU to pin via `taskset -c`. |
+| `--cpu` | `0` | CPU to use for native entries with `c.pin_cpu: true`. |
 | `--rss-interval-ms` | `20` | RSS poller interval. |
 | `--output-dir` | `perf_harness/results/<UTC timestamp>` | Where to write outputs. |
 | `--dry-run` | off | Print the matrix and commands without executing. |
@@ -169,6 +170,7 @@ Append an entry to `benchmarks.yaml`:
     cwd: c-mybench
     binary: ./mybench
     args: ["-s", "{size}"]
+    pin_cpu: false
     allocator_variants: [glibc, mimalloc, jemalloc]
     expected_seconds:
       small: 5

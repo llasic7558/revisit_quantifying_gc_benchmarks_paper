@@ -16,6 +16,7 @@ class CSpec:
     expected_seconds: dict[str, int]
     opt_levels: list[str] = None
     asan: bool = False
+    pin_cpu: bool = False
 
     def __post_init__(self):
         if self.opt_levels is None:
@@ -81,6 +82,7 @@ def _parse_entry(entry: dict) -> BenchmarkSpec:
             expected_seconds=dict(c_raw.get("expected_seconds", {})),
             opt_levels=list(c_raw.get("opt_levels", ["O2"])),
             asan=bool(c_raw.get("asan", False)),
+            pin_cpu=bool(c_raw.get("pin_cpu", False)),
         ),
         java=JavaSpec(
             dacapo_name=j_raw["dacapo_name"],
