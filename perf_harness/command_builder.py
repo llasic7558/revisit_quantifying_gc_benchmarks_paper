@@ -27,8 +27,49 @@ class Command:
     cwd: str  # relative to benchmarks/
 
 
+@dataclass(frozen=True)
+class CCommandOptions:
+    allocator: str = "glibc"
+    opt_level: str = "O2"
+    asan: bool = False
+    asan_correctness: bool = False
+    explicit_opt_binary: bool = False
+
+
 def _subst(args: list[str], size: str) -> list[str]:
     return [a.replace("{size}", size) for a in args]
+
+
+def parse_c_config_label(config_label: str) -> CCommandOptions:
+    """Translate a harness config label into C binary selection options."""
+    label = config_label.removeprefix("c-")
+    if label == "asan-correctness":
+        return CCommandOptions(asan=True, asan_correctness=True, opt_level="O1")
+    if label.endswith("-asan"):
+        return CCommandOptions(asan=True, opt_level=label[: -len("-asan")])
+    if "-" in label:
+        opt_level, allocator = label.split("-", 1)
+        return CCommandOptions(
+            allocator=allocator,
+            opt_level=opt_level,
+            explicit_opt_binary=True,
+        )
+    return CCommandOptions(allocator=label)
+
+
+def c_binary_name(spec: BenchmarkSpec, options: CCommandOptions) -> str:
+    base = spec.c.binary
+    if options.asan_correctness:
+        return f"{base}_asan_correctness"
+    if options.asan:
+        return f"{base}_{options.opt_level}_asan"
+    if options.explicit_opt_binary:
+        return f"{base}_{options.opt_level}_{options.allocator}"
+    if options.opt_level == "O2" and options.allocator == "glibc":
+        return base  # back-compat: existing default
+    if options.opt_level == "O2":
+        return f"{base}_{options.allocator}"  # back-compat: existing alloc variants
+    return f"{base}_{options.opt_level}_{options.allocator}"
 
 
 def build_c_command(
@@ -50,19 +91,16 @@ def build_c_command(
             f"opt_level {opt_level!r} not declared for {spec.name}; "
             f"have {spec.c.opt_levels}"
         )
-    base = spec.c.binary  # e.g. "./lusearch"
-    if asan_correctness:
-        binary = f"{base}_asan_correctness"
-    elif asan:
-        binary = f"{base}_{opt_level}_asan"
-    elif explicit_opt_binary:
-        binary = f"{base}_{opt_level}_{allocator}"
-    elif opt_level == "O2" and allocator == "glibc":
-        binary = base                              # back-compat: existing default
-    elif opt_level == "O2":
-        binary = f"{base}_{allocator}"             # back-compat: existing alloc variants
-    else:
-        binary = f"{base}_{opt_level}_{allocator}"
+    binary = c_binary_name(
+        spec,
+        CCommandOptions(
+            allocator=allocator,
+            opt_level=opt_level,
+            asan=asan,
+            asan_correctness=asan_correctness,
+            explicit_opt_binary=explicit_opt_binary,
+        ),
+    )
     return Command(
         argv=[binary, *_subst(spec.c.args, size)],
         cwd=spec.c.cwd,

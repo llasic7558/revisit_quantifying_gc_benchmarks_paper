@@ -77,21 +77,6 @@ comparison; `graphchi` and `zxing` are caveated but usable; `xalan`,
 `lusearch`, `sunflow`, and `biojava` are output-equivalent but materially
 allocation-divergent.
 
-### In Progress
-
-| Path | Current state |
-| --- | --- |
-| `c-fop` | Phase 1 XSL-FO to minimal PDF pipeline. It validates `helloworld.fo`, but is not a full DaCapo FOP port. |
-| `c-avrora` | Phase 1 AVR ELF loader / interpreter core. It validates traces for early instructions, but does not include full peripherals, radio, or multi-mote execution. |
-| `cpp-sunflow` | C++ Sunflow skeleton and unit-tested math/core types. Not a complete benchmark port. |
-| `c-graphchi` large size | Small/default are implemented; large Netflix-scale execution remains future work. |
-
-### Parked / Abandoned For Current Measurements
-
-| Path | Reason |
-| --- | --- |
-| `c-pmd` | Prototype exists and has tests, but it is not in the active perf-harness registry or current allocation-fidelity table. Treat it as parked unless explicitly revived. |
-| `oldstuff/` | Archived local experiments; ignored and not part of the publishable benchmark surface. |
 
 ## Prerequisites
 

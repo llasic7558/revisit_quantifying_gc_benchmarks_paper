@@ -6,9 +6,12 @@ import pytest
 from perf_harness.registry import load_registry
 from perf_harness.command_builder import (
     BuildContext,
+    CCommandOptions,
     build_c_command,
     build_java_command,
     build_oracle_gc_command,
+    c_binary_name,
+    parse_c_config_label,
 )
 
 
@@ -233,3 +236,29 @@ def test_asan_correctness_uses_dedicated_binary():
 def test_unknown_opt_level_rejected():
     with pytest.raises(ValueError, match="opt_level"):
         build_c_command(_opt_spec(), allocator="glibc", size="small", opt_level="O4", asan=False)
+
+
+def test_parse_legacy_c_config_label():
+    assert parse_c_config_label("c-mimalloc") == CCommandOptions(allocator="mimalloc")
+
+
+def test_parse_opt_allocator_c_config_label():
+    assert parse_c_config_label("c-O3-jemalloc") == CCommandOptions(
+        allocator="jemalloc",
+        opt_level="O3",
+        explicit_opt_binary=True,
+    )
+
+
+def test_parse_asan_c_config_label():
+    assert parse_c_config_label("c-O2-asan") == CCommandOptions(
+        opt_level="O2",
+        asan=True,
+    )
+
+
+def test_c_binary_name_matches_asan_correctness_label():
+    assert c_binary_name(
+        _opt_spec(),
+        parse_c_config_label("c-asan-correctness"),
+    ) == "./lusearch_asan_correctness"

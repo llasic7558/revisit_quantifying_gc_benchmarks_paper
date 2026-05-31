@@ -96,6 +96,46 @@ def test_full_opt_sweep_runs_explicit_O2_binary(monkeypatch, tmp_path, capsys):
     assert "./t " not in out
 
 
+def test_full_opt_sweep_falls_back_to_legacy_O2_binary(monkeypatch, tmp_path, capsys):
+    """If only legacy O2 binaries exist, the dry run must print that exact binary."""
+    from perf_harness import run_harness as rh
+
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "perf_harness").mkdir()
+    (tmp_path / "perf_harness/benchmarks.yaml").write_text("""
+- name: t
+  tags: [core]
+  description: ""
+  c:
+    cwd: c-t
+    binary: ./t
+    args: []
+    allocator_variants: [glibc]
+    opt_levels: [O2]
+    asan: false
+    expected_seconds: {small: 1}
+  java:
+    dacapo_name: t
+    warmup_iterations: {small: 1}
+    expected_seconds: {small: 1}
+""")
+    (tmp_path / "c-t").mkdir()
+    (tmp_path / "c-t/t").touch()
+    rc = rh.main_with_argv([
+        "--registry", "perf_harness/benchmarks.yaml",
+        "--size", "small",
+        "--trials", "1",
+        "--dry-run",
+        "--opt-levels", "O2,O3",
+        "--java-configs", "",
+        "--c-allocators", "glibc",
+    ])
+    out = capsys.readouterr().out
+    assert rc == 0
+    assert "./t" in out
+    assert "./t_O2_glibc" not in out
+
+
 def test_dry_run_omits_cpu_pin_when_registry_disables_it(monkeypatch, tmp_path, capsys):
     from perf_harness import run_harness as rh
 

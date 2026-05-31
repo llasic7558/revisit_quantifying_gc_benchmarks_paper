@@ -21,11 +21,14 @@ from pathlib import Path
 
 from perf_harness.command_builder import (
     BuildContext,
+    CCommandOptions,
     Command,
     GC_FLAGS,
     build_c_command,
     build_java_command,
     build_oracle_gc_command,
+    c_binary_name,
+    parse_c_config_label,
 )
 from perf_harness.registry import BenchmarkSpec, filter_by_tag, load_registry
 from perf_harness.result_validation import has_hidden_java_failure
@@ -128,9 +131,13 @@ def _git_sha(path: Path) -> str | None:
         return None
 
 
+def _utc_now() -> dt.datetime:
+    return dt.datetime.now(dt.UTC)
+
+
 def write_run_info(out_dir: Path, args: argparse.Namespace) -> None:
     info = {
-        "started_utc": dt.datetime.utcnow().isoformat() + "Z",
+        "started_utc": _utc_now().isoformat().replace("+00:00", "Z"),
         "kernel": platform.platform(),
         "cpu_model": _read_cpu_model(),
         "java_path": args.java_path,
@@ -209,30 +216,26 @@ def _enumerate_configs(spec: BenchmarkSpec, args: argparse.Namespace) -> list[tu
     return configs
 
 
-def _binary_exists(
-    spec: BenchmarkSpec,
-    allocator: str = "glibc",
-    opt_level: str = "O2",
-    asan: bool = False,
-    asan_correctness: bool = False,
-) -> bool:
-    base = spec.c.binary
-    cwd = Path(spec.c.cwd)
-    if asan_correctness:
-        return (cwd / f"{base}_asan_correctness").exists()
-    if asan:
-        return (cwd / f"{base}_{opt_level}_asan").exists()
-    # Prefer the explicit opt-level binary when present (works for any opt level
-    # including O2 with the new naming scheme); fall back to legacy names only
-    # if the explicit binary is missing.
-    explicit = cwd / f"{base}_{opt_level}_{allocator}"
+def _resolve_c_options(spec: BenchmarkSpec, config_label: str) -> CCommandOptions | None:
+    options = parse_c_config_label(config_label)
+    explicit = Path(spec.c.cwd) / c_binary_name(spec, options)
     if explicit.exists():
-        return True
-    if opt_level == "O2" and allocator == "glibc":
-        return (cwd / base).exists()
-    if opt_level == "O2":
-        return (cwd / f"{base}_{allocator}").exists()
-    return False
+        return options
+
+    # During a full opt sweep, O2 prefers the explicit name but may still run
+    # against legacy binaries when only those have been built.
+    if not options.asan and not options.asan_correctness and options.explicit_opt_binary:
+        fallback_options = CCommandOptions(
+            allocator=options.allocator,
+            opt_level=options.opt_level,
+        )
+        if (Path(spec.c.cwd) / c_binary_name(spec, fallback_options)).exists():
+            return fallback_options
+    return None
+
+
+def _binary_exists(spec: BenchmarkSpec, config_label: str) -> bool:
+    return _resolve_c_options(spec, config_label) is not None
 
 
 def _oracle_csv_exists(spec: BenchmarkSpec, size: str) -> bool:
@@ -290,7 +293,7 @@ def _run(args: argparse.Namespace) -> int:
     )
 
     out_dir = Path(args.output_dir) if args.output_dir else Path(
-        f"perf_harness/results/{dt.datetime.utcnow():%Y%m%dT%H%M%SZ}"
+        f"perf_harness/results/{_utc_now():%Y%m%dT%H%M%SZ}"
     )
     if not args.dry_run:
         out_dir.mkdir(parents=True, exist_ok=True)
@@ -319,29 +322,21 @@ def _run(args: argparse.Namespace) -> int:
             for config_label, lang in _enumerate_configs(spec, args):
                 try:
                     if lang == "c":
-                        label = config_label.removeprefix("c-")
-                        if label == "asan-correctness":
-                            opt = "O1"; alloc = "glibc"; asan = True; correctness = True
-                        elif label.endswith("-asan"):
-                            opt = label[: -len("-asan")]
-                            alloc = "glibc"; asan = True; correctness = False
-                        elif "-" in label:                       # "O3-mimalloc" form
-                            opt, alloc = label.split("-", 1)
-                            asan = False; correctness = False
-                        else:                                     # legacy "glibc"/"mimalloc"
-                            opt = "O2"; alloc = label
-                            asan = False; correctness = False
-                        if not _binary_exists(spec, allocator=alloc, opt_level=opt,
-                                              asan=asan, asan_correctness=correctness):
+                        options = _resolve_c_options(spec, config_label)
+                        if options is None:
                             msg = f"SKIP {spec.name}/{config_label}: binary missing"
                             print(msg, file=sys.stderr)
                             if failures_fp: failures_fp.write(msg + "\n")
                             continue
-                        explicit_opt_binary = "-" in label and not asan and not correctness
-                        cmd = build_c_command(spec, allocator=alloc, size=args.size,
-                                              opt_level=opt, asan=asan,
-                                              asan_correctness=correctness,
-                                              explicit_opt_binary=explicit_opt_binary)
+                        cmd = build_c_command(
+                            spec,
+                            allocator=options.allocator,
+                            size=args.size,
+                            opt_level=options.opt_level,
+                            asan=options.asan,
+                            asan_correctness=options.asan_correctness,
+                            explicit_opt_binary=options.explicit_opt_binary,
+                        )
                     elif lang == "java":
                         # config_label is "java-g1" or "java-g1-Xmx64m"
                         parts = config_label.removeprefix("java-")

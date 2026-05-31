@@ -1,7 +1,7 @@
 """Benchmark registry: YAML → typed BenchmarkSpec records."""
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import yaml
@@ -14,13 +14,9 @@ class CSpec:
     args: list[str]
     allocator_variants: list[str]
     expected_seconds: dict[str, int]
-    opt_levels: list[str] = None
+    opt_levels: list[str] = field(default_factory=lambda: ["O2"])
     asan: bool = False
     pin_cpu: bool = False
-
-    def __post_init__(self):
-        if self.opt_levels is None:
-            self.opt_levels = ["O2"]
 
 
 @dataclass
