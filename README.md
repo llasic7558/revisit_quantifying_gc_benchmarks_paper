@@ -17,9 +17,25 @@ allocator-faithful enough for the current study.
 | `perf_harness/` | Linux performance harness, benchmark registry, aggregation, and plotting. |
 | `docs/` | Allocation-fidelity notes and design / execution plans. |
 | `scripts/` | Batch build helpers for allocator and optimization-level variants. |
+| `results/` | Processed paper result artifacts and generated figures. |
+| `final_Honors_Thesis.pdf` | Final honors thesis writeup. |
 
 Large benchmark inputs such as DaCapo, Renaissance, SPECjvm, generated indexes,
 build products, raw JFRs, and scratch results are intentionally ignored.
+
+## Paper Artifacts
+
+This repository also includes the final paper artifact files from the compact
+paper repository:
+
+- `final_Honors_Thesis.pdf` - final paper.
+- `results/raw.jsonl` - per-trial benchmark measurements, including runtime,
+  peak RSS, perf counters, configuration, and provenance metadata.
+- `results/summary.csv` - aggregated statistics by benchmark, configuration,
+  and metric.
+- `results/plots/` - generated figures used for analysis and presentation.
+- `results/phase1_opt_asan_only/` - focused AddressSanitizer/optimization
+  experiment outputs.
 
 ## Data Setup
 

@@ -1,0 +1,11 @@
+sunflow optimization story
+
+Best Java reference config per GC:
+- g1: java-g1-Xmx90m, median 127.285s
+- parallel: java-parallel-Xmx45m, median 128.099s
+- serial: java-serial-Xmx90m, median 127.528s
+- zgc: java-zgc-Xmx96m, median 130.823s
+
+| Allocator | O0 | O1 | O2 | O3 | O3 speedup range vs Java GCs |
+|---|---:|---:|---:|---:|---:|
+| mimalloc | 78.080 | 22.841 | 20.526 | 20.444 | 6.23-6.40x |

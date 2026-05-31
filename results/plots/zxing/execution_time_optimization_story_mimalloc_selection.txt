@@ -1,0 +1,14 @@
+zxing optimization story
+
+Best Java reference config per GC:
+- g1: java-g1-Xmx48m, median 43.038s
+- parallel: java-parallel-Xmx96m, median 40.048s
+- serial: java-serial-Xmx288m, median 40.050s
+- zgc: java-zgc-Xmx72m, median 44.457s
+
+| Allocator | O0 | O1 | O2 | O3 | O3 speedup range vs Java GCs |
+|---|---:|---:|---:|---:|---:|
+| mimalloc | n/a | n/a | 45.639 | n/a | n/a |
+
+Notes:
+- O2 mimalloc uses valid `c-mimalloc` baseline; `c-O2-mimalloc` was unavailable.
