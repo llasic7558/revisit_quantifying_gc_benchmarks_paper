@@ -138,6 +138,41 @@ digest still FAIL (`01ee86d4…`, expected). The +2 are decoder/detection bugs
 (Phases 2–6 territory), not a binarizer regression. **636 is the new
 non-regression ceiling for Phases 2–6.**
 
+## Phase 2 (Aztec) exit — 2026-06-17
+
+Ported `com.google.zxing.aztec.{detector.Detector, decoder.Decoder}` (plus
+`WhiteRectangleDetector`, `MathUtils`, `DefaultGridSampler`/`PerspectiveTransform`)
+into `aztec/`. RS already had the Aztec GF fields (2^4/6/8/10/12); added a
+GF(2^4) round-trip unit test. Java 3.5.2 is the sole oracle.
+
+Focused Aztec gate (`tools/diff_subset.sh tools/aztec_subset.txt`): **TOTAL 0**
+(was 21). All 18 previously-MISSING Aztec decodes now match Java per-image,
+including accented payloads carried as ISO-8859-1 binary-shift bytes
+(`Histórico`, `lorem-*`, `texte`, `tag`).
+
+A second fix was required to reach TOTAL 0: `decode_datamatrix.c` ignored
+`rs_decode`'s return, so two Aztec symbols (`aztec-2/01`, `aztec-2/10`) were
+grabbed as garbage DATA_MATRIX before Aztec ran. Java's DataMatrix Decoder
+throws `ChecksumException` (→ NotFound) on an uncorrectable block; honoring the
+RS result lets the dispatcher fall through to Aztec (`01` → AZTEC) or reject
+entirely (`10` → not_found), matching Java. This also reduced DataMatrix false
+positives corpus-wide.
+
+Full non-regression (`make test-fidelity`):
+
+| Category | Post-1b ceiling | After Phase 2 | Δ |
+|---|---:|---:|---:|
+| Total mismatches | 636 | **608** | −28 |
+| MISSING_DECODE | 480 | 470 | −10 |
+| FALSE_POSITIVE | 59 | 51 | −8 |
+| WRONG_FORMAT | 23 | 14 | −9 |
+| WRONG_TEXT | 74 | 73 | −1 |
+
+Small per-image unchanged at 1; small digest still PASS
+(`04f4a7b4…`); default digest still FAIL (`bef17886…`, expected — resolves in
+later phases). No category regressed; FALSE_POSITIVE decreased. New default
+ceiling for Phases 3–6: **608**.
+
 ## Progress invariant for later phases
 
 No phase may commit numbers worse than the current ceiling, per category.
