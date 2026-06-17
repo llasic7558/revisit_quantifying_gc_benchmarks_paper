@@ -12,6 +12,8 @@ golden/*
 !golden/small-oracle.tsv
 !golden/default-oracle.tsv
 !golden/baseline-report-phase0.md
+!golden/binarizer/
+!golden/binarizer/*
 
 tools/__pycache__/
 tools/.pytest_cache/
