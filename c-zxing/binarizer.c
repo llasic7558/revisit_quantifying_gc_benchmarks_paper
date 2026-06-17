@@ -166,9 +166,13 @@ static int **calculate_black_points(const uint8_t *luminances, int sub_width,
                 /* Flat area: use min/2 as threshold, but check neighbors */
                 average = min_val / 2;
                 if (y > 0 && x > 0) {
-                    /* Average with neighbors: (prev_x + 2*prev_y + prev_xy) / 4 */
-                    int bp = (black_points[y][x - 1] +
-                              2 * black_points[y - 1][x] +
+                    /* Java HybridBinarizer.calculateBlackPoints (verified against
+                     * 3.5.2 bytecode): the LEFT neighbor (same row, prev col)
+                     * carries the 2x weight, not the top neighbor:
+                     *   (blackPoints[y-1][x] + 2*blackPoints[y][x-1]
+                     *      + blackPoints[y-1][x-1]) / 4 */
+                    int bp = (black_points[y - 1][x] +
+                              2 * black_points[y][x - 1] +
                               black_points[y - 1][x - 1]) / 4;
                     if (min_val < bp)
                         average = bp;
