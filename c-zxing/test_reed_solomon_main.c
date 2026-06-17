@@ -369,6 +369,49 @@ static void test_aztec_param_field(void) {
     PASS();
 }
 
+/* ── Test 12: Aztec param field GF(16) RS encode/decode round-trip ── */
+
+/*
+ * Aztec's mode message is protected by Reed-Solomon over GF(2^4)
+ * (AZTEC_PARAM, primitive 0x13, genBase 1). A compact symbol packs
+ * 2 data + 5 EC codewords (28-bit mode message), a full symbol 4 data
+ * + 6 EC (40-bit). Exercise rs_decode end-to-end on this small field
+ * to confirm the Euclidean/Chien/Forney path works below GF(256), since
+ * the Aztec detector's extractParameters relies on it.
+ */
+static void test_aztec_param_rs_roundtrip(void) {
+    TEST(aztec_param_rs_roundtrip);
+    GaloisField *gf = gf_aztec_param();
+
+    /* Compact mode message shape: 2 data codewords + 5 EC. */
+    int data[] = {0x0A, 0x05};
+    int data_len = 2;
+    int num_ec = 5;
+    int total_len = data_len + num_ec;
+    int *codeword = (int *)calloc((size_t)total_len, sizeof(int));
+
+    rs_encode(gf, data, data_len, num_ec, codeword);
+
+    int *original = (int *)malloc(sizeof(int) * (size_t)total_len);
+    memcpy(original, codeword, sizeof(int) * (size_t)total_len);
+
+    /* No-error decode is a no-op. */
+    assert(rs_decode(gf, codeword, total_len, num_ec) == 0);
+    for (int i = 0; i < total_len; i++)
+        assert(codeword[i] == original[i]);
+
+    /* Inject 2 errors (max correctable = num_ec/2 = 2). */
+    codeword[0] ^= 0x07;
+    codeword[3] ^= 0x0B;
+    assert(rs_decode(gf, codeword, total_len, num_ec) == 0);
+    for (int i = 0; i < total_len; i++)
+        assert(codeword[i] == original[i]);
+
+    free(codeword);
+    free(original);
+    PASS();
+}
+
 int main(void) {
     printf("=== Reed-Solomon Tests ===\n");
     test_gf256_mul_inverse();
@@ -383,6 +426,7 @@ int main(void) {
     test_rs_single_error();
     test_rs_error_in_parity();
     test_aztec_param_field();
+    test_aztec_param_rs_roundtrip();
     printf("Results: %d/%d passed\n", tests_passed, tests_run);
     return tests_passed == tests_run ? 0 : 1;
 }
