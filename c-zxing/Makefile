@@ -2,11 +2,13 @@ CC ?= gcc
 CFLAGS = -std=c11 -D_GNU_SOURCE -O2 -Wall -Wextra -Wpedantic
 LDFLAGS = -lpthread -lm
 
+AZTEC_SRCS = aztec/aztec_detector.c aztec/aztec_decoder.c
+
 SRCS = zxing.c image_loader.c binarizer.c bit_matrix.c reed_solomon.c \
        detector_1d.c multi_format_reader.c \
        decode_upc_ean.c decode_code128.c decode_code39.c decode_code93.c \
        decode_codabar.c decode_itf.c decode_rss.c \
-       decode_qr.c decode_datamatrix.c decode_aztec.c \
+       decode_qr.c decode_datamatrix.c decode_aztec.c $(AZTEC_SRCS) \
        decode_pdf417.c decode_maxicode.c \
        alloc_track.c
 OBJS = $(SRCS:.c=.o)
@@ -66,8 +68,8 @@ test_reed_solomon_main: test_reed_solomon_main.c reed_solomon.c $(AT) zxing.h
 test_1d_decode_main: test_1d_decode_main.c detector_1d.c decode_upc_ean.c decode_code128.c decode_code39.c decode_code93.c decode_codabar.c decode_itf.c decode_rss.c $(COMMON) zxing.h stb_image.h
 	$(CC) $(CFLAGS) -o $@ test_1d_decode_main.c detector_1d.c decode_upc_ean.c decode_code128.c decode_code39.c decode_code93.c decode_codabar.c decode_itf.c decode_rss.c $(COMMON) $(LDFLAGS)
 
-test_2d_decode_main: test_2d_decode_main.c decode_qr.c decode_datamatrix.c decode_aztec.c decode_pdf417.c decode_maxicode.c detector_1d.c decode_upc_ean.c decode_code128.c decode_code39.c decode_code93.c decode_codabar.c decode_itf.c decode_rss.c $(COMMON) zxing.h stb_image.h
-	$(CC) $(CFLAGS) -o $@ test_2d_decode_main.c decode_qr.c decode_datamatrix.c decode_aztec.c decode_pdf417.c decode_maxicode.c detector_1d.c decode_upc_ean.c decode_code128.c decode_code39.c decode_code93.c decode_codabar.c decode_itf.c decode_rss.c $(COMMON) $(LDFLAGS)
+test_2d_decode_main: test_2d_decode_main.c decode_qr.c decode_datamatrix.c decode_aztec.c $(AZTEC_SRCS) decode_pdf417.c decode_maxicode.c detector_1d.c decode_upc_ean.c decode_code128.c decode_code39.c decode_code93.c decode_codabar.c decode_itf.c decode_rss.c $(COMMON) zxing.h stb_image.h
+	$(CC) $(CFLAGS) -o $@ test_2d_decode_main.c decode_qr.c decode_datamatrix.c decode_aztec.c $(AZTEC_SRCS) decode_pdf417.c decode_maxicode.c detector_1d.c decode_upc_ean.c decode_code128.c decode_code39.c decode_code93.c decode_codabar.c decode_itf.c decode_rss.c $(COMMON) $(LDFLAGS)
 
 test: $(TESTS)
 	@echo "=== Running tests ==="

@@ -2,7 +2,9 @@ set(SRCS zxing.c image_loader.c binarizer.c bit_matrix.c reed_solomon.c
          detector_1d.c multi_format_reader.c
          decode_upc_ean.c decode_code128.c decode_code39.c decode_code93.c
          decode_codabar.c decode_itf.c decode_rss.c
-         decode_qr.c decode_datamatrix.c decode_aztec.c decode_pdf417.c decode_maxicode.c
+         decode_qr.c decode_datamatrix.c decode_aztec.c
+         aztec/aztec_detector.c aztec/aztec_decoder.c
+         decode_pdf417.c decode_maxicode.c
          alloc_track.c)
 set(LIBS Threads::Threads m)
 
@@ -41,7 +43,9 @@ add_test(NAME zxing_1d_decode COMMAND test_1d_decode_main
          WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
 
 add_executable(test_2d_decode_main test_2d_decode_main.c
-               decode_qr.c decode_datamatrix.c decode_aztec.c decode_pdf417.c decode_maxicode.c
+               decode_qr.c decode_datamatrix.c decode_aztec.c
+               aztec/aztec_detector.c aztec/aztec_decoder.c
+               decode_pdf417.c decode_maxicode.c
                ${DECODE_1D_SRCS})
 target_link_libraries(test_2d_decode_main PRIVATE Threads::Threads m)
 add_test(NAME zxing_2d_decode COMMAND test_2d_decode_main
