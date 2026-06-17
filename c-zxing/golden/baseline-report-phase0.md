@@ -92,6 +92,28 @@ Phase 1 Task 2, overriding the spec.
 `stderr` on the same run: 0 bytes (matches the empty-stderr gate
 `da39a3ee5e6b4b0d3255bfef95601890afd80709`).
 
+## Phase 1 exit (2026-06-17)
+
+All Phase 1 exit criteria met on macOS:
+
+- `-s small` stdout reproduces digest `04f4a7b47096581eb50cee952eef21eacf609a22`;
+  stdout byte-identical across 3 single-threaded runs.
+- `-s small` and `-s default` stderr both empty (0 bytes) across all runs —
+  matches empty-stderr digest `da39a3ee5e6b4b0d3255bfef95601890afd80709`. The
+  only `fprintf(stderr,...)`/`perror` sites are misuse-only (usage, unknown
+  size, oracle-file open failure); none fire on a valid preset decode.
+- C's enumerated image set equals Java's oracle path set exactly (1254 paths,
+  same lexicographic order). No enumeration/`.gif` divergence.
+- `-s default` stdout byte-identical across 3 runs.
+- Per-image mismatches unchanged from baseline: small=1, default=634
+  (482 MISSING_DECODE / 55 FALSE_POSITIVE / 19 WRONG_FORMAT / 78 WRONG_TEXT).
+- `-s default` digest still FAILS (`c786128e…`) — expected; closes after
+  Phases 2–6.
+
+Summary emission was made explicit for preset + single-iteration runs
+(`digest_mode` in `zxing.c`), using the single-trailing-LF format verified in
+Task 1. Regression guard: `test_summary_bytes.sh`.
+
 ## Progress invariant for later phases
 
 No phase may commit numbers worse than these, per category.
