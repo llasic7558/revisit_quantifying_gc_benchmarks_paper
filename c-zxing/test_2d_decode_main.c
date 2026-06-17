@@ -190,17 +190,19 @@ static void test_pdf417_decode(void) {
     result_free(result);
 }
 
-/* ── Aztec/MaxiCode Stub Tests ─────────────────────────────────────── */
+/* ── Aztec/MaxiCode Tests ──────────────────────────────────────────── */
 
 static void test_aztec_stub(void) {
-    TEST(aztec_stub_returns_null);
+    /* A blank matrix has no bull's-eye, so the (now real) Aztec detector
+     * must reject it — matching Java's NotFoundException. */
+    TEST(aztec_blank_matrix_returns_null);
     BitMatrix *bm = bm_create(32, 32);
     DecodeHints hints;
     memset(&hints, 0, sizeof(hints));
     DecodeResult *result = decode_aztec(bm, &hints);
     bm_free(bm);
     if (result == NULL) { PASS(); }
-    else { FAIL("expected NULL from stub"); result_free(result); }
+    else { FAIL("expected NULL for blank matrix"); result_free(result); }
 }
 
 static void test_maxicode_stub(void) {
