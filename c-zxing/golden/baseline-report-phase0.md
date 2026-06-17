@@ -63,6 +63,35 @@ Closes when Phase 5 ports `GenericMultipleBarcodeReader`.
 - Tools used: `tools/gen_java_oracle.java` (via `tools/regen_oracle.sh`), `tools/validate_per_image.py`, `tools/verify_digest.sh`.
 - `validate_per_image.py` currently parses the C TSV with `errors="replace"` to avoid crashes on C-emitted non-UTF-8 bytes; the resulting U+FFFD mismatches are legitimate WRONG_TEXT entries that Phase 6's charset work must fix.
 
+## Phase 1 findings
+
+**Date:** 2026-06-17 — **Host:** Darwin 25.3.0 x86_64 (macOS)
+
+Empirical capture of the byte format that produces the *passing* `-s small`
+digest (`04f4a7b47096581eb50cee952eef21eacf609a22`), per Phase 1 Task 1.
+
+`xxd` of `./zxing -s small` stdout, final bytes:
+
+```
+... 2028 3831 2529 0a        essfully (81%).
+```
+
+The output is exactly:
+
+```
+<LF>Decoded 18 files out of 22 successfully (81%)<LF>
+```
+
+i.e. **one leading LF and a single trailing LF** (final byte `0x0A`, not
+`0x0A 0x0A`). The design spec §4.4 assumed a *double* trailing LF (`\n\n`);
+that assumption is **wrong**. The summary line format that produces the
+passing small digest is: `"\nDecoded %d files out of %d successfully (%d%%)\n"`
+(single trailing `\n`). This observed pattern is the source of truth for
+Phase 1 Task 2, overriding the spec.
+
+`stderr` on the same run: 0 bytes (matches the empty-stderr gate
+`da39a3ee5e6b4b0d3255bfef95601890afd80709`).
+
 ## Progress invariant for later phases
 
 No phase may commit numbers worse than these, per category.
