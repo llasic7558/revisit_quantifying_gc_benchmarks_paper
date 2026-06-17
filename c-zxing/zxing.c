@@ -182,6 +182,25 @@ int main(int argc, char **argv) {
             workload_stats_path = argv[++i];
         else if (strcmp(argv[i], "--emit-oracle-tsv") == 0 && i + 1 < argc)
             oracle_tsv_path = argv[++i];
+        else if (strcmp(argv[i], "--dump-binarizer") == 0 && i + 2 < argc) {
+            const char *img = argv[++i];
+            const char *out = argv[++i];
+            LuminanceSource *src = image_load(img);
+            if (!src) { fprintf(stderr, "load failed: %s\n", img); return 1; }
+            BitMatrix *m = hybrid_binarize(src);
+            image_free(src);
+            if (!m) { fprintf(stderr, "binarize failed\n"); return 1; }
+            FILE *f = fopen(out, "wb");
+            if (!f) { perror(out); bm_free(m); return 1; }
+            int W = m->width, H = m->height;
+            fprintf(f, "%d %d\n", W, H);
+            for (int y = 0; y < H; y++) {
+                for (int x = 0; x < W; x++) fputc(bm_get(m, x, y) ? '1' : '0', f);
+                fputc('\n', f);
+            }
+            fclose(f); bm_free(m);
+            return 0;
+        }
         else if (strcmp(argv[i], "-h") == 0 || strcmp(argv[i], "--help") == 0) {
             print_usage();
             return 0;
