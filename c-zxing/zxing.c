@@ -290,7 +290,12 @@ int main(int argc, char **argv) {
         int total = files.count;
         int decoded = atomic_load(&success_count);
 
-        if (total > 1) {
+        /* Preset sizes with a single iteration are digest-validated against
+         * DaCapo. Emit exactly the bytes that reproduce the reference digest
+         * (verified in Phase 1 Task 1: a single leading and single trailing
+         * LF) and nothing else on stdout. */
+        bool digest_mode = (size != NULL) && (iterations == 1);
+        if (digest_mode || total > 1) {
             printf("\nDecoded %d files out of %d successfully (%d%%)\n",
                    decoded, total, total > 0 ? decoded * 100 / total : 0);
         }
