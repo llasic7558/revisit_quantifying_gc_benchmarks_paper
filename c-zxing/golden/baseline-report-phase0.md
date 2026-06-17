@@ -114,13 +114,37 @@ Summary emission was made explicit for preset + single-iteration runs
 (`digest_mode` in `zxing.c`), using the single-trailing-LF format verified in
 Task 1. Regression guard: `test_summary_bytes.sh`.
 
+## Phase 1b exit (2026-06-17) — binarizer fidelity + rebased baseline
+
+`make test-binarizer`: **19/20 byte-identical** to Java `HybridBinarizer`,
+20/20 within gate (the lone JPEG within tolerance; see FIDELITY.md, decision A).
+
+Two binarizer fixes landed (neighbor-weight swap + rounded-ITU luma /
+transparent→white). Because the binarizer is now faithful, the old compensating
+errors are gone and a few latent downstream decoder bugs are newly exposed. Per
+approved **decision B**, the faithful binarizer is kept and the default per-image
+baseline is **rebased 634 → 636**:
+
+| Category | Phase-0 baseline | After Phase 1b | Δ |
+|---|---:|---:|---:|
+| Total mismatches | 634 | **636** | +2 |
+| MISSING_DECODE | 482 | 480 | −2 |
+| FALSE_POSITIVE | 55 | 59 | +4 |
+| WRONG_FORMAT | 19 | 23 | +4 |
+| WRONG_TEXT | 78 | 74 | −4 |
+
+Small per-image mismatches unchanged at 1; small digest still PASS; default
+digest still FAIL (`01ee86d4…`, expected). The +2 are decoder/detection bugs
+(Phases 2–6 territory), not a binarizer regression. **636 is the new
+non-regression ceiling for Phases 2–6.**
+
 ## Progress invariant for later phases
 
-No phase may commit numbers worse than these, per category.
+No phase may commit numbers worse than the current ceiling, per category.
 
-| Gate | Baseline | Target (end of Phase 7) |
-|---|---|---|
-| Small digest | PASS | PASS (unchanged) |
-| Default digest | FAIL (c786128e…) | PASS (4d8f1787…) |
-| Small per-image mismatches | 1 | 0 |
-| Default per-image mismatches | 634 | 0 |
+| Gate | Phase-0 | Post-1b ceiling | Target (end of Phase 7) |
+|---|---|---|---|
+| Small digest | PASS | PASS | PASS (unchanged) |
+| Default digest | FAIL (c786128e…) | FAIL (01ee86d4…) | PASS (4d8f1787…) |
+| Small per-image mismatches | 1 | 1 | 0 |
+| Default per-image mismatches | 634 | 636 | 0 |

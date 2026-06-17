@@ -34,7 +34,7 @@ ifeq ($(HAS_JEMALLOC),yes)
 ALLOC_TARGETS += zxing_jemalloc
 endif
 
-.PHONY: all clean test test-equivalence test-fidelity allocator-variants
+.PHONY: all clean test test-equivalence test-fidelity test-binarizer allocator-variants
 
 all: $(TARGET)
 
@@ -149,3 +149,6 @@ test-fidelity: $(TARGET)
 	tools/verify_digest.sh small   || echo "[small] digest mismatch"; \
 	tools/verify_digest.sh default || echo "[default] digest mismatch"; \
 	rm -f /tmp/c_small_fid.tsv /tmp/c_default_fid.tsv
+
+test-binarizer: $(TARGET)
+	@python3 tools/compare_binarizer.py

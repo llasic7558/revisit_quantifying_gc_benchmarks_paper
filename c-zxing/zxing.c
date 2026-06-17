@@ -182,6 +182,24 @@ int main(int argc, char **argv) {
             workload_stats_path = argv[++i];
         else if (strcmp(argv[i], "--emit-oracle-tsv") == 0 && i + 1 < argc)
             oracle_tsv_path = argv[++i];
+        else if (strcmp(argv[i], "--dump-luminance") == 0 && i + 2 < argc) {
+            const char *img = argv[++i];
+            const char *out = argv[++i];
+            LuminanceSource *src = image_load(img);
+            if (!src) { fprintf(stderr, "load failed: %s\n", img); return 1; }
+            FILE *f = fopen(out, "wb");
+            if (!f) { perror(out); image_free(src); return 1; }
+            fprintf(f, "%d %d\n", src->width, src->height);
+            for (int y = 0; y < src->height; y++) {
+                for (int x = 0; x < src->width; x++) {
+                    if (x > 0) fputc(' ', f);
+                    fprintf(f, "%d", src->data[y * src->width + x]);
+                }
+                fputc('\n', f);
+            }
+            fclose(f); image_free(src);
+            return 0;
+        }
         else if (strcmp(argv[i], "--dump-binarizer") == 0 && i + 2 < argc) {
             const char *img = argv[++i];
             const char *out = argv[++i];
