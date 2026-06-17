@@ -763,10 +763,15 @@ found:
         if (cw_ints) {
             for (int i = 0; i < total_cw && i < cw_len; i++)
                 cw_ints[i] = codewords[i] & 0xFF;
-            rs_decode(gf, cw_ints, total_cw, ver->ec_cw);
+            /* Honor RS failure: Java's Decoder throws ChecksumException on an
+             * uncorrectable block, yielding NotFound. Ignoring it lets a
+             * misdetected grid (e.g. an Aztec symbol) decode to garbage, a
+             * false positive Java never produces. */
+            int rs = rs_decode(gf, cw_ints, total_cw, ver->ec_cw);
             for (int i = 0; i < ver->data_cw && i < cw_len; i++)
                 codewords[i] = (uint8_t)cw_ints[i];
             TRACKED_FREE(cw_ints);
+            if (rs != 0) { TRACKED_FREE(codewords); return NULL; }
         }
     } else {
         /* Multi-block: de-interleave, correct, re-interleave */
