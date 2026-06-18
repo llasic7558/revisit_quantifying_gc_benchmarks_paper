@@ -173,6 +173,45 @@ Small per-image unchanged at 1; small digest still PASS
 later phases). No category regressed; FALSE_POSITIVE decreased. New default
 ceiling for Phases 3–6: **608**.
 
+## Phase 3 (MaxiCode) exit — 2026-06-18
+
+Ported `com.google.zxing.maxicode.{MaxiCodeReader, decoder.Decoder,
+decoder.BitMatrixParser, decoder.DecodedBitStreamParser}` (ZXing 3.5.2) into
+`maxicode/`. The reader is fixed-geometry (PURE_BARCODE): it samples the 30×33
+module grid from the symbol's enclosing rectangle, no detection/perspective.
+The decoder runs GF(2^6) RS correction with the ALL/EVEN/ODD interleave split
+(RS field `gf_maxicode`, primitive 0x43, already present) and the SET A–E
+shift/latch bitstream parser, including structured-carrier-message modes 2/3
+and text modes 4/5. Text is emitted as UTF-8 to match the frozen Java oracle.
+
+Focused MaxiCode gate (`tools/diff_subset.sh tools/maxicode_subset.txt`):
+**TOTAL 0** (was 8). All 8 `blackbox/maxicode-1` images now match Java
+per-image, including the mode-2/3 structured carrier messages
+(`[)>`RS`01`GS…) and the multi-set `mode4-mixed-sets` payload.
+
+A second fix was required: two MaxiCode images (`1.png`, `with-errors.png`)
+were being grabbed as `ITF:829459` by the 1D pass before the 2D dispatch
+reached MaxiCode. Java's `ITFReader.validateQuietZone` requires a quiet zone
+≥ 10× the narrow-line width before the start pattern; the C port checked only
+~4×. Tightening it to Java's 10× (faithful to ITFReader) makes the dense
+MaxiCode symbol stop yielding a spurious ITF decode, with no false-positive
+cost corpus-wide.
+
+Full non-regression (`make test-fidelity`):
+
+| Category | Phase-2 ceiling | After Phase 3 | Δ |
+|---|---:|---:|---:|
+| Total mismatches | 608 | **600** | −8 |
+| MISSING_DECODE | 470 | 465 | −5 |
+| FALSE_POSITIVE | 51 | 51 | 0 |
+| WRONG_FORMAT | 14 | 11 | −3 |
+| WRONG_TEXT | 73 | 73 | 0 |
+
+Small per-image unchanged at 1; small digest still PASS (`04f4a7b4…`); default
+digest still FAIL (`e619d451…`, expected — resolves in later phases). No
+category regressed; FALSE_POSITIVE held flat. New default ceiling for
+Phases 4–6: **600**.
+
 ## Progress invariant for later phases
 
 No phase may commit numbers worse than the current ceiling, per category.
