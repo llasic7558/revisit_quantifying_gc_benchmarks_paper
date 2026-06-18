@@ -205,15 +205,18 @@ static void test_aztec_stub(void) {
     else { FAIL("expected NULL for blank matrix"); result_free(result); }
 }
 
-static void test_maxicode_stub(void) {
-    TEST(maxicode_stub_returns_null);
+static void test_maxicode_blank_matrix(void) {
+    /* A blank matrix has no set bits, so the (now real) MaxiCode reader's
+     * enclosing-rectangle step finds nothing and must reject it — matching
+     * Java's NotFoundException from extractPureBits. */
+    TEST(maxicode_blank_matrix_returns_null);
     BitMatrix *bm = bm_create(32, 32);
     DecodeHints hints;
     memset(&hints, 0, sizeof(hints));
     DecodeResult *result = decode_maxicode(bm, &hints);
     bm_free(bm);
     if (result == NULL) { PASS(); }
-    else { FAIL("expected NULL from stub"); result_free(result); }
+    else { FAIL("expected NULL for blank matrix"); result_free(result); }
 }
 
 /* ── QR with NULL hints ────────────────────────────────────────────── */
@@ -269,7 +272,7 @@ int main(void) {
 
     printf("\n--- Stubs ---\n");
     test_aztec_stub();
-    test_maxicode_stub();
+    test_maxicode_blank_matrix();
 
     printf("\n=== Results: %d/%d passed", tests_passed, tests_run);
     if (tests_failed > 0) printf(", %d FAILED", tests_failed);

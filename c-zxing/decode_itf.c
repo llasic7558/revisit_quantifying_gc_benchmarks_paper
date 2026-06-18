@@ -51,17 +51,22 @@ static int find_start(const BitArray *row, int *end_pos) {
                 float v = pattern_match_variance(counters, START_PATTERN, 4,
                                                   MAX_INDIVIDUAL_VARIANCE);
                 if (v < MAX_AVG_VARIANCE) {
-                    /* Check quiet zone */
-                    int quiet_len = i - pattern_start;
-                    int quiet_start = pattern_start - quiet_len;
-                    if (quiet_start >= 0) {
-                        bool quiet = true;
-                        for (int q = quiet_start; q < pattern_start; q++)
-                            if (ba_get(row, q)) { quiet = false; break; }
-                        if (quiet) {
-                            *end_pos = i;
-                            return pattern_start;
-                        }
+                    /* ITFReader.validateQuietZone: the start pattern must be
+                     * preceded by a quiet zone at least 10x the narrow-line
+                     * width (capped at how many pixels are actually available
+                     * before the pattern). narrowLineWidth = startWidth / 4. */
+                    int narrow = (i - pattern_start) / 4;
+                    int quiet_count = narrow * 10;
+                    if (quiet_count > pattern_start) quiet_count = pattern_start;
+                    int q = pattern_start - 1;
+                    while (quiet_count > 0 && q >= 0) {
+                        if (ba_get(row, q)) break;
+                        quiet_count--;
+                        q--;
+                    }
+                    if (quiet_count == 0) {
+                        *end_pos = i;
+                        return pattern_start;
                     }
                 }
                 pattern_start += counters[0] + counters[1];
