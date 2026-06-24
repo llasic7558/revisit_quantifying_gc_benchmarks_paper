@@ -31,6 +31,11 @@ DecodeResult *multi_format_decode(const LuminanceSource *src, const DecodeHints 
 
     DecodeResult *result = NULL;
 
+    /* Reset stateful 1D readers for this image (mirrors Reader.reset()).
+     * RSSExpandedReader accumulates partial rows across the per-image row
+     * scan for stacked symbols; that accumulator must start empty per image. */
+    decode_rss_reset();
+
     /* 1D: per-row global histogram binarization (matches Java's getBlackRow()) */
     result = detect_1d_global_histogram(src, hints);
 

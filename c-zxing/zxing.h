@@ -220,6 +220,9 @@ DecodeResult *decode_itf_row(int row_number, const BitArray *row);
 /* decode_rss.c */
 DecodeResult *decode_rss14_row(int row_number, const BitArray *row);
 DecodeResult *decode_rss_expanded_row(int row_number, const BitArray *row);
+/* Resets the RSS Expanded stacked-row accumulator; call once per image
+ * (mirrors RSSExpandedReader.reset()). */
+void          decode_rss_reset(void);
 
 /* ── 2D Format Decoders ──────────────────────────────────────────── */
 
