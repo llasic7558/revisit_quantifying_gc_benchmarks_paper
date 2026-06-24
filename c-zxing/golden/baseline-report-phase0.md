@@ -212,6 +212,52 @@ digest still FAIL (`e619d451…`, expected — resolves in later phases). No
 category regressed; FALSE_POSITIVE held flat. New default ceiling for
 Phases 4–6: **600**.
 
+## Phase 4 (RSS Stacked) exit — 2026-06-24
+
+Ported `com.google.zxing.oned.rss.expanded.RSSExpandedReader` and its
+supporting classes (`AbstractRSSReader`, `RSSUtils`, `DataCharacter`,
+`FinderPattern`, `ExpandedPair`/`ExpandedRow`, `BitArrayBuilder`, and the
+`decoders.*` GS1 high-level family: `AbstractExpandedDecoder`,
+`GeneralAppIdDecoder`, `FieldParser`, and the `AI01*`/`AnyAIDecoder` set) from
+ZXing 3.5.2 into `decode_rss.c`. Java 3.5.2 is the sole oracle.
+
+**Audit finding:** `decode_rss.c` was a full stub, so the *linear* RSS Expanded
+path (0/55) was unported too — both `decodeRow` (pair finding + GS1 high-level
+decode) and the stacked row accumulator (`storeRow`/`checkRows`/
+`isValidSequence`/`removePartialRows`, persisted across the per-image row scan
+and `reset()` once per image via `decode_rss_reset()`) were implemented.
+
+Focused gates:
+
+- `diff_subset.sh tools/rss_stacked_subset.txt` → **TOTAL 0** (was 71).
+- linear `rssexpanded-1/-2` → TOTAL 2 (was 55); `rssexpanded-3` (117 images,
+  not in the original subset) → TOTAL 0. All 243 oracle `RSS_EXPANDED` images
+  except 2 rotation variants now match Java per-image.
+
+A fidelity fix was required: RSS was initially run in both the global-histogram
+1D pass and the hybrid/rotated/inverted `detect_1d` passes. Java reads 1D only
+via `getBlackRow` (GlobalHistogramBinarizer; HybridBinarizer inherits it), so
+the extra passes fed the stacked accumulator rows Java never sees, adding 3
+`RSS_EXPANDED` false positives (`falsepositives/15`, `partial/21`,
+`rss14-2/1`). Scoping RSS to the global-histogram pass holds FALSE_POSITIVE
+flat. Residual cost: 2 rotation-variant images (`rssexpanded-2/3_06,4_02`) now
+miss, pending a faithful rotated-`getBlackRow` retry in Phase 6.
+
+Full non-regression (`make test-fidelity`):
+
+| Category | Phase-3 ceiling | After Phase 4 | Δ |
+|---|---:|---:|---:|
+| Total mismatches | 600 | **359** | −241 |
+| MISSING_DECODE | 465 | 225 | −240 |
+| FALSE_POSITIVE | 51 | 51 | 0 |
+| WRONG_FORMAT | 11 | 10 | −1 |
+| WRONG_TEXT | 73 | 73 | 0 |
+
+C now decodes 816/1254 (was ~654). Small per-image unchanged at 1; small digest
+still PASS (`04f4a7b4…`); default digest still FAIL (`fc7fb9c9…`, expected —
+resolves in later phases). No category regressed; FALSE_POSITIVE held flat. RSS-14
+remains a stub (out of Phase 4 scope). New default ceiling for Phases 5–6: **359**.
+
 ## Progress invariant for later phases
 
 No phase may commit numbers worse than the current ceiling, per category.
