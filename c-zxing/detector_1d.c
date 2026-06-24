@@ -127,10 +127,13 @@ DecodeResult *detect_1d(const BitMatrix *matrix, const DecodeHints *hints) {
         decoders[num_decoders++] = decode_codabar_row;
     if (try_all || (hints && hints->formats[FORMAT_ITF]))
         decoders[num_decoders++] = decode_itf_row;
-    if (try_all || (hints && hints->formats[FORMAT_RSS_14]))
-        decoders[num_decoders++] = decode_rss14_row;
-    if (try_all || (hints && hints->formats[FORMAT_RSS_EXPANDED]))
-        decoders[num_decoders++] = decode_rss_expanded_row;
+    /* RSS-14 / RSS Expanded are intentionally NOT run here. Java reads 1D
+     * barcodes only via getBlackRow (GlobalHistogramBinarizer) — see
+     * detect_1d_global_histogram. RSSExpandedReader's stacked accumulator must
+     * see exactly the rows Java's OneDReader.doDecode sees; feeding it the
+     * hybrid-matrix / rotated / inverted rows scanned here would let it stitch
+     * spurious stacked sequences Java never encounters (corpus false positives
+     * on falsepositives/, partial/, rss14-2/). */
 
     BitArray *row = ba_create(width);
     if (!row) return NULL;
