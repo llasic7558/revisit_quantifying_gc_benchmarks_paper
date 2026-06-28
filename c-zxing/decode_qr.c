@@ -416,12 +416,13 @@ static float distance_fp(const FinderPattern *a, const FinderPattern *b) {
     return sqrtf(dx * dx + dy * dy);
 }
 
-static bool find_finder_patterns(const BitMatrix *image, FinderPattern out[3]) {
+/* Run the finder-pattern cross-scan over the whole image, accumulating
+ * candidate centers into `list`. Shared by the single-QR selector
+ * (find_finder_patterns) and the multi-QR collector. */
+static void scan_finder_patterns(const BitMatrix *image, FinderPatternList *list) {
     int height = image->height;
     int width = image->width;
-
-    FinderPatternList list;
-    list.count = 0;
+    list->count = 0;
 
     int iSkip = (3 * height) / (4 * 97);  /* heuristic from ZXing */
     if (iSkip < 3) iSkip = 3;
@@ -440,7 +441,7 @@ static bool find_finder_patterns(const BitMatrix *image, FinderPattern out[3]) {
                 if ((current_state & 1) == 0) {
                     if (current_state == 4) {
                         if (found_pattern_cross_check(state_count)) {
-                            handle_possible_center(&list, state_count, image, i, j);
+                            handle_possible_center(list, state_count, image, i, j);
                         }
                         state_count[0] = state_count[2];
                         state_count[1] = state_count[3];
@@ -458,9 +459,14 @@ static bool find_finder_patterns(const BitMatrix *image, FinderPattern out[3]) {
             }
         }
         if (found_pattern_cross_check(state_count)) {
-            handle_possible_center(&list, state_count, image, i, width);
+            handle_possible_center(list, state_count, image, i, width);
         }
     }
+}
+
+static bool find_finder_patterns(const BitMatrix *image, FinderPattern out[3]) {
+    FinderPatternList list;
+    scan_finder_patterns(image, &list);
 
     if (list.count < 3) return false;
 
@@ -1226,14 +1232,10 @@ done:
 
 /* ── Main QR decode function ────────────────────────────────────────── */
 
-DecodeResult *decode_qr(const BitMatrix *matrix, const DecodeHints *hints) {
-    (void)hints;
-
-    /* Step 1: Find finder patterns */
-    FinderPattern fp[3];
-    if (!find_finder_patterns(matrix, fp))
-        return NULL;
-
+/* Decode a single QR code given its three ordered finder patterns
+ * (bottomLeft, topLeft, topRight). Factored out of decode_qr so the multi-QR
+ * reader can decode each detected finder-pattern group. */
+static DecodeResult *decode_qr_from_fp(const BitMatrix *matrix, const FinderPattern fp[3]) {
     /* Step 2: Detect and sample the grid */
     BitMatrix *sampled = detect_qr(matrix, fp);
     if (!sampled) return NULL;
@@ -1327,5 +1329,83 @@ DecodeResult *decode_qr(const BitMatrix *matrix, const DecodeHints *hints) {
 
     DecodeResult *result = result_create(FORMAT_QR_CODE, text);
     TRACKED_FREE(text);
+
+    /* Surface real corners (finder-pattern centers, as Java's QR Detector does:
+     * bottomLeft, topLeft, topRight). The multi-barcode reader recurses around
+     * the bounding box of these points. */
+    if (result) {
+        ResultPoint pts[3] = {
+            { fp[0].x, fp[0].y },   /* bottom-left  */
+            { fp[1].x, fp[1].y },   /* top-left     */
+            { fp[2].x, fp[2].y },   /* top-right    */
+        };
+        result_set_points(result, pts, 3);
+    }
     return result;
+}
+
+DecodeResult *decode_qr(const BitMatrix *matrix, const DecodeHints *hints) {
+    (void)hints;
+
+    /* Step 1: Find finder patterns */
+    FinderPattern fp[3];
+    if (!find_finder_patterns(matrix, fp))
+        return NULL;
+
+    return decode_qr_from_fp(matrix, fp);
+}
+
+/* ── Multi-QR support (ports MultiFinderPatternFinder helpers) ───────── */
+
+/* Collect all finder-pattern candidates with count >= 2 (Java's
+ * MultiFinderPatternFinder.selectMultipleBestPatterns filters on getCount()>=2).
+ * Returns the number written to out[], capped at max_out. */
+int qr_collect_finder_candidates(const BitMatrix *m, QRFinderPattern *out, int max_out) {
+    FinderPatternList list;
+    scan_finder_patterns(m, &list);
+    int n = 0;
+    for (int i = 0; i < list.count && n < max_out; i++) {
+        if (list.patterns[i].count >= 2) {
+            out[n].x = list.patterns[i].x;
+            out[n].y = list.patterns[i].y;
+            out[n].module_size = list.patterns[i].estimated_module_size;
+            n++;
+        }
+    }
+    return n;
+}
+
+/* Decode a QR given three candidate finder patterns (any order). Orders them
+ * (bottomLeft, topLeft, topRight) the same way find_finder_patterns does, then
+ * runs the standard detect+decode path. NULL on failure. */
+DecodeResult *qr_decode_from_patterns(const BitMatrix *m, const QRFinderPattern in[3]) {
+    FinderPattern fp[3];
+    for (int i = 0; i < 3; i++) {
+        fp[i].x = in[i].x;
+        fp[i].y = in[i].y;
+        fp[i].estimated_module_size = in[i].module_size;
+        fp[i].count = 2;
+    }
+
+    /* Order: bottom-left, top-left, top-right (mirrors find_finder_patterns). */
+    float d01 = distance_fp(&fp[0], &fp[1]);
+    float d02 = distance_fp(&fp[0], &fp[2]);
+    float d12 = distance_fp(&fp[1], &fp[2]);
+    FinderPattern top_left, top_right, bottom_left;
+    if (d12 >= d01 && d12 >= d02) {
+        top_left = fp[0]; bottom_left = fp[1]; top_right = fp[2];
+    } else if (d02 >= d01 && d02 >= d12) {
+        top_left = fp[1]; bottom_left = fp[0]; top_right = fp[2];
+    } else {
+        top_left = fp[2]; bottom_left = fp[0]; top_right = fp[1];
+    }
+    float cross_product = (top_left.x - bottom_left.x) * (top_right.y - bottom_left.y) -
+                          (top_left.y - bottom_left.y) * (top_right.x - bottom_left.x);
+    if (cross_product < 0) {
+        FinderPattern tmp = bottom_left;
+        bottom_left = top_right;
+        top_right = tmp;
+    }
+    FinderPattern ordered[3] = { bottom_left, top_left, top_right };
+    return decode_qr_from_fp(m, ordered);
 }

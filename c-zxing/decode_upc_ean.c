@@ -193,10 +193,21 @@ static int find_guard_pattern(const BitArray *row, int start, bool white_first,
     return -1;
 }
 
+/* Surface the row's horizontal extent as two ResultPoints
+ * [(start,row),(end,row)], mirroring Java's UPCEANReader.decodeRow. The
+ * multi-barcode reader recurses around the bounding box of these points. */
+static void set_oned_points(DecodeResult *r, int start, int end, int row_number) {
+    if (!r) return;
+    ResultPoint pts[2] = {
+        { (float)start, (float)row_number },
+        { (float)end,   (float)row_number },
+    };
+    result_set_points(r, pts, 2);
+}
+
 /* ── EAN-13 decoder ─────────────────────────────────────────────── */
 
 DecodeResult *decode_ean13_row(int row_number, const BitArray *row) {
-    (void)row_number;
     int guard_end;
     int start = find_start_guard(row, &guard_end);
     if (start < 0) return NULL;
@@ -274,13 +285,14 @@ DecodeResult *decode_ean13_row(int row_number, const BitArray *row) {
         return NULL;
 
     result[13] = '\0';
-    return result_create(FORMAT_EAN_13, result);
+    DecodeResult *r = result_create(FORMAT_EAN_13, result);
+    set_oned_points(r, start, end_pos, row_number);
+    return r;
 }
 
 /* ── EAN-8 decoder ──────────────────────────────────────────────── */
 
 DecodeResult *decode_ean8_row(int row_number, const BitArray *row) {
-    (void)row_number;
     int guard_end;
     int start = find_start_guard(row, &guard_end);
     if (start < 0) return NULL;
@@ -344,7 +356,9 @@ DecodeResult *decode_ean8_row(int row_number, const BitArray *row) {
         return NULL;
 
     result[8] = '\0';
-    return result_create(FORMAT_EAN_8, result);
+    DecodeResult *r = result_create(FORMAT_EAN_8, result);
+    set_oned_points(r, start, end_pos_8, row_number);
+    return r;
 }
 
 /* ── UPC-A decoder (wraps EAN-13) ───────────────────────────────── */
@@ -359,6 +373,8 @@ DecodeResult *decode_upca_row(int row_number, const BitArray *row) {
     }
 
     DecodeResult *r = result_create(FORMAT_UPC_A, ean->text + 1);
+    if (r && ean->result_points_count > 0)
+        result_set_points(r, ean->result_points, ean->result_points_count);
     result_free(ean);
     return r;
 }
@@ -366,7 +382,6 @@ DecodeResult *decode_upca_row(int row_number, const BitArray *row) {
 /* ── UPC-E decoder ──────────────────────────────────────────────── */
 
 DecodeResult *decode_upce_row(int row_number, const BitArray *row) {
-    (void)row_number;
     int guard_end;
     int start = find_start_guard(row, &guard_end);
     if (start < 0) return NULL;
@@ -468,5 +483,7 @@ found_parity:
     char result_str[9];
     memcpy(result_str, digits, 8);
     result_str[8] = '\0';
-    return result_create(FORMAT_UPC_E, result_str);
+    DecodeResult *r = result_create(FORMAT_UPC_E, result_str);
+    set_oned_points(r, start, end_pos, row_number);
+    return r;
 }

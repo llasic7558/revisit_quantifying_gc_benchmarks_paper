@@ -81,21 +81,11 @@ DecodeResult *multi_format_decode(const LuminanceSource *src, const DecodeHints 
     if (matrix) bm_free(matrix);
 
     /* Java ZXing's Result carries a ResultPoint[] with corner positions.
-     * Mirror that by attaching a 4-point array to successful results
-     * (we don't track real corners — the allocation pattern is what matters). */
-    if (result) {
-        result->result_points_count = 4;
-        result->result_points = (ResultPoint *)TRACKED_MALLOC(
-            (size_t)result->result_points_count * sizeof(ResultPoint));
-        if (result->result_points) {
-            for (int i = 0; i < result->result_points_count; i++) {
-                result->result_points[i].x = 0.0f;
-                result->result_points[i].y = 0.0f;
-            }
-        } else {
-            result->result_points_count = 0;
-        }
-    }
+     * Decoders that surface real corners (QR finder centers, 1D start/end)
+     * leave them in place; the multi-barcode reader recurses around the
+     * bounding box of those points. Decoders that don't yet track corners
+     * leave result_points NULL, so the multi reader treats them as a single
+     * non-subdividable barcode (matching the prior single-result behavior). */
 
     /* Free wrappers (mirrors Java GC reclaiming them after decode returns). */
     multi_one_d_reader_free(one_d_reader);
@@ -130,13 +120,6 @@ void decode_result_list_free(DecodeResultList *l) {
     free(l);
 }
 
-/* Temporary fallback: wraps the single-result path until Task 3 ports the
- * GenericMultipleBarcodeReader. Returns at most one result. */
-DecodeResultList *multi_format_decode_multiple(const LuminanceSource *src,
-                                               const DecodeHints *hints) {
-    DecodeResultList *list = (DecodeResultList *)calloc(1, sizeof(DecodeResultList));
-    if (!list) return NULL;
-    DecodeResult *r = multi_format_decode(src, hints);
-    if (r) drl_add(list, r);
-    return list;
-}
+/* multi_format_decode_multiple() lives in multi/multi_barcode_reader.c, which
+ * ports GenericMultipleBarcodeReader and uses multi_format_decode() as its
+ * single-result delegate. */

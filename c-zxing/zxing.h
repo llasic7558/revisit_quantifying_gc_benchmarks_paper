@@ -227,6 +227,12 @@ void          decode_rss_reset(void);
 /* ── 2D Format Decoders ──────────────────────────────────────────── */
 
 DecodeResult *decode_qr(const BitMatrix *matrix, const DecodeHints *hints);
+
+/* Multi-QR support (decode_qr.c): collect all finder-pattern candidates and
+ * decode a single QR from a chosen group. Used by multi/multi_qrcode_reader.c. */
+typedef struct { float x, y, module_size; } QRFinderPattern;
+int qr_collect_finder_candidates(const BitMatrix *m, QRFinderPattern *out, int max_out);
+DecodeResult *qr_decode_from_patterns(const BitMatrix *m, const QRFinderPattern fp[3]);
 DecodeResult *decode_datamatrix(const BitMatrix *matrix, const DecodeHints *hints);
 DecodeResult *decode_aztec(const BitMatrix *matrix, const DecodeHints *hints);
 DecodeResult *decode_pdf417(const BitMatrix *matrix, const DecodeHints *hints);
@@ -282,6 +288,23 @@ static inline DecodeResult *result_create_bytes(BarcodeFormat fmt, const char *t
         }
     }
     return r;
+}
+
+/* Attach real corner points to a result (mirrors Java's Result.resultPoints).
+ * The multi-barcode reader needs true corners to compute the bounding box it
+ * recurses around. Replaces any existing points. */
+static inline void result_set_points(DecodeResult *r, const ResultPoint *pts, int n) {
+    free(r->result_points);
+    r->result_points = NULL;
+    r->result_points_count = 0;
+    if (n <= 0) return;
+    /* Plain malloc to match result_free()'s plain free() — keeps the tracked
+     * alloc/free counters balanced (result_create/result_free are untracked). */
+    r->result_points = (ResultPoint *)malloc((size_t)n * sizeof(ResultPoint));
+    if (r->result_points) {
+        memcpy(r->result_points, pts, (size_t)n * sizeof(ResultPoint));
+        r->result_points_count = n;
+    }
 }
 
 static inline void result_free(DecodeResult *r) {

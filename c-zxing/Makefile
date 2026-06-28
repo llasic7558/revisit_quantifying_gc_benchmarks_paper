@@ -4,9 +4,7 @@ LDFLAGS = -lpthread -lm
 
 AZTEC_SRCS = aztec/aztec_detector.c aztec/aztec_decoder.c
 MAXICODE_SRCS = maxicode/maxicode_reader.c maxicode/maxicode_decoder.c
-# The multi/ module is added in Phase 5 Task 3; the single-result fallback
-# lives in multi_format_reader.c until then.
-MULTI_SRCS =
+MULTI_SRCS = multi/multi_barcode_reader.c multi/multi_qrcode_reader.c
 
 # Format decoders + 1D detector shared by zxing and the integration tests.
 DECODER_SRCS = detector_1d.c \

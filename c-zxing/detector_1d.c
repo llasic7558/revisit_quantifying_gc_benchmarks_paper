@@ -192,6 +192,9 @@ DecodeResult *detect_1d(const BitMatrix *matrix, const DecodeHints *hints) {
                     /* EAN-13 starting with '0' is UPC-A: convert format and strip leading 0 */
                     if (result->format == FORMAT_EAN_13 && result->text[0] == '0') {
                         DecodeResult *upca = result_create(FORMAT_UPC_A, result->text + 1);
+                        if (upca && result->result_points_count > 0)
+                            result_set_points(upca, result->result_points,
+                                              result->result_points_count);
                         result_free(result);
                         result = upca;
                     }
@@ -313,6 +316,9 @@ DecodeResult *detect_1d_global_histogram(const LuminanceSource *src,
                     }
                     if (result->format == FORMAT_EAN_13 && result->text[0] == '0') {
                         DecodeResult *upca = result_create(FORMAT_UPC_A, result->text + 1);
+                        if (upca && result->result_points_count > 0)
+                            result_set_points(upca, result->result_points,
+                                              result->result_points_count);
                         result_free(result);
                         result = upca;
                     }
