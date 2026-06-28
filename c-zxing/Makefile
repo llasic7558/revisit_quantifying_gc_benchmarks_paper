@@ -4,13 +4,19 @@ LDFLAGS = -lpthread -lm
 
 AZTEC_SRCS = aztec/aztec_detector.c aztec/aztec_decoder.c
 MAXICODE_SRCS = maxicode/maxicode_reader.c maxicode/maxicode_decoder.c
+# The multi/ module is added in Phase 5 Task 3; the single-result fallback
+# lives in multi_format_reader.c until then.
+MULTI_SRCS =
 
-SRCS = zxing.c image_loader.c binarizer.c bit_matrix.c reed_solomon.c \
-       detector_1d.c multi_format_reader.c \
+# Format decoders + 1D detector shared by zxing and the integration tests.
+DECODER_SRCS = detector_1d.c \
        decode_upc_ean.c decode_code128.c decode_code39.c decode_code93.c \
        decode_codabar.c decode_itf.c decode_rss.c \
        decode_qr.c decode_datamatrix.c decode_aztec.c $(AZTEC_SRCS) \
-       decode_pdf417.c decode_maxicode.c $(MAXICODE_SRCS) \
+       decode_pdf417.c decode_maxicode.c $(MAXICODE_SRCS)
+
+SRCS = zxing.c image_loader.c binarizer.c bit_matrix.c reed_solomon.c \
+       multi_format_reader.c $(MULTI_SRCS) $(DECODER_SRCS) \
        alloc_track.c
 OBJS = $(SRCS:.c=.o)
 TARGET = zxing
@@ -19,7 +25,8 @@ AT = alloc_track.c
 COMMON = bit_matrix.c binarizer.c image_loader.c reed_solomon.c $(AT)
 
 TESTS = test_bit_matrix_main test_binarizer_main test_image_loader_main \
-        test_reed_solomon_main test_1d_decode_main test_2d_decode_main
+        test_reed_solomon_main test_1d_decode_main test_2d_decode_main \
+        test_multi_main
 
 # Allocator detection
 HAS_TCMALLOC := $(shell pkg-config --exists libtcmalloc_minimal 2>/dev/null && echo yes)
@@ -71,6 +78,9 @@ test_1d_decode_main: test_1d_decode_main.c detector_1d.c decode_upc_ean.c decode
 
 test_2d_decode_main: test_2d_decode_main.c decode_qr.c decode_datamatrix.c decode_aztec.c $(AZTEC_SRCS) decode_pdf417.c decode_maxicode.c $(MAXICODE_SRCS) detector_1d.c decode_upc_ean.c decode_code128.c decode_code39.c decode_code93.c decode_codabar.c decode_itf.c decode_rss.c $(COMMON) zxing.h stb_image.h
 	$(CC) $(CFLAGS) -o $@ test_2d_decode_main.c decode_qr.c decode_datamatrix.c decode_aztec.c $(AZTEC_SRCS) decode_pdf417.c decode_maxicode.c $(MAXICODE_SRCS) detector_1d.c decode_upc_ean.c decode_code128.c decode_code39.c decode_code93.c decode_codabar.c decode_itf.c decode_rss.c $(COMMON) $(LDFLAGS)
+
+test_multi_main: test_multi_main.c multi_format_reader.c $(MULTI_SRCS) $(DECODER_SRCS) $(COMMON) zxing.h stb_image.h
+	$(CC) $(CFLAGS) -o $@ test_multi_main.c multi_format_reader.c $(MULTI_SRCS) $(DECODER_SRCS) $(COMMON) $(LDFLAGS)
 
 test: $(TESTS)
 	@echo "=== Running tests ==="

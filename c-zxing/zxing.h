@@ -236,6 +236,26 @@ DecodeResult *decode_maxicode(const BitMatrix *matrix, const DecodeHints *hints)
 
 DecodeResult *multi_format_decode(const LuminanceSource *src, const DecodeHints *hints);
 
+/* ── Multi-barcode reader (multi/multi_barcode_reader.c) ─────────── */
+
+/* A list of decoded results for a single image. Mirrors the result set that
+ * Java's GenericMultipleBarcodeReader returns. Owned; freed by
+ * decode_result_list_free. */
+typedef struct {
+    DecodeResult **items;   /* owned; freed by decode_result_list_free */
+    int count;
+    int capacity;
+} DecodeResultList;
+
+/* Decode every barcode in the image (mirrors Java's
+ * GenericMultipleBarcodeReader.decodeMultiple via MultipleBarcodeReader).
+ * Returns NULL or an empty list when nothing decodes. Caller frees. */
+DecodeResultList *multi_format_decode_multiple(const LuminanceSource *src,
+                                               const DecodeHints *hints);
+void decode_result_list_free(DecodeResultList *list);
+/* Append a result to a list (grows as needed). Takes ownership of r. */
+void drl_add(DecodeResultList *list, DecodeResult *r);
+
 /* ── Result helpers ──────────────────────────────────────────────── */
 
 static inline DecodeResult *result_create(BarcodeFormat fmt, const char *text) {

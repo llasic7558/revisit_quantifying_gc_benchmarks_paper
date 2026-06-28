@@ -111,3 +111,32 @@ DecodeResult *multi_format_decode(const LuminanceSource *src, const DecodeHints 
 
     return result;
 }
+
+/* ── DecodeResultList helpers ────────────────────────────────────── */
+
+void drl_add(DecodeResultList *l, DecodeResult *r) {
+    if (l->count >= l->capacity) {
+        l->capacity = l->capacity ? l->capacity * 2 : 4;
+        l->items = (DecodeResult **)realloc(l->items,
+                                            (size_t)l->capacity * sizeof(DecodeResult *));
+    }
+    l->items[l->count++] = r;
+}
+
+void decode_result_list_free(DecodeResultList *l) {
+    if (!l) return;
+    for (int i = 0; i < l->count; i++) result_free(l->items[i]);
+    free(l->items);
+    free(l);
+}
+
+/* Temporary fallback: wraps the single-result path until Task 3 ports the
+ * GenericMultipleBarcodeReader. Returns at most one result. */
+DecodeResultList *multi_format_decode_multiple(const LuminanceSource *src,
+                                               const DecodeHints *hints) {
+    DecodeResultList *list = (DecodeResultList *)calloc(1, sizeof(DecodeResultList));
+    if (!list) return NULL;
+    DecodeResult *r = multi_format_decode(src, hints);
+    if (r) drl_add(list, r);
+    return list;
+}
