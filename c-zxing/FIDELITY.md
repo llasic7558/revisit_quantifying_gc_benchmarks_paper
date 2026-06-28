@@ -44,3 +44,20 @@ achievable without replacing the image decoder. The divergence is
 outcome-neutral (the image still decodes identically to Java), so
 `make test-binarizer` requires PNGs exact and allows JPEGs ≤0.1% cell
 divergence.
+
+## Multi-barcode reader (Phase 5, 2026-06-28)
+
+`multi/` ports ZXing 3.5.2 `GenericMultipleBarcodeReader` +
+`QRCodeMultiReader`/`MultiFinderPatternFinder`; every image is now decoded via
+`multi_format_decode_multiple`, emitting one TSV row per barcode. `multi-1`
+(QR+UPC_A) and `multi-qrcode-1` (4 QR) match Java. A Code93 checksum-verification
+fix (previously absent) cut corpus FALSE_POSITIVE 51→38 and default per-image
+mismatches 359→341. See `golden/baseline-report-phase0.md` § "Phase 5".
+
+**Known small-size mismatch (deferred to Phase 6):**
+`benchmark/android-1/qrcode-1` aside, `benchmark/android-1/fail-2.jpg` still
+mismatches by 1: Java's `GenericMultipleBarcodeReader` emits a phantom
+`UPC_E 10315514` (a partial read of the single UPC-A barcode in a re-binarized
+crop) that c-zxing's UPCEReader cannot reproduce. This and three default-size
+EAN/UPC over-decodes are 1D row-scan / per-row-binarizer crop-fidelity items for
+Phase 6, not multi-reader defects.
