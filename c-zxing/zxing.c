@@ -73,6 +73,15 @@ static long counter_load(const _Atomic long *value) {
     return atomic_load_explicit(value, memory_order_relaxed);
 }
 
+/* Sort a multi-result list by (format, text) for a stable form that matches the
+ * Java oracle's `rowsForFile.sort(comparing(format).thenComparing(text))`. */
+static int cmp_result_fmt_text(const void *a, const void *b) {
+    const DecodeResult *ra = *(const DecodeResult * const *)a;
+    const DecodeResult *rb = *(const DecodeResult * const *)b;
+    int c = strcmp(format_name(ra->format), format_name(rb->format));
+    return c ? c : strcmp(ra->text, rb->text);
+}
+
 static void *decode_worker(void *arg) {
     WorkerCtx *ctx = (WorkerCtx *)arg;
     int idx;
@@ -84,15 +93,20 @@ static void *decode_worker(void *arg) {
         LuminanceSource *src = image_load(path);
         if (!src) continue;
 
-        DecodeResult *r = multi_format_decode(src, &ctx->hints);
+        DecodeResultList *rl = multi_format_decode_multiple(src, &ctx->hints);
         image_free(src);
 
-        if (r) {
+        if (rl && rl->count > 0) {
+            /* Count one decoded file regardless of barcode count (matches Java's
+             * GenericMultipleBarcodeReader-based "decoded N files" summary). */
             atomic_fetch_add(&success_count, 1);
             atomic_fetch_add_explicit(&wl_decode_successes, 1, memory_order_relaxed);
 
             if (ctx->dump_results) {
-                /* Write decoded text next to the image file */
+                /* Write decoded text next to the image file (dev aid, not
+                 * digest-validated): emit each barcode's text on its own line,
+                 * sorted by (format, text) for determinism. */
+                qsort(rl->items, rl->count, sizeof(DecodeResult *), cmp_result_fmt_text);
                 char txt_path[4096];
                 snprintf(txt_path, sizeof(txt_path), "%s", path);
                 char *dot = strrchr(txt_path, '.');
@@ -100,12 +114,15 @@ static void *decode_worker(void *arg) {
                 else strcat(txt_path, ".txt");
                 FILE *f = fopen(txt_path, "wb");
                 if (f) {
-                    fwrite(r->text, 1, strlen(r->text), f);
+                    for (int k = 0; k < rl->count; k++) {
+                        if (k) fputc('\n', f);
+                        fwrite(rl->items[k]->text, 1, strlen(rl->items[k]->text), f);
+                    }
                     fclose(f);
                 }
             }
-            result_free(r);
         }
+        decode_result_list_free(rl);
     }
     return NULL;
 }
@@ -287,27 +304,34 @@ int main(int argc, char **argv) {
                 atomic_fetch_add_explicit(&wl_decode_attempts, 1, memory_order_relaxed);
 
                 LuminanceSource *src = image_load(path);
-                DecodeResult *r = NULL;
+                DecodeResultList *rl = NULL;
                 if (src) {
-                    r = multi_format_decode(src, &hints);
+                    rl = multi_format_decode_multiple(src, &hints);
                     image_free(src);
                 }
 
                 const char *rel = relativize(path, data_root);
-                if (r) {
+                if (rl && rl->count > 0) {
+                    /* One file decoded, regardless of how many barcodes it holds
+                     * (matches Java's "decoded N files" count). */
                     atomic_fetch_add(&success_count, 1);
                     atomic_fetch_add_explicit(&wl_decode_successes, 1, memory_order_relaxed);
-                    fputs(rel, tsv);
-                    fputs("\tdecoded\t", tsv);
-                    fputs(format_name(r->format), tsv);
-                    fputc('\t', tsv);
-                    write_escaped(tsv, r->text);
-                    fputc('\n', tsv);
-                    result_free(r);
+                    /* Emit one row per result, sorted by (format, text). */
+                    qsort(rl->items, rl->count, sizeof(DecodeResult *), cmp_result_fmt_text);
+                    for (int k = 0; k < rl->count; k++) {
+                        DecodeResult *r = rl->items[k];
+                        fputs(rel, tsv);
+                        fputs("\tdecoded\t", tsv);
+                        fputs(format_name(r->format), tsv);
+                        fputc('\t', tsv);
+                        write_escaped(tsv, r->text);
+                        fputc('\n', tsv);
+                    }
                 } else {
                     fputs(rel, tsv);
                     fputs("\tnot_found\t\t\n", tsv);
                 }
+                decode_result_list_free(rl);
             }
             fclose(tsv);
         } else if (num_threads <= 1) {
