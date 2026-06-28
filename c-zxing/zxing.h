@@ -241,6 +241,9 @@ DecodeResult *decode_maxicode(const BitMatrix *matrix, const DecodeHints *hints)
 /* ── Multi-format reader (multi_format_reader.c) ─────────────────── */
 
 DecodeResult *multi_format_decode(const LuminanceSource *src, const DecodeHints *hints);
+/* Plain decode (no rotate/invert retries) = Java's MultiFormatReader.decode,
+ * the delegate the multi-barcode reader recurses with. */
+DecodeResult *multi_format_decode_plain(const LuminanceSource *src, const DecodeHints *hints);
 
 /* ── Multi-barcode reader (multi/multi_barcode_reader.c) ─────────── */
 

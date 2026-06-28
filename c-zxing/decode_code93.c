@@ -118,6 +118,20 @@ static int find_asterisk(const BitArray *row, int *end_pos) {
     return -1;
 }
 
+/* Verify one Code 93 check character (Java Code93Reader.checkOneChecksum).
+ * sym[] holds all decoded symbol indices including the 2 check chars; the
+ * check at check_pos must equal ALPHABET[total % 47] over a weighted sum of
+ * the preceding symbols (weight wraps at weight_max). */
+static bool check_code93_checksum(const int *sym, int len, int check_pos, int weight_max) {
+    (void)len;
+    int weight = 1, total = 0;
+    for (int i = check_pos - 1; i >= 0; i--) {
+        total += weight * sym[i];
+        if (++weight > weight_max) weight = 1;
+    }
+    return sym[check_pos] == total % 47;
+}
+
 /* ── Main decoder ───────────────────────────────────────────────── */
 
 DecodeResult *decode_code93_row(int row_number, const BitArray *row) {
@@ -128,7 +142,7 @@ DecodeResult *decode_code93_row(int row_number, const BitArray *row) {
 
     int pos = end_pos;
     int counters[6];
-    char decoded[256];
+    int sym[256];        /* decoded symbol indices (incl. 2 check chars) */
     int dlen = 0;
 
     while (pos < row->size) {
@@ -139,18 +153,27 @@ DecodeResult *decode_code93_row(int row_number, const BitArray *row) {
         if (idx < 0) return NULL;
         if (idx == ASTERISK_IDX) break; /* stop */
 
-        decoded[dlen++] = ALPHABET[idx];
         if (dlen >= 250) return NULL;
+        sym[dlen++] = idx;
 
         for (int i = 0; i < 6; i++) pos += counters[i];
     }
 
     if (dlen < 3) return NULL; /* data + 2 check chars minimum */
 
+    /* Verify the two check characters (C, K) — Java Code93Reader.checkChecksums.
+     * Weighted modulo-47 sum over the preceding symbol indices; without this,
+     * any run of valid symbols between two '*' decodes to garbage. */
+    if (!check_code93_checksum(sym, dlen, dlen - 2, 20)) return NULL;  /* C */
+    if (!check_code93_checksum(sym, dlen, dlen - 1, 15)) return NULL;  /* K */
+
     /* Remove 2 check characters */
     dlen -= 2;
-    decoded[dlen] = '\0';
 
     if (dlen < 1) return NULL;
+
+    char decoded[256];
+    for (int i = 0; i < dlen; i++) decoded[i] = ALPHABET[sym[i]];
+    decoded[dlen] = '\0';
     return result_create(FORMAT_CODE_93, decoded);
 }

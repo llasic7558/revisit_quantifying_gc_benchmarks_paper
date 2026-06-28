@@ -9,7 +9,15 @@
  */
 #include "zxing.h"
 
-DecodeResult *multi_format_decode(const LuminanceSource *src, const DecodeHints *hints) {
+/* Core single-image decode. When extra_passes is false the rotate-90 and
+ * inverted retries are skipped, matching Java's plain MultiFormatReader.decode
+ * (the delegate the oracle's GenericMultipleBarcodeReader wraps). The recursive
+ * multi reader uses the plain form on its sub-crops: the rotate/invert retries
+ * are a non-faithful c-zxing extension that false-grabs CODE_93/DATA_MATRIX/EAN
+ * on cropped margins where Java's delegate finds nothing. */
+static DecodeResult *multi_format_decode_core(const LuminanceSource *src,
+                                              const DecodeHints *hints,
+                                              bool extra_passes) {
     /* Allocate Java-style wrapper stack for this decode pass:
      * BinaryBitmap -> Binarizer -> LuminanceSource (existing)
      * plus per-format Reader instances mirroring MultiFormatReader's
@@ -62,14 +70,14 @@ DecodeResult *multi_format_decode(const LuminanceSource *src, const DecodeHints 
         result = detect_1d(matrix, hints);
 
     /* try_harder: try rotated 90° for vertical barcodes */
-    if (!result && hints->try_harder && matrix) {
+    if (extra_passes && !result && hints->try_harder && matrix) {
         bm_rotate90(matrix);
         result = detect_1d(matrix, hints);
         bm_rotate90(matrix); bm_rotate90(matrix); bm_rotate90(matrix);
     }
 
     /* try_harder: try inverted (flip all bits) */
-    if (!result && hints->try_harder && matrix) {
+    if (extra_passes && !result && hints->try_harder && matrix) {
         bm_flip_all(matrix);
         result = detect_1d(matrix, hints);
         if (!result && hints->formats[FORMAT_QR_CODE])
@@ -100,6 +108,18 @@ DecodeResult *multi_format_decode(const LuminanceSource *src, const DecodeHints 
     binarizer_free(hybrid_binarizer);
 
     return result;
+}
+
+/* Full single-image decode (with c-zxing's rotate/invert try_harder passes).
+ * Used for the top-level per-image decode. */
+DecodeResult *multi_format_decode(const LuminanceSource *src, const DecodeHints *hints) {
+    return multi_format_decode_core(src, hints, true);
+}
+
+/* Plain single-image decode (no rotate/invert retries), matching Java's
+ * MultiFormatReader.decode — the delegate the multi reader recurses with. */
+DecodeResult *multi_format_decode_plain(const LuminanceSource *src, const DecodeHints *hints) {
+    return multi_format_decode_core(src, hints, false);
 }
 
 /* ── DecodeResultList helpers ────────────────────────────────────── */
