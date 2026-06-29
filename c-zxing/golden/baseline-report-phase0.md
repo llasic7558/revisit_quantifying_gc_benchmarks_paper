@@ -328,6 +328,68 @@ are decoder/detection-robustness items, not multi-reader bugs:
   `EAN_13 6576024668778`) where Java's scan re-reads the **same** code (deduped).
   Over-decodes by 1 row each — to be closed by a faithful 1D row-scan order.
 
+## Phase 6 re-baseline — 2026-06-28
+
+Re-measured at the start of Phase 6 (HEAD = Phase 5 exit, `0f6be52`). The plan's
+"~280" residual figure is arithmetic and stale; the real residual after Phases
+2–5 is **341**, unchanged from the Phase-5 exit ceiling (the re-baseline is a
+confirmation, not a new measurement):
+
+```
+Total mismatches: 341
+  MISSING_DECODE     226
+  FALSE_POSITIVE     38
+  WRONG_FORMAT       3
+  WRONG_TEXT         74
+```
+
+### Category × directory histogram (drives Task order)
+
+```
+  36 MISSING_DECODE blackbox/upce-2
+  23 WRONG_TEXT     blackbox/pdf417-2
+  21 MISSING_DECODE blackbox/ean13-1
+  14 MISSING_DECODE blackbox/datamatrix-2
+  13 WRONG_TEXT     blackbox/qrcode-2
+  13 WRONG_TEXT     blackbox/pdf417-3
+  13 WRONG_TEXT     blackbox/pdf417-1
+  13 MISSING_DECODE blackbox/upca-1
+  11 MISSING_DECODE blackbox/upca-2
+  11 MISSING_DECODE blackbox/qrcode-3
+  10 FALSE_POSITIVE blackbox/partial
+   9 MISSING_DECODE blackbox/rss14-2
+   9 MISSING_DECODE blackbox/qrcode-6
+   8 MISSING_DECODE blackbox/upce-3
+   8 MISSING_DECODE blackbox/upca-5
+   7 MISSING_DECODE blackbox/upca-4
+   6 MISSING_DECODE blackbox/rss14-1
+   6 MISSING_DECODE blackbox/qrcode-4
+   6 MISSING_DECODE blackbox/datamatrix-3
+   6 FALSE_POSITIVE blackbox/falsepositives-2
+   5 WRONG_TEXT     blackbox/itf-1
+   5 MISSING_DECODE blackbox/ean13-2
+   5 FALSE_POSITIVE blackbox/upca-5
+   … (long tail across qrcode/pdf417/code*/datamatrix/falsepositives)
+```
+
+### Root-class rollup (sets Task order — largest cluster first)
+
+| Root class | Approx images | Category | Lever |
+|---|---:|---|---|
+| 1D UPC/EAN/UPC-E scan fidelity (`upce-*`, `upca-*`, `ean13-*`) | ~118 | MISSING_DECODE | Task 3 (6c) — `OneDReader.doDecode` row-stepping + `getBlackRow` |
+| PDF417 text (`pdf417-1/2/3`) | ~50 | WRONG_TEXT | Task 5 (6e) — PDF417 text/ECI |
+| QR detection + charset (`qrcode-*`) | ~46 | MISSING_DECODE + WRONG_TEXT | Task 3/5 — QR detect harder; `guessEncoding` |
+| DataMatrix (`datamatrix-2/3`, `-1`) | ~24 | MISSING_DECODE + WRONG_TEXT | Task 5/6e |
+| RSS-14 (`rss14-1/2`) | ~15 | MISSING_DECODE | out-of-scope stub (RSS-14 not ported) |
+| False positives (`partial`, `falsepositives*`, `upca-4/5`, `ean13-*`) | ~34 | FALSE_POSITIVE | Task 4 (6d) |
+| ITF text (`itf-1`) | 5 | WRONG_TEXT | Task 5 |
+
+The dominant cluster is the 1D UPC/EAN/UPC-E MISSING_DECODE tail (~118), exactly
+the root class the Phase-5 diagnosis fingered (1D row-scan order + per-row
+`GlobalHistogramBinarizer.getBlackRow` diverging from Java on re-binarized
+recursion crops). WRONG_FORMAT is already down to 3, so the 6a pass-ordering
+audit (Task 2) has little room. **Order: Task 3 (1D scan) first.**
+
 ## Progress invariant for later phases
 
 No phase may commit numbers worse than the current ceiling, per category.
