@@ -22,11 +22,13 @@ static const char ALPHABET[] = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ-. $/+%abcd*
  * ZXing stores these as integer bit patterns. We convert to bar/space widths
  * for use with pattern_match_variance.
  */
+/* Bar/space widths derived directly from ZXing Code93Reader.CHARACTER_ENCODINGS
+ * (each a 9-bit value read MSB-first into 6 run lengths). The previous table was
+ * hand-guessed and wrong for many characters — including the '*' start/stop
+ * pattern ({1,1,1,1,4,1}) — so find_asterisk failed on every Code93 image. */
 static const int PATTERNS[48][6] = {
     {1,3,1,1,1,2}, /* 0 */
-    {1,1,1,2,1,3}, /* 1 (was WRONG above, from standard: 100010 → 1B 1S 1B 2S 1B 3S) ... */
-    /* These patterns are difficult to get right without the Java source.
-       Using ZXing's integer encodings and variance matching instead. */
+    {1,1,1,2,1,3}, /* 1 */
     {1,1,1,3,1,2}, /* 2 */
     {1,1,1,4,1,1}, /* 3 */
     {1,2,1,1,1,3}, /* 4 */
@@ -38,41 +40,41 @@ static const int PATTERNS[48][6] = {
     {2,1,1,1,1,3}, /* A */
     {2,1,1,2,1,2}, /* B */
     {2,1,1,3,1,1}, /* C */
-    {2,3,1,1,1,1}, /* D */
-    {2,1,1,1,3,1}, /* E */
-    {2,1,3,1,1,1}, /* F */
+    {2,2,1,1,1,2}, /* D */
+    {2,2,1,2,1,1}, /* E */
+    {2,3,1,1,1,1}, /* F */
     {1,1,2,1,1,3}, /* G */
     {1,1,2,2,1,2}, /* H */
     {1,1,2,3,1,1}, /* I */
-    {1,3,2,1,1,1}, /* J */
-    {1,1,1,1,2,3}, /* K */
-    {1,1,1,2,2,2}, /* L */
-    {1,1,1,3,2,1}, /* M */
-    {1,1,2,1,2,2}, /* N */
-    {1,3,1,1,2,1}, /* O */
-    {1,1,2,1,3,1}, /* P (prob wrong) */
-    {2,1,1,1,2,2}, /* Q */
-    {2,1,1,2,2,1}, /* R */
-    {2,1,2,1,1,2}, /* S */
-    {2,1,2,2,1,1}, /* T */
-    {2,1,2,1,2,1}, /* U */
-    {2,3,2,1,1,1}, /* V (prob wrong) */
-    {1,1,1,1,3,2}, /* W */
-    {1,1,1,2,3,1}, /* X */
-    {1,3,1,2,2,1}, /* Y (prob wrong) */
-    {1,1,2,1,1,3}, /* Z (same as G? — yes, Z is not used) */
+    {1,2,2,1,1,2}, /* J */
+    {1,3,2,1,1,1}, /* K */
+    {1,1,1,1,2,3}, /* L */
+    {1,1,1,2,2,2}, /* M */
+    {1,1,1,3,2,1}, /* N */
+    {1,2,1,1,2,2}, /* O */
+    {1,3,1,1,2,1}, /* P */
+    {2,1,2,1,1,2}, /* Q */
+    {2,1,2,2,1,1}, /* R */
+    {2,1,1,1,2,2}, /* S */
+    {2,1,1,2,2,1}, /* T */
+    {2,2,1,1,2,1}, /* U */
+    {2,2,2,1,1,1}, /* V */
+    {1,1,2,1,2,2}, /* W */
+    {1,1,2,2,2,1}, /* X */
+    {1,2,2,1,2,1}, /* Y */
+    {1,2,3,1,1,1}, /* Z */
     {1,2,1,1,3,1}, /* - */
     {3,1,1,1,1,2}, /* . */
     {3,1,1,2,1,1}, /* space */
-    {1,2,3,1,1,1}, /* $ */
-    {3,1,1,1,2,1}, /* / */
-    {3,1,2,1,1,1}, /* + */
-    {1,2,1,2,3,1}, /* % (prob wrong) */
-    {1,2,1,1,2,2}, /* ($) shift a */
-    {1,1,1,2,3,1}, /* (%) shift b — same as X? */
-    {1,2,1,2,2,1}, /* (/) shift c (prob wrong) */
-    {1,2,1,1,4,1}, /* (+) shift d (prob wrong) */
-    {1,1,4,1,1,1}, /* * (start/stop) */
+    {3,2,1,1,1,1}, /* $ */
+    {1,1,2,1,3,1}, /* / */
+    {1,1,3,1,2,1}, /* + */
+    {2,1,1,1,3,1}, /* % */
+    {1,2,1,2,2,1}, /* ($) shift a */
+    {3,1,2,1,1,1}, /* (%) shift b */
+    {3,1,1,1,2,1}, /* (/) shift c */
+    {1,2,2,2,1,1}, /* (+) shift d */
+    {1,1,1,1,4,1}, /* * (start/stop) */
 };
 
 /* ── Find asterisk start ────────���───────────────────────────────── */
