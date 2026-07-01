@@ -287,6 +287,35 @@ static void pb_append(PDF417Buf *b, char c) {
     }
 }
 
+/* Ports PDF417 DecodedBitStreamParser.decodeBase900toBase10.
+ * A numeric group is up to 15 base-900 codewords (big-endian) encoding a decimal
+ * number whose leading digit is a '1' sentinel that is stripped. Uses a decimal
+ * big-integer (LSD-first byte array) since a 15-codeword group can reach ~44
+ * digits — well beyond 64 bits. */
+static void pdf417_decode_base900(const int *cw, int count, PDF417Buf *out) {
+    if (count <= 0) return;
+    unsigned char dec[64];
+    int dlen = 1;
+    dec[0] = 0;
+    for (int i = 0; i < count; i++) {
+        long carry = cw[i];
+        for (int d = 0; d < dlen; d++) {
+            long v = (long)dec[d] * 900 + carry;
+            dec[d] = (unsigned char)(v % 10);
+            carry = v / 10;
+        }
+        while (carry > 0 && dlen < (int)sizeof(dec)) {
+            dec[dlen++] = (unsigned char)(carry % 10);
+            carry /= 10;
+        }
+    }
+    int top = dlen - 1;
+    /* Java: resultString.charAt(0) must be '1' (sentinel), which is stripped. */
+    if (dec[top] == 1) top--;
+    for (int d = top; d >= 0; d--)
+        pb_append(out, (char)('0' + dec[d]));
+}
+
 static char *pdf417_decode_codewords_data(const int *codewords, int num_cw) {
     if (num_cw < 2) return NULL;
 
@@ -396,11 +425,21 @@ static char *pdf417_decode_codewords_data(const int *codewords, int num_cw) {
             if (i < num_cw && (codewords[i] == 900 || codewords[i] == 901 || codewords[i] == 902))
                 mode = PDF_TEXT_MODE; /* let mode switch handle it */
         } else if (mode == PDF_NUMERIC_MODE) {
-            /* Numeric compaction: groups of 15 digits per 5 codewords,
-             * or shorter groups. Complex to implement fully.
-             * For now, fall back to treating as text. */
-            pb_append(&result, (char)('0' + cw % 10));
-            i++;
+            /* Numeric compaction: gather up to 15 consecutive numeric-data
+             * codewords into a base-900 group, then convert to base-10.
+             * Java DecodedBitStreamParser.numericCompaction flushes every
+             * MAX_NUMERIC_CODEWORDS (15) or at a mode latch. */
+            int group[15];
+            int gc = 0;
+            while (i < num_cw && gc < 15) {
+                int ncw = codewords[i];
+                if (ncw == 900 || ncw == 901 || ncw == 902 || ncw == 913 ||
+                    (ncw >= 903 && ncw <= 912) || (ncw >= 922 && ncw <= 928))
+                    break; /* mode latch — stop gathering */
+                group[gc++] = ncw;
+                i++;
+            }
+            pdf417_decode_base900(group, gc, &result);
         }
     }
 
