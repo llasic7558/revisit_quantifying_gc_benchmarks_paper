@@ -422,19 +422,31 @@ found_parity:
     digits[0] = '0' + num_sys;
     digits[7] = '0' + check_digit;
 
-    /* Verify end guard (UPC-E: 1,1,1,1,1,1) */
+    /* Verify end guard (UPC-E MIDDLE_END_PATTERN: 1,1,1,1,1,1).
+     * Java UPCEReader.decodeEnd → findGuardPattern(row, endStart, true, ...):
+     * whiteFirst=true because the L/G data digits end on a black bar, so the
+     * "010101" end marker begins on white. Passing false here mis-aligns the
+     * pattern by one run and makes every UPC-E decode fail. */
     static const int UPCE_END[] = {1, 1, 1, 1, 1, 1};
     int end_counters[6];
-    int end_pos = find_guard_pattern(row, pos, false, UPCE_END, 6, end_counters);
+    int end_pos = find_guard_pattern(row, pos, true, UPCE_END, 6, end_counters);
     if (end_pos < 0)
         return NULL;
 
-    /* Quiet zone after end guard: must be at least as wide as the end guard */
+    /* Quiet zone after end guard: must be at least as wide as the end guard.
+     * Java UPCEANReader.decodeRow:
+     *   int quietEnd = end + (end - endRange[0]);
+     *   if (quietEnd >= row.getSize() || !row.isRange(end, quietEnd, false))
+     *       throw NotFoundException;
+     * Note the REJECT (not clamp) when quietEnd >= size: a barcode whose quiet
+     * zone would run off the right edge of the row is rejected outright. Clamping
+     * instead of rejecting is what let partial/edge barcodes false-positive as
+     * UPC_E where Java returns not_found. */
     {
         int guard_width = 0;
         for (int i = 0; i < 6; i++) guard_width += end_counters[i];
         int quiet_end = end_pos + guard_width;
-        if (quiet_end > row->size) quiet_end = row->size;
+        if (quiet_end >= row->size) return NULL;
         for (int q = end_pos; q < quiet_end; q++) {
             if (ba_get(row, q)) return NULL;
         }

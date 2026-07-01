@@ -52,13 +52,13 @@ static void do_decode_multiple(const LuminanceSource *src, const DecodeHints *hi
                                DecodeResultList *results, int depth) {
     if (depth > MAX_DEPTH) return;
 
-    /* Depth 0 is the per-image decode: use the full reader so the file-decoded
-     * count (and DaCapo digest) match the validated single-result behavior.
-     * Sub-crops use the plain delegate (Java's MultiFormatReader.decode), which
-     * does not apply c-zxing's rotate/invert retries — those retries false-grab
-     * spurious barcodes on cropped margins that Java never reports. */
-    DecodeResult *result = (depth == 0) ? multi_format_decode(src, hints)
-                                        : multi_format_decode_plain(src, hints);
+    /* Java's GenericMultipleBarcodeReader uses one delegate — MultiFormatReader
+     * .decode — at every depth, and that delegate never rotates or inverts the
+     * image. c-zxing's rotate/invert retries are a non-faithful extension that
+     * false-grabs spurious barcodes (phantom UPC_E on partial/edge images, and
+     * on rotated crops) that Java never reports. Use the plain delegate at all
+     * depths, including depth 0, to match the oracle exactly. */
+    DecodeResult *result = multi_format_decode_plain(src, hints);
     if (!result) return;
 
     /* Dedupe by text (matches Java: existingResult.getText().equals(...)). */

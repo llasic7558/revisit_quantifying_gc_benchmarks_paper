@@ -65,27 +65,14 @@ static DecodeResult *multi_format_decode_core(const LuminanceSource *src,
         }
     }
 
-    /* try_harder: also try 1D on hybrid matrix */
-    if (!result && hints->try_harder && matrix)
-        result = detect_1d(matrix, hints);
-
-    /* try_harder: try rotated 90° for vertical barcodes */
-    if (extra_passes && !result && hints->try_harder && matrix) {
-        bm_rotate90(matrix);
-        result = detect_1d(matrix, hints);
-        bm_rotate90(matrix); bm_rotate90(matrix); bm_rotate90(matrix);
-    }
-
-    /* try_harder: try inverted (flip all bits) */
-    if (extra_passes && !result && hints->try_harder && matrix) {
-        bm_flip_all(matrix);
-        result = detect_1d(matrix, hints);
-        if (!result && hints->formats[FORMAT_QR_CODE])
-            result = decode_qr(matrix, hints);
-        if (!result && hints->formats[FORMAT_DATA_MATRIX])
-            result = decode_datamatrix(matrix, hints);
-    }
-
+    /* Java's 1D reader (MultiFormatOneDReader) ALWAYS reads via getBlackRow()
+     * — the inherited GlobalHistogramBinarizer per-row path — even when the
+     * BinaryBitmap wraps a HybridBinarizer. It NEVER runs 1D decoders against
+     * the hybrid getBlackMatrix() bits (those feed only the 2D readers). So the
+     * global-histogram 1D pass above is the whole 1D story; running detect_1d on
+     * the hybrid matrix here, or on rotated/inverted matrices, is a non-faithful
+     * extension that manufactures phantom UPC_E / EAN reads Java never emits. */
+    (void)extra_passes;
     if (matrix) bm_free(matrix);
 
     /* Java ZXing's Result carries a ResultPoint[] with corner positions.
