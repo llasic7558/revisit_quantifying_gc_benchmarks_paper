@@ -76,16 +76,20 @@ static int find_start_pattern(const BitArray *row, int *start_code, int *pattern
                     if (v < best_var) { best_var = v; best = code; }
                 }
                 if (best >= 0) {
-                    int quiet_start = pattern_start - (i - pattern_start);
-                    if (quiet_start >= 0) {
-                        bool quiet = true;
-                        for (int q = quiet_start; q < pattern_start; q++)
-                            if (ba_get(row, q)) { quiet = false; break; }
-                        if (quiet) {
-                            *start_code = best;
-                            *pattern_start_out = pattern_start;
-                            return i;
-                        }
+                    /* Java Code128Reader: row.isRange(Math.max(0, patternStart -
+                     * (i - patternStart)/2), patternStart, false) — the quiet zone
+                     * is HALF the start-pattern width and CLAMPED to 0, not the
+                     * full width rejected when negative. The full-width + reject
+                     * form dropped Code128 barcodes that start near the left edge. */
+                    int quiet_start = pattern_start - (i - pattern_start) / 2;
+                    if (quiet_start < 0) quiet_start = 0;
+                    bool quiet = true;
+                    for (int q = quiet_start; q < pattern_start; q++)
+                        if (ba_get(row, q)) { quiet = false; break; }
+                    if (quiet) {
+                        *start_code = best;
+                        *pattern_start_out = pattern_start;
+                        return i;
                     }
                 }
                 pattern_start += counters[0] + counters[1];
