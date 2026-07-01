@@ -114,70 +114,75 @@ static int decode_digit(const int *counters, const int patterns[][4], int patter
 
 /* ── Find start guard pattern ───────────────────────────────────── */
 
-static int find_start_guard(const BitArray *row, int *end_pos) {
-    int counters[3] = {0, 0, 0};
-    int start = ba_next_set(row, 0);
-    int counter_pos = 0;
-    int end = row->size;
-    int pattern_start = start;
+/* Forward decl: full guard finder used below. */
+static int find_guard_pattern_from(const BitArray *row, int row_offset, bool white_first,
+                                    const int *pattern, int pattern_len, int *counters,
+                                    int *out_start);
 
-    for (int i = start; i < end; i++) {
-        if (ba_get(row, i) != (bool)(counter_pos & 1)) {
-            /* Same as expected color for this bar/space */
-            counters[counter_pos]++;
-        } else {
-            if (counter_pos == 2) {
-                float variance = pattern_match_variance(counters, START_END_PATTERN, 3,
-                                                         MAX_INDIVIDUAL_VARIANCE);
-                if (variance < MAX_AVG_VARIANCE) {
-                    /* Check quiet zone before guard */
-                    int quiet_end = pattern_start;
-                    int quiet_len = i - pattern_start;
-                    int quiet_start = quiet_end - quiet_len;
-                    if (quiet_start >= 0) {
-                        bool quiet = true;
-                        for (int q = quiet_start; q < quiet_end; q++) {
-                            if (ba_get(row, q)) { quiet = false; break; }
-                        }
-                        if (quiet) {
-                            *end_pos = i;
-                            return pattern_start;
-                        }
-                    }
-                }
-                pattern_start += counters[0] + counters[1];
-                counters[0] = counters[1];
-                counters[1] = counters[2];
-                counters[2] = 0;
-                counter_pos--;
-            } else {
-                counter_pos++;
+/* Ports UPCEANReader.findStartGuardPattern. Repeatedly finds a START_END_PATTERN
+ * match and accepts it only once there is a quiet zone (all white) before it at
+ * least as wide as the guard itself; otherwise it RESTARTS the search from the
+ * end of the rejected guard (nextStart) — a fresh findGuardPattern that resets
+ * counters and re-skips. The prior hand-rolled version instead kept sliding one
+ * window, which mis-aligned past the correct guard and made EAN/UPC decode the
+ * wrong digits on most real scans. Returns the guard start (Java startRange[0])
+ * and writes its end (startRange[1]) to *end_pos; -1 if none. */
+static int find_start_guard(const BitArray *row, int *end_pos) {
+    int counters[3];
+    int next_start = 0;
+    while (1) {
+        int start = 0;
+        int end = find_guard_pattern_from(row, next_start, false, START_END_PATTERN, 3,
+                                          counters, &start);
+        if (end < 0) return -1;
+        next_start = end;
+        /* Quiet zone before the guard, at least as wide as the guard itself. */
+        int quiet_start = start - (end - start);
+        if (quiet_start >= 0) {
+            bool quiet = true;
+            for (int q = quiet_start; q < start; q++) {
+                if (ba_get(row, q)) { quiet = false; break; }
             }
-            counters[counter_pos] = 1;
+            if (quiet) {
+                *end_pos = end;
+                return start;
+            }
         }
     }
-    return -1;
 }
 
 /* ── Find guard pattern at position ─────────────────────────────── */
 
-static int find_guard_pattern(const BitArray *row, int start, bool white_first,
-                               const int *pattern, int pattern_len, int *counters) {
+/* Ports UPCEANReader.findGuardPattern. Returns the END position of the matched
+ * guard (Java's startRange[1]) or -1 if none; when out_start is non-NULL it
+ * receives the guard's START position (Java's startRange[0]). */
+static int find_guard_pattern_from(const BitArray *row, int row_offset, bool white_first,
+                                    const int *pattern, int pattern_len, int *counters,
+                                    int *out_start) {
     memset(counters, 0, pattern_len * sizeof(int));
-    int end = row->size;
+    int width = row->size;
+    /* Java UPCEANReader.findGuardPattern skips to the next run of the expected
+     * starting color before counting:
+     *   rowOffset = whiteFirst ? row.getNextUnset(rowOffset) : row.getNextSet(rowOffset);
+     * Without this, a rowOffset that lands mid-run (common on noisy / skewed
+     * scans) mis-aligns the pattern by one run and the variance check fails. */
+    row_offset = white_first ? ba_next_unset(row, row_offset) : ba_next_set(row, row_offset);
     bool is_white = white_first;
     int counter_pos = 0;
-    (void)start; /* pattern_start tracks sliding window position */
+    int pattern_start = row_offset;
 
-    for (int i = start; i < end; i++) {
+    for (int i = row_offset; i < width; i++) {
         if (ba_get(row, i) != is_white) {
             counters[counter_pos]++;
         } else {
             if (counter_pos == pattern_len - 1) {
                 float variance = pattern_match_variance(counters, pattern, pattern_len,
                                                          MAX_INDIVIDUAL_VARIANCE);
-                if (variance < MAX_AVG_VARIANCE)
+                if (variance < MAX_AVG_VARIANCE) {
+                    if (out_start) *out_start = pattern_start;
                     return i;
+                }
+                pattern_start += counters[0] + counters[1];
                 for (int j = 2; j < pattern_len; j++)
                     counters[j - 2] = counters[j];
                 counters[pattern_len - 2] = 0;
@@ -191,6 +196,13 @@ static int find_guard_pattern(const BitArray *row, int start, bool white_first,
         }
     }
     return -1;
+}
+
+/* Backward-compatible wrapper: end-guard callers only need the end position. */
+static int find_guard_pattern(const BitArray *row, int start, bool white_first,
+                               const int *pattern, int pattern_len, int *counters) {
+    return find_guard_pattern_from(row, start, white_first, pattern, pattern_len,
+                                   counters, NULL);
 }
 
 /* Surface the row's horizontal extent as two ResultPoints
