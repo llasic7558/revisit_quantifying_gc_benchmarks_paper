@@ -403,3 +403,46 @@ No phase may commit numbers worse than the current ceiling, per category.
 
 After Phase 5 the default ceiling is **341** (FALSE_POSITIVE 38); small per-image
 is still 1 (the `android-1/fail-2.jpg` phantom UPC_E, deferred to Phase 6).
+
+## Phase 6 progress — Task 3 (6c) landed, 2026-07-01
+
+Default per-image mismatches **341 → 196** across four commits this session;
+every category held at or below its post-Phase-5 ceiling throughout, and the
+small gate stayed byte-exact (digest `04f4a7b4…`, per-image **1 → 0** — the
+`android-1/fail-2.jpg` phantom UPC_E is now closed).
+
+| Category | Phase-5 ceiling | Now |
+|---|---:|---:|
+| MISSING_DECODE | 226 | 113 |
+| FALSE_POSITIVE | 38 | 10 |
+| WRONG_FORMAT | 3 | 0 |
+| WRONG_TEXT | 74 | 73 |
+| **Total** | **341** | **196** |
+
+Root causes fixed (all faithful ports of ZXing 3.5.2, verified against the
+bundled jar — including confirming C's per-row `getBlackRow` bits are
+byte-identical to Java's before touching the decoder):
+
+1. **`find_start_guard` misalignment (the big one, −98 MISSING).** The
+   hand-rolled scan kept sliding one window when a `START_END_PATTERN` match
+   lacked a quiet zone, instead of restarting a fresh `findGuardPattern` from
+   `nextStart` the way `UPCEANReader.findStartGuardPattern` does. It mis-aligned
+   past the correct guard, so EAN-13/EAN-8/UPC-A/UPC-E read the wrong digits and
+   returned not_found on all but pristine scans (C decoded `upce-2/01` on 0 rows
+   vs Java's 86/240). Rewrote to mirror Java; factored a `patternStart`-aware
+   `find_guard_pattern_from`.
+2. **UPC-E end guard `whiteFirst` + quiet-zone reject.** `UPCEReader.decodeEnd`
+   uses `findGuardPattern(..., whiteFirst=true)`; and `decodeRow` REJECTS when
+   `quietEnd >= row.getSize()` (was clamping → partial/edge false positives).
+3. **1D only via `getBlackRow`.** Dropped the non-faithful hybrid-matrix 1D pass
+   and the rotate/invert extra passes; `MultiFormatOneDReader` always reads the
+   inherited `GlobalHistogramBinarizer.getBlackRow`, never `getBlackMatrix()`.
+   `GenericMultipleBarcodeReader` uses one plain delegate at every depth.
+4. **`findGuardPattern` `getNextUnset/getNextSet` skip** added for fidelity.
+
+**Remaining 196 is now 2D-dominated** (Task 3 for 1D UPC/EAN is effectively
+done): PDF417 WRONG_TEXT ~49 (`pdf417-1/2/3`), QR MISSING+WRONG_TEXT ~46
+(`qrcode-*`, incl. `qrcode-2` byte-mode charset ×13), DataMatrix MISSING ~21
+(`datamatrix-2/3`), RSS-14 MISSING ~14 (`rss14-1/2`), residual 1D MISSING ~20
+(`code39/93/128/codabar`), FALSE_POSITIVE 10 (`partial`, `qrcode-1`). Next levers:
+Task 5 (PDF417 text + QR `guessEncoding`) and the residual 1D/RSS scan.

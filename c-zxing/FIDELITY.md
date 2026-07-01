@@ -54,10 +54,17 @@ divergence.
 fix (previously absent) cut corpus FALSE_POSITIVE 51→38 and default per-image
 mismatches 359→341. See `golden/baseline-report-phase0.md` § "Phase 5".
 
-**Known small-size mismatch (deferred to Phase 6):**
-`benchmark/android-1/qrcode-1` aside, `benchmark/android-1/fail-2.jpg` still
-mismatches by 1: Java's `GenericMultipleBarcodeReader` emits a phantom
-`UPC_E 10315514` (a partial read of the single UPC-A barcode in a re-binarized
-crop) that c-zxing's UPCEReader cannot reproduce. This and three default-size
-EAN/UPC over-decodes are 1D row-scan / per-row-binarizer crop-fidelity items for
-Phase 6, not multi-reader defects.
+## Phase 6 — 1D scan fidelity (Task 6c, 2026-07-01)
+
+Small per-image is now **0** (the `android-1/fail-2.jpg` phantom is closed) and
+default per-image dropped **341 → 196** with no category regressing. The former
+small mismatch and the default EAN/UPC over/under-decodes traced to
+`UPCEANReader.findStartGuardPattern`: the C port kept sliding one guard window
+instead of restarting the search after a failed quiet-zone test, so UPC/EAN read
+the wrong digits on non-pristine scans. Rewriting it to mirror Java (plus the
+UPC-E `whiteFirst` end guard, the `quietEnd >= size` reject, and dropping the
+non-faithful hybrid-matrix/rotate/invert 1D passes) fixed the whole 1D UPC/EAN
+cluster. C's per-row `getBlackRow` bits were confirmed byte-identical to Java's
+first, isolating the bug to the decoder. See
+`golden/baseline-report-phase0.md` § "Phase 6 progress". Remaining 196 is
+2D-dominated (PDF417/QR/DataMatrix text + detection).
