@@ -3,6 +3,7 @@
  * Ported from ZXing Code39Reader.
  */
 #include "zxing.h"
+#include <limits.h>
 
 /* ── Constants ──────────────────────────────────────────────────── */
 
@@ -68,39 +69,48 @@ static const int CHARACTER_ENCODINGS[] = {
 
 /* ── Narrow-wide pattern to integer ─────────────────────────────── */
 
+/* Faithful port of ZXing Code39Reader.toNarrowWidePattern. Iteratively raises
+ * the narrow/wide threshold to the next-smallest counter until exactly three
+ * counters are "wide", then does the conservative adjacent-width check. The
+ * previous (min+max)/2 averaging heuristic mis-classified counters on many real
+ * scans, so plain Code39 barcodes decoded to nothing. */
 static int to_narrow_wide_pattern(const int *counters) {
-    int min_val = counters[0], max_val = counters[0];
-    for (int i = 1; i < 9; i++) {
-        if (counters[i] < min_val) min_val = counters[i];
-        if (counters[i] > max_val) max_val = counters[i];
-    }
-    int threshold = (min_val + max_val) / 2;
-
-    int narrow_sum = 0, narrow_count = 0;
-    int wide_sum = 0, wide_count = 0;
-    for (int i = 0; i < 9; i++) {
-        if (counters[i] <= threshold) {
-            narrow_sum += counters[i];
-            narrow_count++;
-        } else {
-            wide_sum += counters[i];
-            wide_count++;
+    const int num_counters = 9;
+    int max_narrow_counter = 0;
+    int wide_counters;
+    do {
+        int min_counter = INT_MAX;
+        for (int i = 0; i < num_counters; i++) {
+            int counter = counters[i];
+            if (counter < min_counter && counter > max_narrow_counter)
+                min_counter = counter;
         }
-    }
-
-    if (wide_count != 3) return -1;
-
-    float narrow_avg = (float)narrow_sum / narrow_count;
-    float wide_avg = (float)wide_sum / wide_count;
-    if (wide_avg < narrow_avg * 1.5f) return -1;
-
-    int pattern = 0;
-    float mid = (narrow_avg + wide_avg) / 2.0f;
-    for (int i = 0; i < 9; i++) {
-        if (counters[i] > mid)
-            pattern |= 1 << (8 - i);
-    }
-    return pattern;
+        max_narrow_counter = min_counter;
+        wide_counters = 0;
+        int total_wide_width = 0;
+        int pattern = 0;
+        for (int i = 0; i < num_counters; i++) {
+            int counter = counters[i];
+            if (counter > max_narrow_counter) {
+                pattern |= 1 << (num_counters - 1 - i);
+                wide_counters++;
+                total_wide_width += counter;
+            }
+        }
+        if (wide_counters == 3) {
+            /* Are the three wide counters close enough in width? */
+            for (int i = 0; i < num_counters && wide_counters > 0; i++) {
+                int counter = counters[i];
+                if (counter > max_narrow_counter) {
+                    wide_counters--;
+                    if ((counter * 2) >= total_wide_width)
+                        return -1;
+                }
+            }
+            return pattern;
+        }
+    } while (wide_counters > 3);
+    return -1;
 }
 
 /* ── Find asterisk start pattern ────────────────────────────────── */
@@ -120,23 +130,31 @@ static int find_asterisk(const BitArray *row, int *end_pos) {
             if (counter_pos == 8) {
                 int pattern = to_narrow_wide_pattern(counters);
                 if (pattern == CHARACTER_ENCODINGS[STAR_CHAR]) {
+                    /* Java: row.isRange(Math.max(0, patternStart - (i-patternStart)/2),
+                     * patternStart, false). The quiet-zone start is CLAMPED to 0,
+                     * not rejected when negative — otherwise a Code39 barcode that
+                     * begins near the left edge (small patternStart) is dropped. */
                     int sz = i - pattern_start;
                     int quiet_start = pattern_start - sz / 2;
-                    if (quiet_start >= 0) {
-                        bool quiet = true;
-                        for (int q = quiet_start; q < pattern_start; q++)
-                            if (ba_get(row, q)) { quiet = false; break; }
-                        if (quiet) {
-                            *end_pos = i;
-                            return pattern_start;
-                        }
+                    if (quiet_start < 0) quiet_start = 0;
+                    bool quiet = true;
+                    for (int q = quiet_start; q < pattern_start; q++)
+                        if (ba_get(row, q)) { quiet = false; break; }
+                    if (quiet) {
+                        *end_pos = i;
+                        return pattern_start;
                     }
                 }
                 pattern_start += counters[0] + counters[1];
                 for (int j = 2; j < 9; j++) counters[j - 2] = counters[j];
                 counters[7] = 0;
                 counters[8] = 0;
-                counter_pos -= 2;
+                /* Java Code39Reader.findAsteriskPattern slides by one counter
+                 * position (counterPosition--), not two — the arraycopy above
+                 * already dropped the first bar/space pair. Using -=2 left the
+                 * window one counter short and mis-aligned every subsequent
+                 * candidate, so the '*' start guard was never matched. */
+                counter_pos--;
             } else {
                 counter_pos++;
             }
