@@ -446,3 +446,46 @@ done): PDF417 WRONG_TEXT ~49 (`pdf417-1/2/3`), QR MISSING+WRONG_TEXT ~46
 (`datamatrix-2/3`), RSS-14 MISSING ~14 (`rss14-1/2`), residual 1D MISSING ~20
 (`code39/93/128/codabar`), FALSE_POSITIVE 10 (`partial`, `qrcode-1`). Next levers:
 Task 5 (PDF417 text + QR `guessEncoding`) and the residual 1D/RSS scan.
+
+## Phase 6 update — 1D decoders complete, 2D remains (2026-07-01, cont.)
+
+Default per-image mismatches **196 → 175** in a second pass this session,
+finishing the 1D formats. Every category still at/below ceiling; small byte-exact
+(digest `04f4a7b4…`, per-image 0).
+
+| Category | Now |
+|---|---:|
+| MISSING_DECODE | 97 |
+| FALSE_POSITIVE | 10 |
+| WRONG_FORMAT | 0 |
+| WRONG_TEXT | 68 |
+| **Total** | **175** |
+
+1D fixes landed (all faithful ZXing 3.5.2 ports, verified against the bundled jar):
+- **ITF**: `END_PATTERN_REVERSED` is the 2D `{{N,N,w},{N,N,W}}` matched on the
+  reversed row (C had the single reversed `{W,N,N}` → `find_end` always failed and
+  the decoder returned partials); rewrote `decodeEnd`/`decodeMiddle` to fail
+  rather than return a partial; `MAX_INDIVIDUAL_VARIANCE` 0.7→0.78.
+- **Code93**: the whole character-width table was hand-guessed and wrong
+  (including the `*` guard); regenerated from `CHARACTER_ENCODINGS`.
+- **Code39**: `findAsteriskPattern` slid by 2 instead of 1; the `*` quiet-zone
+  check rejected `quietStart<0` instead of clamping to 0 (Java `Math.max(0,…)`);
+  replaced the averaging `toNarrowWidePattern` with Java's iterative one.
+- **Code128**: start quiet zone used the full pattern width and rejected when
+  negative; Java uses half width clamped to 0.
+- **PDF417 numeric compaction** (`decodeBase900toBase10`) implemented (blocked by
+  codeword extraction, so metric-neutral for now).
+
+**Remaining 175 is 2D-only** (1D is done except the RSS-14 stub and a few
+multi-barcode second-symbol misses):
+- **PDF417 ~58** WRONG_TEXT/MISSING — column-major codeword extraction / RS
+  yields wrong codewords (e.g. `pdf417-2/01` → text "GS", never reaching the 902
+  numeric latch). The high-level parser is now correct; extraction is the blocker.
+- **QR ~46** — detection MISSING (`qrcode-3/4/6/1/5` ~35) plus `qrcode-2` ×13
+  WRONG_TEXT (Shift-JIS byte mode; needs `StringUtils.guessEncoding` + a
+  Shift-JIS→Unicode table).
+- **DataMatrix ~24** — `datamatrix-2/3` detection MISSING (~20) + `datamatrix-1`
+  ×3 WRONG_TEXT (codeword/EOM bugs).
+- **RSS-14 ~14** — `decode_rss14_row` is an intentional stub (out of scope).
+- **Code128 FNC4 ×1** (`code128-1/6`, extended-ASCII), a few multi-barcode
+  second-symbol misses, `codabar-1` ×2 (simplified decoder), FALSE_POSITIVE 10.
