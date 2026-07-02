@@ -91,9 +91,12 @@ static float s_odd_rerr[4];
 static float s_even_rerr[4];
 static int   s_startEnd[2];
 
+static void rss14_reset(void);   /* RSS-14 pair accumulators (defined below) */
+
 void decode_rss_reset(void) {
     s_num_pairs = 0;
     s_num_rows  = 0;
+    rss14_reset();
 }
 
 /* ───────────────────────── small helpers ───────────────────────────────── */
@@ -1349,10 +1352,335 @@ static DecodeResult *construct_result(int *status) {
 
 /* ════════════════════════ public row decoders ═══════════════════════════ */
 
+/* ══════════════════════════ RSS-14 (RSS14Reader) ════════════════════════ */
+/*
+ * Faithful port of com.google.zxing.oned.rss.RSS14Reader (ZXing 3.5.2). Reuses
+ * the AbstractRSSReader primitives already in this file (is_finder_pattern,
+ * rss_get_value, rss_increment/decrement, record_pattern_in_reverse). RSS-14 is
+ * distinct from RSS Expanded: a 9-entry finder table, outside/inside data
+ * characters of 16/15 modules (vs Expanded's 17), and its own subset/GSUM
+ * tables. Each row yields a left pair and a right pair (the latter from the
+ * reversed row); a pair is only trusted once seen on >1 row (getCount() > 1),
+ * so the accumulators persist across the per-image row scan and are cleared by
+ * decode_rss_reset() / rss14_reset().
+ */
+
+static const int FINDER_PATTERNS_14[9][4] = {
+    {3, 8, 2, 1}, {3, 5, 5, 1}, {3, 3, 7, 1},
+    {3, 1, 9, 1}, {2, 7, 4, 1}, {2, 5, 6, 1},
+    {2, 3, 8, 1}, {1, 5, 7, 1}, {1, 3, 9, 1},
+};
+
+static const int OUTSIDE_EVEN_TOTAL_SUBSET[5] = {1, 10, 34, 70, 126};
+static const int INSIDE_ODD_TOTAL_SUBSET[4]   = {4, 20, 48, 81};
+static const int OUTSIDE_GSUM[5]              = {0, 161, 961, 2015, 2715};
+static const int INSIDE_GSUM[4]               = {0, 336, 1036, 1516};
+static const int OUTSIDE_ODD_WIDEST[5]        = {8, 6, 4, 3, 1};
+static const int INSIDE_ODD_WIDEST[4]         = {2, 4, 6, 8};
+
+typedef struct {
+    int  value;
+    int  checksum_portion;
+    int  finder_value;
+    int  count;
+    bool present;
+} Pair14;
+
+#define RSS14_PAIRS_CAP 16
+static Pair14 s_left_pairs[RSS14_PAIRS_CAP];
+static Pair14 s_right_pairs[RSS14_PAIRS_CAP];
+static int    s_num_left_pairs;
+static int    s_num_right_pairs;
+
+static void rss14_reset(void) {
+    s_num_left_pairs = 0;
+    s_num_right_pairs = 0;
+}
+
+/* AbstractRSSReader.parseFinderValue with the RSS-14 (9-entry) finder table. */
+static int parse_finder_value_14(const int *counters) {
+    for (int v = 0; v < 9; v++) {
+        if (pattern_match_variance(counters, FINDER_PATTERNS_14[v], 4,
+                                   RSS_MAX_INDIVIDUAL_VARIANCE) < RSS_MAX_AVG_VARIANCE) {
+            return v;
+        }
+    }
+    return -1;
+}
+
+/* RSS14Reader.findFinderPattern — sets s_startEnd, returns false on NotFound. */
+static bool find_finder_pattern_14(const BitArray *row, bool right) {
+    int *counters = s_decode_finder_counters;
+    counters[0] = counters[1] = counters[2] = counters[3] = 0;
+
+    int width = row->size;
+    bool isWhite = false;
+    int rowOffset = 0;
+    while (rowOffset < width) {
+        isWhite = !ba_get(row, rowOffset);
+        if (right == isWhite) break;
+        rowOffset++;
+    }
+
+    int counterPosition = 0;
+    int patternStart = rowOffset;
+    for (int x = rowOffset; x < width; x++) {
+        if (ba_get(row, x) != isWhite) {
+            counters[counterPosition]++;
+        } else {
+            if (counterPosition == 3) {
+                if (is_finder_pattern(counters)) {
+                    s_startEnd[0] = patternStart;
+                    s_startEnd[1] = x;
+                    return true;
+                }
+                patternStart += counters[0] + counters[1];
+                counters[0] = counters[2];
+                counters[1] = counters[3];
+                counters[2] = 0;
+                counters[3] = 0;
+                counterPosition--;
+            } else {
+                counterPosition++;
+            }
+            counters[counterPosition] = 1;
+            isWhite = !isWhite;
+        }
+    }
+    return false;
+}
+
+/* RSS14Reader.parseFoundFinderPattern — fills *out (value, se), false on fail.
+ * getStartEnd() is {firstElementStart, startEnd[1]} in current-row coordinates;
+ * the right-side coordinate flip only affects result points, so it is omitted. */
+static bool parse_found_finder_pattern_14(const BitArray *row, Finder *out) {
+    bool firstIsBlack = ba_get(row, s_startEnd[0]);
+    int firstElementStart = s_startEnd[0] - 1;
+    while (firstElementStart >= 0 &&
+           firstIsBlack != ba_get(row, firstElementStart)) {
+        firstElementStart--;
+    }
+    firstElementStart++;
+    int firstCounter = s_startEnd[0] - firstElementStart;
+
+    /* Shift decode finder counters right by one; counters[0] = firstCounter. */
+    int counters[4];
+    counters[1] = s_decode_finder_counters[0];
+    counters[2] = s_decode_finder_counters[1];
+    counters[3] = s_decode_finder_counters[2];
+    counters[0] = firstCounter;
+
+    int value = parse_finder_value_14(counters);
+    if (value < 0) return false;
+    out->value = value;
+    out->se[0] = firstElementStart;
+    out->se[1] = s_startEnd[1];
+    return true;
+}
+
+/* RSS14Reader.adjustOddEvenCounts — returns false on NotFound. */
+static bool adjust_odd_even_counts_14(bool outsideChar, int numModules) {
+    int oddSum  = int_sum(s_odd_counts, 4);
+    int evenSum = int_sum(s_even_counts, 4);
+
+    bool incrementOdd = false, decrementOdd = false;
+    bool incrementEven = false, decrementEven = false;
+
+    if (outsideChar) {
+        if (oddSum > 12) decrementOdd = true;
+        else if (oddSum < 4) incrementOdd = true;
+        if (evenSum > 12) decrementEven = true;
+        else if (evenSum < 4) incrementEven = true;
+    } else {
+        if (oddSum > 11) decrementOdd = true;
+        else if (oddSum < 5) incrementOdd = true;
+        if (evenSum > 10) decrementEven = true;
+        else if (evenSum < 4) incrementEven = true;
+    }
+
+    int mismatch = oddSum + evenSum - numModules;
+    bool oddParityBad  = (oddSum & 1) == (outsideChar ? 1 : 0);
+    bool evenParityBad = (evenSum & 1) == 1;
+    switch (mismatch) {
+        case 1:
+            if (oddParityBad) { if (evenParityBad) return false; decrementOdd = true; }
+            else { if (!evenParityBad) return false; decrementEven = true; }
+            break;
+        case -1:
+            if (oddParityBad) { if (evenParityBad) return false; incrementOdd = true; }
+            else { if (!evenParityBad) return false; incrementEven = true; }
+            break;
+        case 0:
+            if (oddParityBad) {
+                if (!evenParityBad) return false;
+                if (oddSum < evenSum) { incrementOdd = true; decrementEven = true; }
+                else { decrementOdd = true; incrementEven = true; }
+            } else {
+                if (evenParityBad) return false;
+            }
+            break;
+        default:
+            return false;
+    }
+
+    if (incrementOdd) { if (decrementOdd) return false; rss_increment(s_odd_counts, s_odd_rerr, 4); }
+    if (decrementOdd) rss_decrement(s_odd_counts, s_odd_rerr, 4);
+    if (incrementEven) { if (decrementEven) return false; rss_increment(s_even_counts, s_even_rerr, 4); }
+    if (decrementEven) rss_decrement(s_even_counts, s_even_rerr, 4);
+    return true;
+}
+
+/* RSS14Reader.decodeDataCharacter — fills value and checksum, false on NotFound. */
+static bool decode_data_character_14(const BitArray *row, const Finder *pattern,
+                                     bool outsideChar, int *out_value, int *out_checksum) {
+    int *counters = s_data_char_counters;
+    for (int i = 0; i < 8; i++) counters[i] = 0;
+
+    if (outsideChar) {
+        if (!record_pattern_in_reverse(row, pattern->se[0], counters, 8)) return false;
+    } else {
+        if (!record_pattern(row, pattern->se[1], counters, 8)) return false;
+        for (int i = 0, j = 7; i < j; i++, j--) {
+            int t = counters[i]; counters[i] = counters[j]; counters[j] = t;
+        }
+    }
+
+    int numModules = outsideChar ? 16 : 15;
+    float elementWidth = int_sum(counters, 8) / (float)numModules;
+
+    for (int i = 0; i < 8; i++) {
+        float value = (float)counters[i] / elementWidth;
+        int count = (int)(value + 0.5f);
+        if (count < 1) count = 1;
+        else if (count > 8) count = 8;
+        int offset = i >> 1;
+        if ((i & 1) == 0) { s_odd_counts[offset] = count; s_odd_rerr[offset] = value - count; }
+        else              { s_even_counts[offset] = count; s_even_rerr[offset] = value - count; }
+    }
+
+    if (!adjust_odd_even_counts_14(outsideChar, numModules)) return false;
+
+    int oddSum = 0, oddChecksum = 0;
+    for (int i = 3; i >= 0; i--) { oddChecksum *= 9; oddChecksum += s_odd_counts[i]; oddSum += s_odd_counts[i]; }
+    int evenSum = 0, evenChecksum = 0;
+    for (int i = 3; i >= 0; i--) { evenChecksum *= 9; evenChecksum += s_even_counts[i]; evenSum += s_even_counts[i]; }
+    int checksumPortion = oddChecksum + 3 * evenChecksum;
+
+    if (outsideChar) {
+        if ((oddSum & 1) != 0 || oddSum > 12 || oddSum < 4) return false;
+        int group = (12 - oddSum) / 2;
+        int oddWidest = OUTSIDE_ODD_WIDEST[group];
+        int evenWidest = 9 - oddWidest;
+        int vOdd  = rss_get_value(s_odd_counts, 4, oddWidest, false);
+        int vEven = rss_get_value(s_even_counts, 4, evenWidest, true);
+        int tEven = OUTSIDE_EVEN_TOTAL_SUBSET[group];
+        int gSum  = OUTSIDE_GSUM[group];
+        *out_value = vOdd * tEven + vEven + gSum;
+    } else {
+        if ((evenSum & 1) != 0 || evenSum > 10 || evenSum < 4) return false;
+        int group = (10 - evenSum) / 2;
+        int oddWidest = INSIDE_ODD_WIDEST[group];
+        int evenWidest = 9 - oddWidest;
+        int vOdd  = rss_get_value(s_odd_counts, 4, oddWidest, true);
+        int vEven = rss_get_value(s_even_counts, 4, evenWidest, false);
+        int tOdd  = INSIDE_ODD_TOTAL_SUBSET[group];
+        int gSum  = INSIDE_GSUM[group];
+        *out_value = vEven * tOdd + vOdd + gSum;
+    }
+    *out_checksum = checksumPortion;
+    return true;
+}
+
+/* RSS14Reader.decodePair — fills *out, false on NotFound. */
+static bool decode_pair_14(const BitArray *row, bool right, Pair14 *out) {
+    if (!find_finder_pattern_14(row, right)) return false;
+    Finder pattern;
+    if (!parse_found_finder_pattern_14(row, &pattern)) return false;
+
+    int ov, oc, iv, ic;
+    if (!decode_data_character_14(row, &pattern, true, &ov, &oc)) return false;
+    if (!decode_data_character_14(row, &pattern, false, &iv, &ic)) return false;
+
+    out->value = 1597 * ov + iv;
+    out->checksum_portion = oc + 4 * ic;
+    out->finder_value = pattern.value;
+    return true;
+}
+
+/* RSS14Reader.addOrTally: tally by value, or append a new candidate pair. */
+static void add_or_tally_14(Pair14 *arr, int *n, const Pair14 *pair) {
+    if (!pair->present) return;
+    for (int i = 0; i < *n; i++) {
+        if (arr[i].value == pair->value) { arr[i].count++; return; }
+    }
+    if (*n < RSS14_PAIRS_CAP) {
+        arr[*n] = *pair;
+        arr[*n].count = 1;
+        (*n)++;
+    }
+}
+
+/* RSS14Reader.checkChecksum */
+static bool check_checksum_14(const Pair14 *left, const Pair14 *right) {
+    int checkValue = (left->checksum_portion + 16 * right->checksum_portion) % 79;
+    int target = 9 * left->finder_value + right->finder_value;
+    if (target > 72) target--;
+    if (target > 8) target--;
+    return checkValue == target;
+}
+
+/* RSS14Reader.constructResult: 13-digit GTIN from the paired values + check digit. */
+static DecodeResult *construct_result_14(const Pair14 *left, const Pair14 *right) {
+    long long symbolValue = 4537077LL * left->value + right->value;
+    char text[24];
+    int tlen = snprintf(text, sizeof text, "%lld", symbolValue);
+    if (tlen > 13) return NULL;
+
+    char buffer[16];
+    int bi = 0;
+    for (int i = 13 - tlen; i > 0; i--) buffer[bi++] = '0';
+    memcpy(buffer + bi, text, (size_t)tlen); bi += tlen;   /* bi == 13 */
+
+    int checkDigit = 0;
+    for (int i = 0; i < 13; i++) {
+        int d = buffer[i] - '0';
+        checkDigit += ((i & 1) == 0) ? 3 * d : d;
+    }
+    checkDigit = 10 - (checkDigit % 10);
+    if (checkDigit == 10) checkDigit = 0;
+    buffer[13] = (char)('0' + checkDigit);
+    buffer[14] = '\0';
+    return result_create(FORMAT_RSS_14, buffer);
+}
+
 DecodeResult *decode_rss14_row(int row_number, const BitArray *row) {
     (void)row_number;
-    (void)row;
-    return NULL; /* RSS-14 not ported (out of Phase 4 scope) */
+
+    Pair14 left;
+    left.present = decode_pair_14(row, false, &left);
+    add_or_tally_14(s_left_pairs, &s_num_left_pairs, &left);
+
+    /* Right pair is decoded on the reversed row (RSS14Reader row.reverse()). */
+    Pair14 right;
+    right.present = false;
+    BitArray *rev = ba_create(row->size);
+    if (rev) {
+        for (int i = 0; i < row->size; i++)
+            if (ba_get(row, row->size - 1 - i)) ba_set(rev, i);
+        right.present = decode_pair_14(rev, true, &right);
+        ba_free(rev);
+    }
+    add_or_tally_14(s_right_pairs, &s_num_right_pairs, &right);
+
+    for (int li = 0; li < s_num_left_pairs; li++) {
+        if (s_left_pairs[li].count <= 1) continue;
+        for (int ri = 0; ri < s_num_right_pairs; ri++) {
+            if (s_right_pairs[ri].count <= 1) continue;
+            if (check_checksum_14(&s_left_pairs[li], &s_right_pairs[ri]))
+                return construct_result_14(&s_left_pairs[li], &s_right_pairs[ri]);
+        }
+    }
+    return NULL;
 }
 
 /* RSSExpandedReader.decodeRow */
