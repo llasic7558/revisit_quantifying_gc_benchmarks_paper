@@ -20,33 +20,34 @@ Measured on the full default corpus (`-s default -t 1`, macOS build):
 |---|---:|
 | Images processed | 1254 |
 | Decode **attempts** | 1254 (one full pipeline per image) |
-| Decode successes | 890 (**70%**; ZXing Java ≈ 76%) |
-| malloc calls | 984,536 |
-| Allocated bytes | 476.8 MB |
+| Decode successes | 906 (**72%**; ZXing Java ≈ 76%) |
+| malloc calls | 973,626 |
+| Allocated bytes | 475.4 MB |
 
 Every image traverses the **same decode pipeline** as Java — binarization
 (GlobalHistogram getBlackRow + HybridBinarizer getBlackMatrix), 1D row scan, the
 2D readers (QR/DataMatrix/Aztec/PDF417/MaxiCode), and the multi-barcode reader
-recursion — and the ~364 non-decodes still run that pipeline (finder/pattern
+recursion — and the non-decodes still run that pipeline (finder/pattern
 detection, perspective sampling, Reed–Solomon) before failing the final RS/detect
 check. So the *work* (and its allocation) is done regardless of the final result;
 closing the residual decode gap adds detection nothing already spent.
 
-The 70% decode rate (was 44% before the 2026-06/07 1D-fidelity fixes — UPC/EAN
-start-guard alignment, ITF/Code93/Code39/Code128 fixes) is close to Java's ~76%.
-The remaining gap is dominated by residual decode *differences* that occur
-**after** equivalent detection work (perspective-distorted QR/PDF417/DataMatrix
-whose RS doesn't correct), plus one real work gap: **RSS-14 is an unimplemented
-stub** (~14 images), the only place C skips a decode Java performs.
+The 72% decode rate (was 44% before the 2026-06/07 fidelity fixes — UPC/EAN
+start-guard alignment, ITF/Code93/Code39/Code128 fixes, then the RSS-14 port) is
+close to Java's ~76%. With RSS-14 now implemented there is **no remaining place
+where C skips a decode Java performs** — the residual gap is entirely decode
+*differences* that occur **after** equivalent detection work: perspective-distorted
+QR/PDF417/DataMatrix whose Reed–Solomon doesn't correct on the native grid
+sample. Those images still incur the full detection + sampling + RS workload.
 
 **Caveat class:** same as `xalan`/`lusearch`/`sunflow` — output-not-identical /
 allocation-comparable-but-not-exact. Unlike the small-size buffer-reuse artifact
-below, at default scale C allocates ~477 MB across ~984K malloc calls (≈785
+below, at default scale C allocates ~475 MB across ~974K malloc calls (≈777
 mallocs/image), i.e. genuine per-image allocation rather than cross-image reuse.
 
 **Remaining validation step:** measure Java's default-size allocation on Linux
 (perf harness) to complete the C-vs-Java allocation-magnitude comparison; the C
-side (477 MB) is captured here via `--alloc-stats`/`--workload-stats`.
+side (475 MB) is captured here via `--alloc-stats`/`--workload-stats`.
 
 ## Allocation Pressure (vs Java DaCapo, **small size only**)
 
