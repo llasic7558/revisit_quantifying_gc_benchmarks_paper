@@ -1660,16 +1660,16 @@ DecodeResult *decode_rss14_row(int row_number, const BitArray *row) {
     left.present = decode_pair_14(row, false, &left);
     add_or_tally_14(s_left_pairs, &s_num_left_pairs, &left);
 
-    /* Right pair is decoded on the reversed row (RSS14Reader row.reverse()). */
+    /* Right pair is decoded on the reversed row. Java's RSS14Reader.decodeRow
+     * does row.reverse() in place and reverses back afterwards — no per-row
+     * allocation. Mirror that (the const row is restored before return, and the
+     * caller reuses it unchanged) rather than allocating a reversed copy each
+     * call, which would add ~1.9M spurious mallocs across the corpus scan. */
+    BitArray *mut = (BitArray *)row;
+    ba_reverse(mut);
     Pair14 right;
-    right.present = false;
-    BitArray *rev = ba_create(row->size);
-    if (rev) {
-        for (int i = 0; i < row->size; i++)
-            if (ba_get(row, row->size - 1 - i)) ba_set(rev, i);
-        right.present = decode_pair_14(rev, true, &right);
-        ba_free(rev);
-    }
+    right.present = decode_pair_14(mut, true, &right);
+    ba_reverse(mut);
     add_or_tally_14(s_right_pairs, &s_num_right_pairs, &right);
 
     for (int li = 0; li < s_num_left_pairs; li++) {
