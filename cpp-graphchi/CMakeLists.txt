@@ -68,6 +68,7 @@ add_test(NAME cpp_graphchi_memory_shard COMMAND cpp_graphchi_test_memory_shard)
 set_tests_properties(cpp_graphchi_memory_shard PROPERTIES LABELS "unit")
 
 target_sources(cpp_graphchi_core PRIVATE shard_loader.cpp)
+target_sources(cpp_graphchi_core PRIVATE als_matrix_factorization.cpp)
 
 add_executable(cpp_graphchi_test_shard_loader test_shard_loader_main.cpp)
 target_link_libraries(cpp_graphchi_test_shard_loader PRIVATE cpp_graphchi_core)
