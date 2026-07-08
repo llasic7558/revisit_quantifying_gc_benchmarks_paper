@@ -21,7 +21,7 @@ int main() {
         s.src_range(c.lo, c.hi, f, l);
         if (f != c.ef || l != c.el) {
             std::fprintf(stderr, "range[%d,%d) = [%lld,%lld) want [%lld,%lld)\n",
-                         c.lo, c.hi, (long long)f, (long long)l, (long long)c.ef, (long long)c.el);
+                         c.lo, c.hi, static_cast<long long>(f), static_cast<long long>(l), static_cast<long long>(c.ef), static_cast<long long>(c.el));
             return 1;
         }
     }
