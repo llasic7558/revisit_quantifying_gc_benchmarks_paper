@@ -54,3 +54,15 @@ target_link_libraries(cpp_graphchi_test_data_types PRIVATE cpp_graphchi_headers)
 target_compile_options(cpp_graphchi_test_data_types PRIVATE ${CPP_GRAPHCHI_WARNINGS})
 add_test(NAME cpp_graphchi_data_types COMMAND cpp_graphchi_test_data_types)
 set_tests_properties(cpp_graphchi_data_types PROPERTIES LABELS "unit")
+
+# Core library (grows as later tasks add sources).
+add_library(cpp_graphchi_core STATIC memory_shard.cpp)
+target_link_libraries(cpp_graphchi_core PUBLIC cpp_graphchi_headers ZLIB::ZLIB)
+target_compile_options(cpp_graphchi_core PRIVATE ${CPP_GRAPHCHI_WARNINGS})
+target_link_libraries(cpp_graphchi PRIVATE cpp_graphchi_core)
+
+add_executable(cpp_graphchi_test_memory_shard test_memory_shard_main.cpp)
+target_link_libraries(cpp_graphchi_test_memory_shard PRIVATE cpp_graphchi_core)
+target_compile_options(cpp_graphchi_test_memory_shard PRIVATE ${CPP_GRAPHCHI_WARNINGS})
+add_test(NAME cpp_graphchi_memory_shard COMMAND cpp_graphchi_test_memory_shard)
+set_tests_properties(cpp_graphchi_memory_shard PROPERTIES LABELS "unit")
