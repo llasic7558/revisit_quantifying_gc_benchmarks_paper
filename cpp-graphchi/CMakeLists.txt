@@ -66,3 +66,14 @@ target_link_libraries(cpp_graphchi_test_memory_shard PRIVATE cpp_graphchi_core)
 target_compile_options(cpp_graphchi_test_memory_shard PRIVATE ${CPP_GRAPHCHI_WARNINGS})
 add_test(NAME cpp_graphchi_memory_shard COMMAND cpp_graphchi_test_memory_shard)
 set_tests_properties(cpp_graphchi_memory_shard PROPERTIES LABELS "unit")
+
+target_sources(cpp_graphchi_core PRIVATE shard_loader.cpp)
+
+add_executable(cpp_graphchi_test_shard_loader test_shard_loader_main.cpp)
+target_link_libraries(cpp_graphchi_test_shard_loader PRIVATE cpp_graphchi_core)
+target_compile_options(cpp_graphchi_test_shard_loader PRIVATE ${CPP_GRAPHCHI_WARNINGS})
+add_test(NAME cpp_graphchi_shard_loader
+         COMMAND cpp_graphchi_test_shard_loader
+         WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+set_tests_properties(cpp_graphchi_shard_loader PROPERTIES
+    LABELS "integration" SKIP_RETURN_CODE 77)
