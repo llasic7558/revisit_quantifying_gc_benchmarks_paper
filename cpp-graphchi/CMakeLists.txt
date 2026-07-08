@@ -31,3 +31,12 @@ add_executable(cpp_graphchi main.cpp)
 target_link_libraries(cpp_graphchi PRIVATE cpp_graphchi_headers ZLIB::ZLIB)
 target_compile_options(cpp_graphchi PRIVATE ${CPP_GRAPHCHI_WARNINGS})
 set_target_properties(cpp_graphchi PROPERTIES INTERPROCEDURAL_OPTIMIZATION OFF)
+
+# Unit test: JavaRandom bit-identical to java.util.Random
+add_executable(cpp_graphchi_test_java_random test_java_random_main.cpp)
+target_link_libraries(cpp_graphchi_test_java_random PRIVATE cpp_graphchi_headers)
+target_compile_options(cpp_graphchi_test_java_random PRIVATE ${CPP_GRAPHCHI_WARNINGS})
+add_test(NAME cpp_graphchi_java_random
+         COMMAND cpp_graphchi_test_java_random
+         WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+set_tests_properties(cpp_graphchi_java_random PROPERTIES LABELS "unit")
