@@ -40,3 +40,10 @@ add_test(NAME cpp_graphchi_java_random
          COMMAND cpp_graphchi_test_java_random
          WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
 set_tests_properties(cpp_graphchi_java_random PROPERTIES LABELS "unit")
+
+# Unit test: linalg wrappers (RealMatrix/RealVector/CholeskyDecomposition)
+add_executable(cpp_graphchi_test_linalg test_linalg_main.cpp)
+target_link_libraries(cpp_graphchi_test_linalg PRIVATE cpp_graphchi_headers)
+target_compile_options(cpp_graphchi_test_linalg PRIVATE ${CPP_GRAPHCHI_WARNINGS})
+add_test(NAME cpp_graphchi_linalg COMMAND cpp_graphchi_test_linalg)
+set_tests_properties(cpp_graphchi_linalg PROPERTIES LABELS "unit")
