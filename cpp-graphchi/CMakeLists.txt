@@ -1,0 +1,33 @@
+# cpp-graphchi — idiomatic C++ port of DaCapo's graphchi ALS benchmark.
+# Mirrors edu.cmu.graphchi.* + Apache Commons Math in idiomatic C++.
+# Guarded: if Eigen or zlib is unavailable the port is skipped, not an error.
+
+find_path(EIGEN3_INCLUDE_DIR NAMES Eigen/Dense
+    PATH_SUFFIXES eigen3
+    HINTS ${CMAKE_CURRENT_SOURCE_DIR}/upstream/eigen
+          /usr/local/opt/eigen/include
+          /opt/homebrew/include
+          /usr/include)
+find_package(ZLIB QUIET)
+
+if(NOT EIGEN3_INCLUDE_DIR OR NOT ZLIB_FOUND)
+    message(STATUS
+        "cpp-graphchi: skipping (Eigen=${EIGEN3_INCLUDE_DIR} ZLIB_FOUND=${ZLIB_FOUND})")
+    return()
+endif()
+message(STATUS "cpp-graphchi: Eigen at ${EIGEN3_INCLUDE_DIR}")
+
+set(CPP_GRAPHCHI_WARNINGS
+    -Wall -Wextra -Wpedantic
+    -Wnon-virtual-dtor -Wold-style-cast -Woverloaded-virtual)
+
+# Include-dir carrier for header-only components + tests.
+add_library(cpp_graphchi_headers INTERFACE)
+target_include_directories(cpp_graphchi_headers INTERFACE ${CMAKE_CURRENT_SOURCE_DIR})
+target_include_directories(cpp_graphchi_headers SYSTEM INTERFACE ${EIGEN3_INCLUDE_DIR})
+
+# Main executable (sources grow as later tasks add cpp_graphchi_core).
+add_executable(cpp_graphchi main.cpp)
+target_link_libraries(cpp_graphchi PRIVATE cpp_graphchi_headers ZLIB::ZLIB)
+target_compile_options(cpp_graphchi PRIVATE ${CPP_GRAPHCHI_WARNINGS})
+set_target_properties(cpp_graphchi PROPERTIES INTERPROCEDURAL_OPTIMIZATION OFF)

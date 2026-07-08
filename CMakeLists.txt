@@ -44,7 +44,7 @@ enable_testing()
 # source tree is absent (e.g. user has removed an out-of-scope benchmark locally).
 foreach(_bench c-luindex c-lusearch c-sunflow c-xalan c-h2 c-fop c-pmd
                c-zxing c-avrora c-biojava c-graphchi cpp-common cpp-biojava
-               cpp-lusearch cpp-luindex cpp-sunflow)
+               cpp-lusearch cpp-luindex cpp-sunflow cpp-graphchi)
   if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${_bench}/CMakeLists.txt")
     add_subdirectory(${_bench})
   endif()
