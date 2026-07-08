@@ -47,3 +47,10 @@ target_link_libraries(cpp_graphchi_test_linalg PRIVATE cpp_graphchi_headers)
 target_compile_options(cpp_graphchi_test_linalg PRIVATE ${CPP_GRAPHCHI_WARNINGS})
 add_test(NAME cpp_graphchi_linalg COMMAND cpp_graphchi_test_linalg)
 set_tests_properties(cpp_graphchi_linalg PROPERTIES LABELS "unit")
+
+# Unit test: ChiVertex + HugeDoubleMatrix data types
+add_executable(cpp_graphchi_test_data_types test_data_types_main.cpp)
+target_link_libraries(cpp_graphchi_test_data_types PRIVATE cpp_graphchi_headers)
+target_compile_options(cpp_graphchi_test_data_types PRIVATE ${CPP_GRAPHCHI_WARNINGS})
+add_test(NAME cpp_graphchi_data_types COMMAND cpp_graphchi_test_data_types)
+set_tests_properties(cpp_graphchi_data_types PROPERTIES LABELS "unit")
