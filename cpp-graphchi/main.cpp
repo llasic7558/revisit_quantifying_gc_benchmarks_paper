@@ -155,9 +155,7 @@ int main(int argc, char** argv) {
     if (rc == 1) return 0;   // --help
     if (rc != 0) return rc;  // parse error
     try {
-        int last = 0;
-        for (int n = 0; n < o.iters; n++) last = run(o);  // DaCapo -n invocation loop
-        return last;
+        return run(o);
     } catch (const std::exception& e) {
         std::fprintf(stderr, "cpp-graphchi: %s\n", e.what());
         return 1;
