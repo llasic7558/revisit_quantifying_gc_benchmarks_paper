@@ -28,7 +28,9 @@ target_include_directories(cpp_graphchi_headers SYSTEM INTERFACE ${EIGEN3_INCLUD
 
 # Main executable (sources grow as later tasks add cpp_graphchi_core).
 add_executable(cpp_graphchi main.cpp)
-target_link_libraries(cpp_graphchi PRIVATE cpp_graphchi_headers ZLIB::ZLIB)
+target_link_libraries(cpp_graphchi PRIVATE cpp_graphchi_headers ZLIB::ZLIB
+    cpp_common_mallinfo_check)  # PUBLIC-links cpp_common_alloc_track transitively
+target_include_directories(cpp_graphchi PRIVATE ${CMAKE_SOURCE_DIR}/cpp-common)
 target_compile_options(cpp_graphchi PRIVATE ${CPP_GRAPHCHI_WARNINGS})
 set_target_properties(cpp_graphchi PROPERTIES INTERPROCEDURAL_OPTIMIZATION OFF)
 
