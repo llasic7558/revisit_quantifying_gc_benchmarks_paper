@@ -88,3 +88,10 @@ target_link_libraries(cpp_graphchi_test_engine_als PRIVATE cpp_graphchi_core)
 target_compile_options(cpp_graphchi_test_engine_als PRIVATE ${CPP_GRAPHCHI_WARNINGS})
 add_test(NAME cpp_graphchi_engine_als COMMAND cpp_graphchi_test_engine_als)
 set_tests_properties(cpp_graphchi_engine_als PROPERTIES LABELS "unit")
+
+add_test(
+    NAME    cpp_graphchi_equivalence
+    COMMAND pytest -x -q test_cpp_graphchi_equivalence.py
+    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+set_tests_properties(cpp_graphchi_equivalence PROPERTIES
+    LABELS "slow;equivalence")
