@@ -1,7 +1,6 @@
 #include "java_random.hpp"
 #include <cstdio>
 #include <cstdlib>
-#include <string>
 #include <vector>
 
 int main() {

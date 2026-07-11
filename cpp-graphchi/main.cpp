@@ -99,6 +99,10 @@ int run(const Options& o) {
     std::printf("Creating 1 blocks\n");
     std::printf("Total edges: %lld\n", static_cast<long long>(g.total_edges));
 
+    // num_vertices intentionally exceeds NL+NR by the isolated padding vertex to match
+    // Java's HugeDoubleMatrix(numVertices, D). This is safer than the C port's NL+NR
+    // sizing: the padding vertex is never referenced by any edge, so its trailing RNG
+    // draw doesn't affect earlier factors.
     HugeDoubleMatrix factors(g.num_vertices, ALSMatrixFactorization::kD);
     JavaRandom rng(o.seed);
     factors.randomize(rng);

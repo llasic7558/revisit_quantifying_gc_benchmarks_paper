@@ -27,6 +27,7 @@ void MemoryShard::src_range(int32_t src_lo, int32_t src_hi,
     if (n == 0 || src_hi <= src_min_ || src_lo > src_max_) { first = 0; last = 0; return; }
     const int32_t lo = std::max(src_lo, src_min_);
     const int32_t hi = std::min(src_hi, static_cast<int32_t>(src_max_ + 1));  // exclusive
+    // Dense-index (O(1)) lookup into src_offsets_.
     first = src_offsets_[static_cast<size_t>(lo - src_min_)];
     last  = src_offsets_[static_cast<size_t>(hi - src_min_)];
 }

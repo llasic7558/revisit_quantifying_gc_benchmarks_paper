@@ -26,11 +26,12 @@ public:
         weight.assign(static_cast<size_t>(num_edges), 0.0f);
     }
 
-    // Build src_offsets so src_range() can binary-search by source vertex.
+    // Build src_offsets so src_range() can do dense-index (O(1)) lookup by source vertex.
     // Assumes edges are ordered by ascending src (as the loader emits them).
     void build_src_offsets();
 
     // Half-open edge index range [first, last) whose src is in [src_lo, src_hi).
+    // Dense-index (O(1)) lookup via src_offsets.
     void src_range(int32_t src_lo, int32_t src_hi, int64_t& first, int64_t& last) const;
 
     int64_t num_edges() const { return static_cast<int64_t>(src.size()); }

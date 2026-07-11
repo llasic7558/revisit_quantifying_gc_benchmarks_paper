@@ -3,7 +3,6 @@
 #include <zlib.h>
 
 #include <cstdint>
-#include <cstdio>
 #include <cstring>
 #include <dirent.h>
 #include <fstream>

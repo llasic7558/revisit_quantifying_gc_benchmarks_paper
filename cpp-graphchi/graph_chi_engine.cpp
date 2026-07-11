@@ -20,6 +20,9 @@ compute_subintervals(const MemoryShard& home, int32_t vid_lo, int32_t vid_hi, in
     for (int i = 0; i < span; i++) {
         running += count[static_cast<size_t>(i)];
         if (running >= target) {
+            // Greedy split; the C reference's 1024 max_subintervals cap is intentionally
+            // omitted because sub-interval splitting is unreachable at small/default sizes
+            // (target edge budget is never reached). A future large port must restore it.
             out.emplace_back(cur_lo, vid_lo + i + 1);
             cur_lo = vid_lo + i + 1;
             running = 0;
