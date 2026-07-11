@@ -39,34 +39,47 @@ The stylesheet uses:
 
 ### Corpus
 
-**Data source:** DaCapo suite `dat/xalan/` directory (27 XML files from the DocBook
+**Data source:** DaCapo suite `dat/xalan/` directory (18 XML files from the DocBook
 documentation corpus).
 
 **Corpus selection:** All `.xml` files in the directory **except `index.xml`**
 (which is a wrapper with entity includes and serves no distinct transformation role).
+The transformed corpus contains **17 files** (18 total minus index.xml).
 
 **Corpus ordering:** Files are **sorted lexicographically by filename** before
 iteration. This matches Java's `Collections.sort(List<Path>)` behavior on string
 paths and ensures deterministic, reproducible runs across platforms.
 
-Example sorted filenames (14 files):
+Example sorted filenames (17 files):
 ```
-about_2.xml
-attributes_2.xml
-biblio_2.xml
-...
-version_2.xml
+acks.xml
+binding.xml
+changes.xml
+concepts.xml
+controls.xml
+datatypes.xml
+expr.xml
+intro.xml
+model.xml
+prod-notes.xml
+references.xml
+rpm.xml
+schema.xml
+structure.xml
+template.xml
+terms.xml
+ui.xml
 ```
 
 ### Repetition Sizes
 
-The benchmark runs the full corpus (N XML files) repeatedly:
+The benchmark runs the full corpus (17 XML files) repeatedly:
 
-| Size  | Repetitions | Total Transforms | Workload Scale  |
-|-------|-------------|------------------|-----------------|
-| small | 2           | 2 × 14 = 28      | ~1.5 MB HTML    |
-| default | 512       | 512 × 14 = 7,168 | ~400 MB HTML    |
-| large | 8192        | 8192 × 14 ≈ 115K | ~6.4 GB HTML    |
+| Size  | Repetitions | Total Transforms |
+|-------|-------------|------------------|
+| small | 2           | 2 × 17 = 34      |
+| default | 512       | 512 × 17 = 8,704 |
+| large | 8192        | 8192 × 17 = 139,264 |
 
 Each repetition processes the corpus in order (file 1, file 2, ..., file N), then
 repeats. Reps are not parallelized in cpp-xalan (single-threaded only; see §8).
@@ -108,7 +121,7 @@ The workload executes this sequence per XML file per repetition:
 One `.html` file per input XML file, per iteration. On the final iteration only,
 these are written to disk (benchmark outputs are not committed to git; see §9 below).
 
-Example: `about_2.xml` → `about_2.html` (~15–50 KB HTML).
+Example: `about_2.xml` → `about_2.html`.
 
 The HTML structure is determined by `xmlspec.xsl` and the input XML content.
 Output files are **byte-deterministic** when run with the same input, stylesheet,
@@ -131,8 +144,8 @@ Each transform (one XML file, one stylesheet application):
 4. **String buffers** — accumulation of output text (serialization buffer); grows
    dynamically as output is appended.
 
-Total per-transform allocation: **50–300 KB** (varies by input/output size).
-With 7,168 transforms in `default` size, total allocation throughput is significant
+Total per-transform allocation: roughly **50–300 KB** per estimate (varies by input/output size).
+With 8,704 transforms in `default` size, total allocation throughput is significant
 (100s of MB).
 
 ### Instruction Tree & Cache Locality
@@ -258,22 +271,7 @@ cross-language comparison (matching `cpp-luindex` / `cpp-sunflow` conventions).
 
 ## 10. Claim Boundary (Per Design Spec §1)
 
-**CRITICAL:** This port preserves the *workload*, not JVM object layout / JIT /
-runtime services. It is **not** a clean isolation of GC cost.
-
-Per the repo `CLAUDE.md`, **xalan is currently output-equivalent but allocation-divergent**
-from the JVM. This port does not change that status:
-
-- JVM Xalan allocates through Java's GC (generational, mark-sweep, or ZGC).
-- Native xalan allocates through `operator new` (backed by malloc/jemalloc/mimalloc).
-- The **workload shape is equivalent** (same number of allocations, similar sizes).
-- The **allocation *behavior* differs** (GC promotion, write barriers, heap fragmentation
-  patterns) — NOT reflected in this native port.
-
-This is **not a paper-facing clean GC-vs-malloc case**. Any performance comparison
-must carry the caveat that the port measures **native-library efficiency**, not
-**the overhead of garbage collection itself**. This caveat is documented in
-`FIDELITY.md` and must appear in any prose using this benchmark for claims about GC.
+This port preserves the *workload*, not JVM object layout / JIT / runtime services. It is **not** a clean isolation of GC cost. Per repo `CLAUDE.md`, `xalan` is currently **output-equivalent but allocation-divergent** from the JVM — this port does not change that status; it is not a paper-facing clean GC-vs-malloc case, and the caveat must be carried in `FIDELITY.md` and any prose.
 
 ## 11. Data Files (Not Committed)
 
@@ -281,7 +279,7 @@ DaCapo `dat/xalan/` is copied to `cpp-xalan/data/` at build time (via a
 `setup-data` Makefile target or CMake equivalent). The directory is `gitignored`
 because:
 - Licensing: DaCapo suite data may have restrictions.
-- Size: 27 XML files + stylesheet ≈ 1–2 MB (large for a repo).
+- Size: 18 XML files + stylesheet (roughly 1–2 MB).
 - Regenerability: Data is stable upstream; no need to track diffs.
 
 Fixture setup is documented in a `setup-data` step.
