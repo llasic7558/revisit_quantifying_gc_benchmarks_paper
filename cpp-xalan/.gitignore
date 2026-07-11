@@ -1,0 +1,7 @@
+data/
+build/
+build-release/
+test_outputs/
+*.o
+cpp_xalan
+cpp_xalan_test_*
