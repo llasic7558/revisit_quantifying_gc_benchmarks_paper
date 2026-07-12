@@ -27,3 +27,13 @@ add_executable(cpp_xalan_test_serialize test_serialize_main.cpp)
 target_link_libraries(cpp_xalan_test_serialize PRIVATE cpp_xalan_serialize)
 target_compile_options(cpp_xalan_test_serialize PRIVATE ${CPP_XALAN_WARNINGS})
 add_test(NAME cpp_xalan_serialize COMMAND cpp_xalan_test_serialize)
+
+add_library(cpp_xalan_xpath STATIC XPath.cpp)
+target_include_directories(cpp_xalan_xpath PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+target_link_libraries(cpp_xalan_xpath PUBLIC cpp_xalan_dom)
+target_compile_options(cpp_xalan_xpath PRIVATE ${CPP_XALAN_WARNINGS})
+
+add_executable(cpp_xalan_test_xpath test_xpath_main.cpp)
+target_link_libraries(cpp_xalan_test_xpath PRIVATE cpp_xalan_xpath)
+target_compile_options(cpp_xalan_test_xpath PRIVATE ${CPP_XALAN_WARNINGS})
+add_test(NAME cpp_xalan_xpath COMMAND cpp_xalan_test_xpath)
