@@ -64,3 +64,18 @@ add_executable(cpp_xalan_test_transform test_transform_main.cpp)
 target_link_libraries(cpp_xalan_test_transform PRIVATE cpp_xalan_transform)
 target_compile_options(cpp_xalan_test_transform PRIVATE ${CPP_XALAN_WARNINGS})
 add_test(NAME cpp_xalan_transform COMMAND cpp_xalan_test_transform)
+
+add_library(cpp_xalan_core STATIC Xalan.cpp)
+target_include_directories(cpp_xalan_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+target_link_libraries(cpp_xalan_core PUBLIC
+    cpp_xalan_dom cpp_xalan_xpath cpp_xalan_stylesheet cpp_xalan_serialize cpp_xalan_transform)
+target_compile_options(cpp_xalan_core PRIVATE ${CPP_XALAN_WARNINGS})
+
+add_executable(cpp_xalan main.cpp)
+target_link_libraries(cpp_xalan PRIVATE cpp_xalan_core cpp_common_alloc_track cpp_common_mallinfo_check)
+target_compile_options(cpp_xalan PRIVATE ${CPP_XALAN_WARNINGS})
+
+add_executable(cpp_xalan_test_smoke test_smoke_main.cpp)
+target_link_libraries(cpp_xalan_test_smoke PRIVATE cpp_xalan_core)
+target_compile_options(cpp_xalan_test_smoke PRIVATE ${CPP_XALAN_WARNINGS})
+add_test(NAME cpp_xalan_smoke COMMAND cpp_xalan_test_smoke)

@@ -1,0 +1,52 @@
+// Xalan.hpp — driver: corpus discovery + the rep/file transform loop, for
+// cpp-xalan.
+//
+// Idiomatic C++ port of c-xalan's xalan.c driver (main, corpus discovery,
+// the single-threaded subset_transform_worker rep loop, fnv1a_hash).
+// SINGLE-THREADED ONLY: c-xalan's pthread rep-split (ThreadCtx, -t N,
+// transform_worker) and its libxslt engine backend are both dropped — see
+// the task brief. `run()` always behaves like c-xalan's `-t 1` path.
+#ifndef CPP_XALAN_XALAN_HPP
+#define CPP_XALAN_XALAN_HPP
+
+#include <cstdint>
+#include <string>
+#include <vector>
+
+namespace cpp_xalan {
+
+// List the *.xml files directly under data_dir, EXCLUDING index.xml (it's a
+// wrapper doc with entity includes — matches c-xalan's discovery loop),
+// sorted by filename for a deterministic corpus order.
+std::vector<std::string> discover_xml(const std::string& data_dir);
+
+// Workload counters accumulated across the whole run() call. Mirrors
+// c-xalan's wl_xml_nodes_visited / wl_templates_matched / wl_output_chars_
+// written globals plus the per-run transform count and combined checksum
+// (xalan.c's ThreadCtx::checksum, XOR-combined across threads there; here
+// there is only ever one "thread" so it's a plain running XOR).
+struct RunResult {
+    long transforms = 0;
+    long nodes_visited = 0;
+    long templates_matched = 0;
+    long output_chars = 0;
+    uint32_t checksum = 0;
+};
+
+// Parse <data_dir>/xmlspec.xsl once, then for each of `reps` repetitions,
+// transform every file returned by discover_xml(data_dir) (parsed fresh
+// each time, matching c-xalan's per-rep xml_parse/dom_free). Passes
+// ids = nullptr to xsl_transform, matching c-xalan's subset_transform_
+// worker call `xsl_transform(doc, ctx->stylesheet, NULL)` (no DTD
+// processing, so id() always resolves empty). If write_output is true,
+// writes "<out_dir>/<name>.html" for every file on the FIRST repetition
+// only (mirrors c-xalan's `rep == 0` guard in its write-output check;
+// callers wanting "final iteration only" semantics decide that by only
+// passing write_output=true on the last of several run() calls — see
+// main.cpp).
+RunResult run(const std::string& data_dir, int reps, bool write_output,
+              const std::string& out_dir);
+
+} // namespace cpp_xalan
+
+#endif // CPP_XALAN_XALAN_HPP
