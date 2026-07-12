@@ -94,17 +94,53 @@ private:
 // across documents or alias a stale address from a prior xml_parse() call.
 class AttrNodeCache;
 
+// NOTE: no std::shared_ptr here (disallowed for this project). Ownership of
+// the AttrNodeCache is single and explicit:
+//
+//   * The TOP-LEVEL XPathContext -- the one a public xpath_eval_*() entry
+//     point is called with -- owns its AttrNodeCache via `owned_attr_cache_`
+//     (a std::unique_ptr, default-constructed).
+//   * `attr_cache` is a raw, NON-owning view pointer at the cache, used by
+//     every read site (eval_step's attribute axis) and copied verbatim by
+//     every recursive `XPathContext sub = xctx;` (eval_path, apply_
+//     predicates, id()/$var path continuations, etc.).
+//   * The custom copy constructor/assignment below copy ONLY `attr_cache`
+//     (never `owned_attr_cache_`), so a copy is never an owner -- mirroring
+//     how mutation-through-const already works for `ids`/`vars` (raw
+//     pointers, shallow through a const XPathContext&).
+//
+// Lifetime contract: every `sub`/`sub_ctx` copy created during evaluation
+// is a stack-scoped temporary nested inside the single call to
+// xpath_eval_*(expr, xctx) that owns `xctx`; all such copies are destroyed
+// (unwinding the recursion) strictly before the owning top-level
+// XPathContext goes out of scope in the caller. So `attr_cache` is always
+// valid for the lifetime of any sub-copy that reads it, and any NodeSet /
+// Node* the caller gets back from an attribute-axis query remains valid
+// only as long as the ORIGINAL top-level XPathContext passed to
+// xpath_eval_*() is still alive (same contract shared_ptr offered
+// informally before; now explicit instead of implied by shared ownership).
 struct XPathContext {
     Node* context_node = nullptr;
     int context_position = 0;   // 1-based
     int context_size = 0;       // size of current iteration
     const IdIndex* ids = nullptr;
     const VarScope* vars = nullptr;
-    std::shared_ptr<AttrNodeCache> attr_cache; // set by the constructor
+    AttrNodeCache* attr_cache = nullptr; // non-owning; see lifetime contract above
 
     XPathContext();
-    XPathContext(const XPathContext&) = default;
-    XPathContext& operator=(const XPathContext&) = default;
+    XPathContext(const XPathContext& other);
+    XPathContext& operator=(const XPathContext& other);
+    ~XPathContext();
+
+private:
+    // Only ever non-null in a default-constructed (top-level) instance.
+    // Copies/assignments deliberately leave this untouched (null in a
+    // fresh copy) -- see lifetime contract above. Declared here (rather
+    // than defaulted) because AttrNodeCache is an incomplete type in this
+    // header; all five special members are defined in XPath.cpp where
+    // AttrNodeCache is complete (standard Pimpl-style requirement for a
+    // unique_ptr-to-incomplete-type member).
+    std::unique_ptr<AttrNodeCache> owned_attr_cache_;
 };
 
 NodeSet     xpath_eval_nodeset(const std::string& expr, const XPathContext& xctx);

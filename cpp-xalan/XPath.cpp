@@ -44,18 +44,25 @@
 //    Since this port's NodeSet is `vector<Node*>` (per task brief), the
 //    attribute axis (@attr / @*) needs *some* Node* to return. AttrNodeCache
 //    (below) bridges this gap by lazily materializing small, cache-stable
-//    synthetic `Node(NodeType::Attribute, name, value)` objects, one per
-//    (owner, attribute) pair, scoped to one XPathContext lineage via
-//    shared_ptr (see XPathContext::XPathContext()) so cached pointers never
+//    synthetic `Node(NodeType::Attribute, name, value, explicit_id)`
+//    objects, one per (owner, attribute) pair, owned by the TOP-LEVEL
+//    XPathContext (see XPathContext's unique_ptr<AttrNodeCache> and the
+//    lifetime contract documented in XPath.hpp) so cached pointers never
 //    leak across documents / never alias a stale address from a prior
-//    xml_parse() call. Synthetic attribute nodes get node_id 0 (Dom.hpp's
-//    Attribute has no identity to draw from); generate-id() on such a node
-//    will therefore NOT bit-match c-xalan's generate_id_str for a real
-//    attribute DOMNode. This is a real, intentional divergence, but it does
+//    xml_parse() call. Synthetic attribute nodes get their node_id from
+//    AttrNodeCache's own private, strictly-negative id space (starting at
+//    -1, decrementing per synthetic node created) via Node's private
+//    explicit-id constructor -- NOT from Dom.cpp's global g_next_node_id
+//    counter, and NOT a constant 0. This means generate-id() on such a
+//    node will therefore NOT bit-match c-xalan's generate_id_str for a
+//    real attribute DOMNode (a real, intentional divergence), but it does
 //    not affect the reference workload: data/xmlspec.xsl never calls
 //    generate-id() on an attribute-axis result (verified by inspection);
 //    every generate-id() call site targets ".", "..", or a $variable bound
-//    to an element via id()).
+//    to an element via id()). Just as importantly, evaluating an attribute
+//    axis is a read-only query and must NEVER perturb g_next_node_id --
+//    doing so would silently offset the ids of unrelated nodes constructed
+//    later (e.g. a later output tree) as a side effect of a query.
 #include "XPath.hpp"
 
 #include <cctype>
@@ -216,7 +223,18 @@ public:
         entry.owned.reserve(owner->attrs.size());
         entry.views.reserve(owner->attrs.size());
         for (const Attribute& a : owner->attrs) {
-            auto node = std::make_unique<Node>(NodeType::Attribute, a.name, a.value);
+            // Private, strictly-negative id space: next_synthetic_id_
+            // starts at -1 and decrements per synthetic node created here.
+            // Deterministic for a given evaluation order (document
+            // attribute order within `owner->attrs`, cache-miss order
+            // across distinct owners). Real parsed nodes always get ids
+            // >= 1 (Dom.cpp's g_next_node_id starts at 1 and only ever
+            // increments), so a negative id can never collide with a real
+            // node's id, and -- critically -- allocating one here never
+            // reads or advances g_next_node_id itself (see Node's private
+            // explicit-id constructor in Dom.hpp/Dom.cpp).
+            Node* raw = new Node(NodeType::Attribute, a.name, a.value, next_synthetic_id_--);
+            auto node = std::unique_ptr<Node>(raw);
             node->parent = owner;
             entry.views.push_back(node.get());
             entry.owned.push_back(std::move(node));
@@ -230,9 +248,42 @@ private:
         std::vector<Node*> views;
     };
     std::unordered_map<Node*, Entry> cache_;
+    int next_synthetic_id_ = -1;
 };
 
-XPathContext::XPathContext() : attr_cache(std::make_shared<AttrNodeCache>()) {}
+XPathContext::XPathContext()
+    : owned_attr_cache_(std::make_unique<AttrNodeCache>()) {
+    attr_cache = owned_attr_cache_.get();
+}
+
+// Copy ctor/assignment: shallow-copy ONLY the raw `attr_cache` view
+// pointer. `owned_attr_cache_` is left default-constructed (null) in the
+// copy/target -- copies never own a cache, matching the raw-pointer
+// (non-owning) treatment `ids`/`vars` already get. See the lifetime
+// contract documented on XPathContext in XPath.hpp.
+XPathContext::XPathContext(const XPathContext& other)
+    : context_node(other.context_node),
+      context_position(other.context_position),
+      context_size(other.context_size),
+      ids(other.ids),
+      vars(other.vars),
+      attr_cache(other.attr_cache) {}
+
+XPathContext& XPathContext::operator=(const XPathContext& other) {
+    if (this != &other) {
+        context_node = other.context_node;
+        context_position = other.context_position;
+        context_size = other.context_size;
+        ids = other.ids;
+        vars = other.vars;
+        attr_cache = other.attr_cache;
+        // owned_attr_cache_ intentionally untouched: assignment never
+        // transfers or creates ownership.
+    }
+    return *this;
+}
+
+XPathContext::~XPathContext() = default;
 
 // ── IdIndex ────────────────────────────────────────────────────────────
 

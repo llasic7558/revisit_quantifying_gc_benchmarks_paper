@@ -230,6 +230,12 @@ void collect_text(const Node* node, std::string& out) {
 Node::Node(NodeType t, std::string n, std::string v)
     : type(t), name(std::move(n)), value(std::move(v)), node_id(g_next_node_id++) {}
 
+// Explicit-id constructor (private; see Dom.hpp doc comment). Deliberately
+// does NOT touch g_next_node_id -- callers (AttrNodeCache only, via
+// friendship) supply an id from their own private id space.
+Node::Node(NodeType t, std::string n, std::string v, int explicit_id)
+    : type(t), name(std::move(n)), value(std::move(v)), node_id(explicit_id) {}
+
 Node* Node::add_child(std::unique_ptr<Node> c) {
     c->parent = this;
     Node* raw = c.get();

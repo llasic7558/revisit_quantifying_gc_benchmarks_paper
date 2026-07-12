@@ -77,6 +77,93 @@ int main() {
     CHECK(!gid.empty() && gid[0] == 'N');
     CHECK(generate_id(book) == gid); // stable across calls
 
+    // ── VarScope: set/get string, set/get node, child-scope shadowing ──
+    {
+        VarScope root_scope;
+        root_scope.set("greeting", "hello");
+        root_scope.set_node("selfnode", book);
+
+        CHECK(root_scope.get_string("greeting").has_value());
+        CHECK(*root_scope.get_string("greeting") == "hello");
+        CHECK(root_scope.get_node("selfnode") == book);
+        // Unbound name: nullopt / nullptr in both directions.
+        CHECK(!root_scope.get_string("nope").has_value());
+        CHECK(root_scope.get_node("nope") == nullptr);
+        // A node-only binding still returns "" (not nullopt) from
+        // get_string -- see VarScope::get_string's doc comment.
+        CHECK(root_scope.get_string("selfnode").has_value());
+        CHECK(root_scope.get_string("selfnode")->empty());
+
+        VarScope child_scope(&root_scope);
+        child_scope.set("greeting", "hi"); // shadows the parent binding
+        CHECK(*child_scope.get_string("greeting") == "hi");
+        CHECK(*root_scope.get_string("greeting") == "hello"); // parent unaffected
+
+        // Name only bound in the parent: child falls back to it.
+        CHECK(child_scope.get_node("selfnode") == book);
+        CHECK(!child_scope.get_string("nope").has_value());
+    }
+
+    // ── Attribute axis (@attr string, @* nodeset) + AttrNodeCache /
+    //    private-id-space regression coverage ──
+    {
+        auto doc2 = xml_parse("<item someattr=\"val1\" other=\"val2\"/>");
+        Node* item = doc2->children.at(0).get();
+
+        XPathContext actx;
+        actx.context_node = item;
+
+        // @someattr as a string.
+        CHECK(xpath_eval_string("@someattr", actx) == "val1");
+
+        // @* as a nodeset: both synthetic attribute nodes come back.
+        NodeSet all_attrs = xpath_eval_nodeset("@*", actx);
+        CHECK(all_attrs.size() == 2);
+        for (Node* a : all_attrs) {
+            CHECK(a->type == NodeType::Attribute);
+            CHECK(a->name == "someattr" || a->name == "other");
+        }
+
+        // Regression for Finding 2: evaluating the attribute axis must NOT
+        // advance Dom.cpp's global g_next_node_id counter. Prove it by
+        // constructing two ordinary nodes via the normal public
+        // constructor -- one BEFORE, one AFTER a batch of attribute-axis
+        // evaluations on a document with several attributes -- and
+        // checking their ids are only 1 apart, exactly as they would be
+        // with no attribute-axis evaluation in between at all. If the
+        // attribute axis leaked into g_next_node_id, the second id would
+        // be offset by however many synthetic attribute nodes got
+        // manufactured in between.
+        auto doc3 = xml_parse(
+            "<root a=\"1\" b=\"2\" c=\"3\"><child x=\"4\" y=\"5\"/></root>");
+        Node* root3 = doc3->children.at(0).get();
+        Node* child3 = root3->children.at(0).get();
+
+        auto before = std::make_unique<Node>(NodeType::Element, "probe-before", "");
+        int before_id = before->node_id;
+
+        XPathContext actx3;
+        actx3.context_node = root3;
+        NodeSet root_attrs = xpath_eval_nodeset("@*", actx3);
+        CHECK(root_attrs.size() == 3);
+        NodeSet root_attrs_again = xpath_eval_nodeset("@*", actx3); // cache hit path too
+        CHECK(root_attrs_again.size() == 3);
+        XPathContext cctx3;
+        cctx3.context_node = child3;
+        NodeSet child_attrs = xpath_eval_nodeset("@*", cctx3);
+        CHECK(child_attrs.size() == 2);
+
+        auto after = std::make_unique<Node>(NodeType::Element, "probe-after", "");
+        int after_id = after->node_id;
+
+        CHECK(after_id == before_id + 1);
+
+        // And the synthetic attribute nodes themselves never collide with
+        // (or overlap the range of) real, globally-counted node ids.
+        for (Node* a : root_attrs) CHECK(a->node_id < 0);
+        for (Node* a : child_attrs) CHECK(a->node_id < 0);
+    }
+
     std::puts("xpath OK");
     return 0;
 }
