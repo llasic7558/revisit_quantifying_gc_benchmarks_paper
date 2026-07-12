@@ -28,10 +28,23 @@ static int delivery_first_cb(uint64_t key, void *value, void *ctx)
 
 NewOrderResult txn_new_order(Database *db, TpccRng *rng, WorkloadStats *stats)
 {
+    return txn_new_order_forced(db, rng, stats, 0);
+}
+
+typedef struct {
+    Stock *stock;
+    int32_t s_quantity;
+    int32_t s_ytd;
+    int32_t s_order_cnt;
+    int32_t s_remote_cnt;
+} StockBackup;
+
+NewOrderResult txn_new_order_forced(Database *db, TpccRng *rng, WorkloadStats *stats, int force_rollback)
+{
     NewOrderResult res = {0, 0, 0.0, 0};
-    int32_t w_id = rng_uniform(rng, 1, db->num_warehouses);
-    int32_t d_id = rng_uniform(rng, 1, TPCC_DIST_PER_WAREHOUSE);
-    int32_t c_id = rng_nurand(rng, 1023, 1, TPCC_CUST_PER_DISTRICT);
+    int32_t w_id = rng_oe_random_int(rng, 1, db->num_warehouses);
+    int32_t d_id = rng_oe_random_int(rng, 1, TPCC_DIST_PER_WAREHOUSE);
+    int32_t c_id = rng_oe_nurand1023(rng);
 
     District *dist = (District *)btree_lookup(db->district_pk, district_key(w_id, d_id));
     Customer *cust = (Customer *)btree_lookup(db->customer_pk, customer_key(w_id, d_id, c_id));
@@ -42,32 +55,43 @@ NewOrderResult txn_new_order(Database *db, TpccRng *rng, WorkloadStats *stats)
     dist->d_next_o_id++;
     stats->rows_updated++;
 
-    int32_t ol_cnt = rng_uniform(rng, 5, 15);
+    int32_t ol_cnt = rng_oe_random_int(rng, 5, 15);
     res.ol_count = ol_cnt;
     res.o_id = o_id;
     double total = 0.0;
     int rollback = 0;
+    uint64_t inserted_line_keys[15];
+    int inserted_line_count = 0;
+    StockBackup stock_backups[15];
+    int stock_backup_count = 0;
 
     for (int32_t ol = 1; ol <= ol_cnt; ol++) {
-        int32_t i_id = rng_nurand(rng, 8191, 1, TPCC_NUM_ITEMS);
-        if (ol == ol_cnt && rng_uniform(rng, 1, 100) == 1) {
-            i_id = -1;
+        int32_t i_id = rng_oe_nurand8191(rng);
+        if (ol == ol_cnt && force_rollback) {
+            i_id = 2334432; /* DaCapo/Derby OE rollback sentinel */
             rollback = 1;
         }
         int32_t supply_w_id = w_id;
-        if (db->num_warehouses > 1 && rng_uniform(rng, 1, 100) == 1) {
-            do { supply_w_id = rng_uniform(rng, 1, db->num_warehouses); }
+        if (db->num_warehouses > 1 && rng_oe_random_int(rng, 1, 100) == 1) {
+            do { supply_w_id = rng_oe_random_int(rng, 1, db->num_warehouses); }
             while (supply_w_id == w_id);
         }
-        int32_t qty = rng_uniform(rng, 1, 10);
-
-        if (rollback && ol == ol_cnt) break;
+        int32_t qty = rng_oe_random_int(rng, 1, 10);
 
         Item *item = (Item *)btree_lookup(db->item_pk, (uint64_t)i_id);
         if (!item) { rollback = 1; break; }
 
         Stock *stock = (Stock *)btree_lookup(db->stock_pk, stock_key(supply_w_id, i_id));
         if (!stock) continue;
+
+        if (stock_backup_count < 15) {
+            stock_backups[stock_backup_count].stock = stock;
+            stock_backups[stock_backup_count].s_quantity = stock->s_quantity;
+            stock_backups[stock_backup_count].s_ytd = stock->s_ytd;
+            stock_backups[stock_backup_count].s_order_cnt = stock->s_order_cnt;
+            stock_backups[stock_backup_count].s_remote_cnt = stock->s_remote_cnt;
+            stock_backup_count++;
+        }
 
         stock->s_quantity -= qty;
         if (stock->s_quantity < 10) stock->s_quantity += 91;
@@ -91,15 +115,34 @@ NewOrderResult txn_new_order(Database *db, TpccRng *rng, WorkloadStats *stats)
         line->ol_amount = ol_amount;
         strncpy(line->ol_dist_info, stock->s_dist[d_id - 1], 24);
         line->ol_dist_info[24] = '\0';
-        btree_insert(db->orderline_pk, orderline_key(w_id, d_id, o_id, ol), line);
+        uint64_t line_key = orderline_key(w_id, d_id, o_id, ol);
+        btree_insert(db->orderline_pk, line_key, line);
+        if (inserted_line_count < 15)
+            inserted_line_keys[inserted_line_count++] = line_key;
         stats->rows_inserted++;
     }
 
     if (rollback) {
+        dist->d_next_o_id = o_id;
+        for (int i = 0; i < inserted_line_count; i++) {
+            OrderLine *line = (OrderLine *)btree_lookup(db->orderline_pk, inserted_line_keys[i]);
+            if (line) {
+                btree_delete(db->orderline_pk, inserted_line_keys[i]);
+                TRACKED_FREE(line);
+            }
+        }
+        for (int i = 0; i < stock_backup_count; i++) {
+            Stock *stock = stock_backups[i].stock;
+            stock->s_quantity = stock_backups[i].s_quantity;
+            stock->s_ytd = stock_backups[i].s_ytd;
+            stock->s_order_cnt = stock_backups[i].s_order_cnt;
+            stock->s_remote_cnt = stock_backups[i].s_remote_cnt;
+        }
         res.rollback = 1;
         res.total_amount = 0.0;
         stats->new_order_rollbacks++;
         stats->txn_new_order++;
+        stats->txn_new_order_rollback++;
         return res;
     }
 
@@ -128,6 +171,7 @@ NewOrderResult txn_new_order(Database *db, TpccRng *rng, WorkloadStats *stats)
     cust->c_last_order_id = o_id;
 
     stats->txn_new_order++;
+    stats->txn_new_order_normal++;
     return res;
 }
 
@@ -135,11 +179,15 @@ NewOrderResult txn_new_order(Database *db, TpccRng *rng, WorkloadStats *stats)
 
 PaymentResult txn_payment(Database *db, TpccRng *rng, WorkloadStats *stats)
 {
+    return txn_payment_mode(db, rng, stats, rng_oe_random_int(rng, 1, 100) <= 60);
+}
+
+PaymentResult txn_payment_mode(Database *db, TpccRng *rng, WorkloadStats *stats, int by_name)
+{
     PaymentResult res = {0, 0.0};
-    int32_t w_id = rng_uniform(rng, 1, db->num_warehouses);
-    int32_t d_id = rng_uniform(rng, 1, TPCC_DIST_PER_WAREHOUSE);
-    double h_amount = (double)rng_uniform(rng, 100, 500000) / 100.0;
-    int by_name = (rng_uniform(rng, 1, 100) <= 60);
+    int32_t w_id = rng_oe_random_int(rng, 1, db->num_warehouses);
+    int32_t d_id = rng_oe_random_int(rng, 1, TPCC_DIST_PER_WAREHOUSE);
+    double h_amount = (double)rng_oe_random_int(rng, 1, 500000) / 100.0;
 
     Warehouse *wh = (Warehouse *)btree_lookup(db->warehouse_pk, (uint64_t)w_id);
     District *dist = (District *)btree_lookup(db->district_pk, district_key(w_id, d_id));
@@ -152,10 +200,10 @@ PaymentResult txn_payment(Database *db, TpccRng *rng, WorkloadStats *stats)
     Customer *cust = NULL;
     if (by_name) {
         char last[17];
-        tpcc_last_name(rng_nurand(rng, 255, 0, 999), last);
+        tpcc_last_name(rng_oe_nurand255(rng), last);
         cust = cust_name_idx_lookup(db, w_id, d_id, last);
     } else {
-        int32_t c_id = rng_nurand(rng, 1023, 1, TPCC_CUST_PER_DISTRICT);
+        int32_t c_id = rng_oe_nurand1023(rng);
         cust = (Customer *)btree_lookup(db->customer_pk, customer_key(w_id, d_id, c_id));
     }
     if (!cust) { stats->txn_payment++; return res; }
@@ -194,6 +242,8 @@ PaymentResult txn_payment(Database *db, TpccRng *rng, WorkloadStats *stats)
     res.c_id = cust->c_id;
     res.new_balance = cust->c_balance;
     stats->txn_payment++;
+    if (by_name) stats->txn_payment_by_name++;
+    else stats->txn_payment_by_id++;
     return res;
 }
 
@@ -201,18 +251,22 @@ PaymentResult txn_payment(Database *db, TpccRng *rng, WorkloadStats *stats)
 
 OrderStatusResult txn_order_status(Database *db, TpccRng *rng, WorkloadStats *stats)
 {
+    return txn_order_status_mode(db, rng, stats, rng_oe_random_int(rng, 1, 100) <= 60);
+}
+
+OrderStatusResult txn_order_status_mode(Database *db, TpccRng *rng, WorkloadStats *stats, int by_name)
+{
     OrderStatusResult res = {0, 0, 0};
-    int32_t w_id = rng_uniform(rng, 1, db->num_warehouses);
-    int32_t d_id = rng_uniform(rng, 1, TPCC_DIST_PER_WAREHOUSE);
-    int by_name = (rng_uniform(rng, 1, 100) <= 60);
+    int32_t w_id = rng_oe_random_int(rng, 1, db->num_warehouses);
+    int32_t d_id = rng_oe_random_int(rng, 1, TPCC_DIST_PER_WAREHOUSE);
 
     Customer *cust = NULL;
     if (by_name) {
         char last[17];
-        tpcc_last_name(rng_nurand(rng, 255, 0, 999), last);
+        tpcc_last_name(rng_oe_nurand255(rng), last);
         cust = cust_name_idx_lookup(db, w_id, d_id, last);
     } else {
-        int32_t c_id = rng_nurand(rng, 1023, 1, TPCC_CUST_PER_DISTRICT);
+        int32_t c_id = rng_oe_nurand1023(rng);
         cust = (Customer *)btree_lookup(db->customer_pk, customer_key(w_id, d_id, c_id));
     }
     if (!cust) { stats->txn_order_status++; return res; }
@@ -228,6 +282,8 @@ OrderStatusResult txn_order_status(Database *db, TpccRng *rng, WorkloadStats *st
     res.ol_count = ord->o_ol_cnt;
 
     stats->txn_order_status++;
+    if (by_name) stats->txn_order_status_by_name++;
+    else stats->txn_order_status_by_id++;
     return res;
 }
 
@@ -236,8 +292,8 @@ OrderStatusResult txn_order_status(Database *db, TpccRng *rng, WorkloadStats *st
 DeliveryResult txn_delivery(Database *db, TpccRng *rng, WorkloadStats *stats)
 {
     DeliveryResult res = {0};
-    int32_t w_id = rng_uniform(rng, 1, db->num_warehouses);
-    int32_t carrier_id = rng_uniform(rng, 1, 10);
+    int32_t w_id = rng_oe_random_int(rng, 1, db->num_warehouses);
+    int32_t carrier_id = rng_oe_random_int(rng, 1, 10);
 
     for (int32_t d_id = 1; d_id <= TPCC_DIST_PER_WAREHOUSE; d_id++) {
         uint64_t lo = neworder_key(w_id, d_id, 0);
@@ -287,14 +343,24 @@ DeliveryResult txn_delivery(Database *db, TpccRng *rng, WorkloadStats *stats)
     return res;
 }
 
+DeliveryResult txn_delivery_schedule(Database *db, TpccRng *rng, WorkloadStats *stats)
+{
+    (void)db;
+    (void)rng;
+    DeliveryResult res = {0};
+    stats->txn_delivery++;
+    stats->txn_delivery_schedule++;
+    return res;
+}
+
 /* ── Stock Level ──────────────────────────────────────────────────── */
 
 StockLevelResult txn_stock_level(Database *db, TpccRng *rng, WorkloadStats *stats)
 {
     StockLevelResult res = {0};
-    int32_t w_id = rng_uniform(rng, 1, db->num_warehouses);
-    int32_t d_id = rng_uniform(rng, 1, TPCC_DIST_PER_WAREHOUSE);
-    int32_t threshold = rng_uniform(rng, 10, 20);
+    int32_t w_id = rng_oe_random_int(rng, 1, db->num_warehouses);
+    int32_t d_id = rng_oe_random_int(rng, 1, TPCC_DIST_PER_WAREHOUSE);
+    int32_t threshold = rng_oe_random_int(rng, 10, 20);
 
     District *dist = (District *)btree_lookup(db->district_pk, district_key(w_id, d_id));
     if (!dist) { stats->txn_stock_level++; return res; }

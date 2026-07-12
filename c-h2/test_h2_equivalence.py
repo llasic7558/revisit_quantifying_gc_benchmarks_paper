@@ -1,27 +1,38 @@
 # benchmarks/c-h2/test_h2_equivalence.py
-"""Equivalence tests: C h2 TPC-C vs Java H2 JDBC transaction results."""
+"""Equivalence tests for c-h2 against DaCapo's original H2 transaction driver."""
+import os
+import json
 import subprocess
-from pathlib import Path
 from collections import defaultdict
+from pathlib import Path
 
 import pytest
 
 import sys
 sys.path.insert(0, str(Path(__file__).parent.parent))
-from conftest import (
-    BENCHMARKS_DIR,
-    compile_java, run_java, load_tsv, write_metadata,
-    save_test_output, save_diff_report,
-)
+from conftest import BENCHMARKS_DIR, compile_java, load_tsv, save_diff_report, save_test_output
 
-import os
+
 BENCHMARK_DIR = Path(__file__).parent
 H2_BIN = BENCHMARK_DIR / os.environ.get("BINARY", "./h2").lstrip("./")
-H2_JAR = BENCHMARKS_DIR / "dacapo-23.11-MR2-chopin" / "jar" / "lib" / "h2" / "h2-2.2.220.jar"
-GOLDEN_DIR = BENCHMARK_DIR / "golden"
+DERBY_TESTING_JAR = (
+    BENCHMARKS_DIR / "dacapo-23.11-MR2-chopin" / "jar" / "lib" / "derby" / "derbyTesting.jar"
+)
 
-NUM_WAREHOUSES = 2
-NUM_TRANSACTIONS = 400
+SIZE_SPECS = [
+    ("small", 2, 400),
+    ("default", 16, 100000),
+]
+TXN_TYPES = [
+    ("stock_level", "Stock level"),
+    ("order_status_by_name", "Order status by name"),
+    ("order_status_by_id", "Order status by ID"),
+    ("payment_by_name", "Payment by name"),
+    ("payment_by_id", "Payment by ID"),
+    ("delivery_schedule", "Delivery schedule"),
+    ("new_order", "New order"),
+    ("new_order_rollback", "New order rollback"),
+]
 
 
 def _ensure_c_binary():
@@ -31,47 +42,52 @@ def _ensure_c_binary():
         pytest.skip("C h2 binary not found after make")
 
 
-def _generate_golden():
-    src = BENCHMARK_DIR / "JavaH2Tpcc.java"
-    compile_java(src, classpath=str(H2_JAR), outdir=BENCHMARK_DIR)
-    GOLDEN_DIR.mkdir(parents=True, exist_ok=True)
-    cp = f"{BENCHMARK_DIR}:{H2_JAR}"
-    run_java(cp, "JavaH2Tpcc", [
-        str(NUM_WAREHOUSES), str(NUM_TRANSACTIONS),
-        str(GOLDEN_DIR / "tpcc_results.tsv"),
-        str(GOLDEN_DIR / "workload_stats.json"),
-    ])
-    write_metadata(GOLDEN_DIR, {
-        "warehouses": NUM_WAREHOUSES,
-        "transactions": NUM_TRANSACTIONS,
-    })
-
-
-def _run_c_h2(tmp_path):
+def _run_c_h2(size, tmp_path):
     _ensure_c_binary()
-    scratch = tmp_path / "scratch"
-    scratch.mkdir()
+    scratch = tmp_path / f"scratch_{size}"
+    state_path = tmp_path / f"state_{size}.json"
     result = subprocess.run(
-        [str(H2_BIN), "-s", "small", "--output", str(scratch)],
-        capture_output=True, text=True, cwd=str(BENCHMARK_DIR),
+        [str(H2_BIN), "-s", size, "-t", "1", "--output", str(scratch),
+         "--state-stats", str(state_path)],
+        capture_output=True,
+        text=True,
+        cwd=str(BENCHMARK_DIR),
     )
     if result.returncode != 0:
         raise RuntimeError(f"C h2 failed:\n{result.stderr}\n{result.stdout}")
     out_file = scratch / "h2.out0"
     if not out_file.exists():
         raise RuntimeError(f"C h2 did not produce {out_file}")
-    return out_file
+    if not state_path.exists():
+        raise RuntimeError(f"C h2 did not produce {state_path}")
+    return out_file, result.stdout, state_path
+
+
+def _run_dacapo_txn_oracle(num_transactions):
+    if not DERBY_TESTING_JAR.exists():
+        pytest.skip(f"DaCapo derbyTesting.jar not found: {DERBY_TESTING_JAR}")
+    src = BENCHMARK_DIR / "DaCapoH2TxnOracle.java"
+    compile_java(src, classpath=str(DERBY_TESTING_JAR), outdir=BENCHMARK_DIR)
+    cp = f"{BENCHMARK_DIR}:{DERBY_TESTING_JAR}"
+    result = subprocess.run(
+        ["java", "-cp", cp, "DaCapoH2TxnOracle", str(num_transactions)],
+        capture_output=True,
+        text=True,
+        cwd=str(BENCHMARK_DIR),
+    )
+    if result.returncode != 0:
+        raise RuntimeError(f"DaCapo transaction oracle failed:\n{result.stderr}\n{result.stdout}")
+    counts = {}
+    for line in result.stdout.splitlines():
+        name, count = line.rsplit("\t", 1)
+        counts[name] = int(count)
+    return counts, result.stdout
 
 
 def _parse_results(path):
-    """Parse h2 output TSV into list of (txn_id, txn_type, result_str)."""
     results = []
-    rows = load_tsv(path)
-    for row in rows:
-        txn_type = row["txn_type"]
-        txn_id = int(row["txn_id"])
-        result = row["result"]
-        results.append((txn_id, txn_type, result))
+    for row in load_tsv(path):
+        results.append((int(row["txn_id"]), row["txn_type"], row["result"]))
     return results
 
 
@@ -82,144 +98,122 @@ def _count_by_type(results):
     return dict(counts)
 
 
-# ── Fixtures ──────────────────────────────────────────────────────────────────
-
 @pytest.fixture(scope="module")
-def golden_results(regenerate):
-    if regenerate:
-        _generate_golden()
-    golden_path = GOLDEN_DIR / "tpcc_results.tsv"
-    if not golden_path.exists():
-        pytest.skip("Golden files not found. Run with --regenerate")
-    return _parse_results(golden_path)
-
-
-@pytest.fixture(scope="module")
-def c_results(tmp_path_factory):
-    tmp = tmp_path_factory.mktemp("c_h2")
-    out_path = _run_c_h2(tmp)
-    return _parse_results(out_path), out_path
+def c_results_by_size(tmp_path_factory):
+    results = {}
+    for size, _, _ in SIZE_SPECS:
+        tmp = tmp_path_factory.mktemp(f"c_h2_{size}")
+        out_path, stdout, state_path = _run_c_h2(size, tmp)
+        results[size] = (_parse_results(out_path), out_path, stdout, state_path)
+    return results
 
 
 @pytest.fixture(scope="module")
 def c_results_second(tmp_path_factory):
     tmp = tmp_path_factory.mktemp("c_h2_2")
-    out_path = _run_c_h2(tmp)
-    return _parse_results(out_path), out_path
+    out_path, _, state_path = _run_c_h2("small", tmp)
+    return _parse_results(out_path), out_path, state_path
+
+
+@pytest.fixture(scope="module")
+def dacapo_oracles():
+    return {size: _run_dacapo_txn_oracle(num_transactions)
+            for size, _, num_transactions in SIZE_SPECS}
 
 
 @pytest.fixture(scope="module", autouse=True)
-def save_artifacts(golden_results, c_results, save_outputs):
+def save_artifacts(c_results_by_size, dacapo_oracles, save_outputs):
     yield
     if not save_outputs:
         return
-    c, c_path = c_results
-    if c_path.exists():
-        save_test_output(BENCHMARK_DIR, "c_tpcc_results.tsv", c_path.read_text())
+    report = ["=== c-h2 DaCapo Transaction Mix Report ==="]
+    for size, _, _ in SIZE_SPECS:
+        c, c_path, c_stdout, state_path = c_results_by_size[size]
+        oracle_counts, oracle_stdout = dacapo_oracles[size]
+        save_test_output(BENCHMARK_DIR, f"c_tpcc_results_{size}.tsv", c_path.read_text())
+        save_test_output(BENCHMARK_DIR, f"c_tpcc_stdout_{size}.txt", c_stdout)
+        save_test_output(BENCHMARK_DIR, f"c_state_stats_{size}.json", state_path.read_text())
+        save_test_output(BENCHMARK_DIR, f"dacapo_txn_oracle_{size}.txt", oracle_stdout)
 
-    c_counts = _count_by_type(c)
-    j_counts = _count_by_type(golden_results)
-    report = [
-        "=== c-h2 Equivalence Report ===",
-        f"C transactions:    {len(c)}",
-        f"Java transactions: {len(golden_results)}",
-    ]
-    for txn_type in ["new_order", "payment", "order_status", "delivery", "stock_level"]:
-        report.append(f"  {txn_type}: C={c_counts.get(txn_type, 0)}, Java={j_counts.get(txn_type, 0)}")
-
-    # Count matching results
-    matches = 0
-    for (c_id, c_type, c_res), (j_id, j_type, j_res) in zip(c, golden_results):
-        if c_type == j_type and c_res == j_res:
-            matches += 1
-    report.append(f"Exact result matches: {matches}/{len(c)} ({100*matches/max(len(c),1):.1f}%)")
+        c_counts = _count_by_type(c)
+        report.append(f"[{size}] C transactions: {len(c)}")
+        for c_name, java_name in TXN_TYPES:
+            report.append(f"  {c_name}: C={c_counts.get(c_name, 0)}, DaCapo={oracle_counts.get(java_name, 0)}")
     save_diff_report(BENCHMARK_DIR, "comparison_report.txt", report)
 
 
-# ── Tests ─────────────────────────────────────────────────────────────────────
+@pytest.mark.parametrize("size,scale,num_transactions", SIZE_SPECS)
+def test_size_uses_dacapo_input_shape(size, scale, num_transactions, c_results_by_size):
+    c, _, stdout, _ = c_results_by_size[size]
+    assert len(c) == num_transactions
+    assert f"scale: {scale}" in stdout
+    assert f"transactions: {num_transactions}" in stdout
+    assert "SQLite-backed H2 database" in stdout
 
-def test_transaction_counts(golden_results, c_results):
-    """C and Java execute the same number of each transaction type."""
-    c, _ = c_results
+
+@pytest.mark.parametrize("size,scale,num_transactions", SIZE_SPECS)
+def test_dacapo_transaction_mix(size, scale, num_transactions, dacapo_oracles, c_results_by_size):
+    del scale, num_transactions
+    c, _, _, _ = c_results_by_size[size]
     c_counts = _count_by_type(c)
-    j_counts = _count_by_type(golden_results)
-    for txn_type in ["new_order", "payment", "order_status", "delivery", "stock_level"]:
-        c_count = c_counts.get(txn_type, 0)
-        j_count = j_counts.get(txn_type, 0)
-        assert c_count == j_count, (
-            f"{txn_type}: C={c_count}, Java={j_count}"
+    oracle_counts, _ = dacapo_oracles[size]
+    for c_name, java_name in TXN_TYPES:
+        assert c_counts.get(c_name, 0) == oracle_counts[java_name], (
+            f"{size} {c_name}: C={c_counts.get(c_name, 0)}, DaCapo={oracle_counts[java_name]}"
         )
 
 
-def test_total_transaction_count(golden_results, c_results):
-    """Both execute exactly 400 transactions."""
-    c, _ = c_results
-    assert len(c) == NUM_TRANSACTIONS, f"C has {len(c)} transactions"
-    assert len(golden_results) == NUM_TRANSACTIONS, f"Java has {len(golden_results)} transactions"
+@pytest.mark.parametrize("size,scale,num_transactions", SIZE_SPECS)
+def test_transaction_ids_are_contiguous(size, scale, num_transactions, c_results_by_size):
+    del scale
+    c, _, _, _ = c_results_by_size[size]
+    assert [txn_id for txn_id, _, _ in c] == list(range(num_transactions))
 
 
-def test_transaction_order(golden_results, c_results):
-    """Transaction types appear in the same order (same RNG sequence)."""
-    c, _ = c_results
-    mismatches = 0
-    for (c_id, c_type, _), (j_id, j_type, _) in zip(c, golden_results):
-        if c_type != j_type:
-            mismatches += 1
-    assert mismatches == 0, f"{mismatches} transaction type order mismatches"
+@pytest.mark.parametrize("size,scale,num_transactions", SIZE_SPECS)
+def test_new_order_rollback_bucket_results(size, scale, num_transactions, c_results_by_size):
+    del scale, num_transactions
+    c, _, _, _ = c_results_by_size[size]
+    rollbacks = [result for _, txn_type, result in c if txn_type == "new_order_rollback"]
+    assert len(rollbacks) > 0
+    for result in rollbacks:
+        parts = result.split(",")
+        assert parts[-1] == "1"
 
 
-def test_new_order_results(golden_results, c_results):
-    """New order transaction results: order IDs and line counts match.
-
-    Both C and Java use the same RNG and B-tree/SQL logic, so order IDs
-    and line counts should match exactly for non-rollback transactions.
-    """
-    c, _ = c_results
-    c_no = [(tid, res) for tid, ttype, res in c if ttype == "new_order"]
-    j_no = [(tid, res) for tid, ttype, res in golden_results if ttype == "new_order"]
-
-    assert len(c_no) == len(j_no), f"new_order count: C={len(c_no)}, Java={len(j_no)}"
-
-    matches = 0
-    for (c_tid, c_res), (j_tid, j_res) in zip(c_no, j_no):
-        # Parse: o_id,ol_count,total_amount,rollback
-        c_parts = c_res.split(",")
-        j_parts = j_res.split(",")
-        if len(c_parts) >= 4 and len(j_parts) >= 4:
-            if c_parts[1] == j_parts[1] and c_parts[3] == j_parts[3]:
-                matches += 1
-    match_pct = matches / max(len(c_no), 1)
-    assert match_pct >= 0.90, (
-        f"New order ol_count+rollback match rate {match_pct:.3f} < 0.90"
-    )
+@pytest.mark.parametrize("size,scale,num_transactions", SIZE_SPECS)
+def test_state_stats_shape(size, scale, num_transactions, c_results_by_size):
+    _, _, _, state_path = c_results_by_size[size]
+    state = json.loads(state_path.read_text())
+    assert state["engine"] == "sqlite"
+    assert state["tables"]["warehouse"] == scale
+    assert state["tables"]["district"] == state["tables"]["warehouse"] * 10
+    assert state["tables"]["customer"] == state["tables"]["warehouse"] * 30000
+    assert state["tables"]["item"] == 100000
+    assert state["tables"]["stock"] == state["tables"]["warehouse"] * 100000
+    assert state["tables"]["history"] >= state["tables"]["warehouse"] * 30000
+    assert state["tables"]["orders"] >= state["tables"]["warehouse"] * 30000
+    assert state["tables"]["order_line"] > state["tables"]["orders"] * 5
+    assert len(state["hashes"]["customer"]) == 16
+    assert len(state["hashes"]["stock"]) == 16
+    assert num_transactions > 0
 
 
-def test_delivery_results(golden_results, c_results):
-    """Delivery results: delivered counts are non-negative."""
-    c, _ = c_results
-    c_del = [res for _, ttype, res in c if ttype == "delivery"]
-    j_del = [res for _, ttype, res in golden_results if ttype == "delivery"]
-    assert len(c_del) == len(j_del), f"delivery count: C={len(c_del)}, Java={len(j_del)}"
-    for r in c_del:
-        assert int(r) >= 0, f"C delivery count negative: {r}"
-
-
-def test_determinism(c_results, c_results_second):
-    """Two C runs produce identical output."""
-    c1, path1 = c_results
-    c2, path2 = c_results_second
-    text1 = path1.read_text()
-    text2 = path2.read_text()
-    assert text1 == text2, "Non-deterministic output between two C runs"
+def test_small_determinism(c_results_by_size, c_results_second):
+    _, path1, _, state1 = c_results_by_size["small"]
+    _, path2, state2 = c_results_second
+    assert path1.read_text() == path2.read_text()
+    assert state1.read_text() == state2.read_text()
 
 
 def test_output_dir_auto_created(tmp_path):
-    """C h2 creates an output directory that does not already exist."""
     _ensure_c_binary()
     output_dir = tmp_path / "nested" / "out"
     result = subprocess.run(
-        [str(H2_BIN), "-s", "small", "--output", str(output_dir)],
-        capture_output=True, text=True, cwd=str(BENCHMARK_DIR),
+        [str(H2_BIN), "-s", "small", "-t", "1", "--output", str(output_dir)],
+        capture_output=True,
+        text=True,
+        cwd=str(BENCHMARK_DIR),
     )
     assert result.returncode == 0, f"C h2 failed to auto-create output dir:\n{result.stderr}\n{result.stdout}"
-    assert (output_dir / "h2.out0").exists(), "h2.out0 was not created in the auto-created output dir"
+    assert (output_dir / "h2.out0").exists()

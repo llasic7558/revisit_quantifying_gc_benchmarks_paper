@@ -213,16 +213,16 @@ static inline uint64_t stock_key(int32_t w_id, int32_t i_id) {
 
 /* ── TPC-C RNG (matches java.util.Random exactly) ──────────────── */
 
-#define LCG_A 0x5DEECE66DLL
-#define LCG_C 0xBLL
-#define LCG_M ((1LL << 48) - 1)
+#define LCG_A 0x5DEECE66DULL
+#define LCG_C 0xBULL
+#define LCG_M ((1ULL << 48) - 1)
 
 typedef struct {
-    int64_t state;
+    uint64_t state;
 } TpccRng;
 
 static inline void rng_init(TpccRng *rng, int64_t seed) {
-    rng->state = (seed ^ LCG_A) & LCG_M;
+    rng->state = ((uint64_t)seed ^ LCG_A) & LCG_M;
 }
 
 static inline int32_t rng_next(TpccRng *rng, int32_t bits) {
@@ -241,12 +241,41 @@ static inline int32_t rng_next_int(TpccRng *rng, int32_t bound) {
     return val;
 }
 
+static inline double rng_next_double(TpccRng *rng) {
+    int64_t hi = (int64_t)rng_next(rng, 26);
+    int64_t lo = (int64_t)rng_next(rng, 27);
+    return (double)((hi << 27) + lo) / 9007199254740992.0;
+}
+
 static inline int32_t rng_uniform(TpccRng *rng, int32_t lo, int32_t hi) {
     return lo + rng_next_int(rng, hi - lo + 1);
 }
 
+static inline int32_t rng_oe_random_int(TpccRng *rng, int32_t lo, int32_t hi) {
+    double scaled = rng_next_double(rng) * (double)(hi - lo) + 0.5;
+    return lo + (int32_t)scaled;
+}
+
 static inline int32_t rng_nurand(TpccRng *rng, int32_t A, int32_t x, int32_t y) {
     return (((rng_uniform(rng, 0, A) | rng_uniform(rng, x, y)) + 42) % (y - x + 1)) + x;
+}
+
+static inline int32_t rng_oe_nurand8191(TpccRng *rng) {
+    return ((rng_oe_random_int(rng, 0, 8191) |
+             rng_oe_random_int(rng, 1, 10000)) +
+             rng_oe_random_int(rng, 0, 8191)) % 10000 + 1;
+}
+
+static inline int32_t rng_oe_nurand1023(TpccRng *rng) {
+    return ((rng_oe_random_int(rng, 0, 1023) |
+             rng_oe_random_int(rng, 1, 1000)) +
+             rng_oe_random_int(rng, 0, 1023)) % 1000 + 1;
+}
+
+static inline int32_t rng_oe_nurand255(TpccRng *rng) {
+    return ((rng_oe_random_int(rng, 0, 255) |
+             rng_oe_random_int(rng, 0, 999)) +
+             rng_oe_random_int(rng, 0, 255)) % 1000;
 }
 
 /* ── TPC-C Constants ────────────────────────────────────────────── */
@@ -256,6 +285,8 @@ static inline int32_t rng_nurand(TpccRng *rng, int32_t A, int32_t x, int32_t y) 
 #define TPCC_NUM_ITEMS          100000
 #define TPCC_ORD_PER_DISTRICT   3000
 #define TPCC_NEWORD_PER_DISTRICT 900
+#define TPCC_DACAPO_SEED        897523978813691LL
+#define TPCC_DACAPO_SEED_STEP   100000LL
 
 static const char *TPCC_SYLLABLES[10] = {
     "BAR", "OUGHT", "ABLE", "PRI", "PRES",
@@ -325,6 +356,10 @@ typedef struct {
 typedef struct {
     long txn_new_order, txn_payment, txn_order_status;
     long txn_delivery, txn_stock_level;
+    long txn_order_status_by_name, txn_order_status_by_id;
+    long txn_payment_by_name, txn_payment_by_id;
+    long txn_delivery_schedule;
+    long txn_new_order_normal, txn_new_order_rollback;
     long rows_inserted, rows_updated, rows_deleted;
     long new_order_rollbacks;
 } WorkloadStats;
@@ -337,9 +372,13 @@ void      db_destroy(Database *db);
 /* ── Transaction Functions ──────────────────────────────────────── */
 
 NewOrderResult    txn_new_order(Database *db, TpccRng *rng, WorkloadStats *stats);
+NewOrderResult    txn_new_order_forced(Database *db, TpccRng *rng, WorkloadStats *stats, int force_rollback);
 PaymentResult     txn_payment(Database *db, TpccRng *rng, WorkloadStats *stats);
+PaymentResult     txn_payment_mode(Database *db, TpccRng *rng, WorkloadStats *stats, int by_name);
 OrderStatusResult txn_order_status(Database *db, TpccRng *rng, WorkloadStats *stats);
+OrderStatusResult txn_order_status_mode(Database *db, TpccRng *rng, WorkloadStats *stats, int by_name);
 DeliveryResult    txn_delivery(Database *db, TpccRng *rng, WorkloadStats *stats);
+DeliveryResult    txn_delivery_schedule(Database *db, TpccRng *rng, WorkloadStats *stats);
 StockLevelResult  txn_stock_level(Database *db, TpccRng *rng, WorkloadStats *stats);
 
 /* ── Helpers ────────────────────────────────────────────────────── */

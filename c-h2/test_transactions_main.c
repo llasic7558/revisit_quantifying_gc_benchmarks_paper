@@ -28,17 +28,15 @@ static void test_new_order(void)
 {
     District *d = (District *)btree_lookup(test_db->district_pk, district_key(1, 1));
     int32_t old_next_o_id = d->d_next_o_id;
+    int32_t old_order_count = test_db->order_pk->size;
 
     NewOrderResult r = txn_new_order(test_db, &test_rng, &test_stats);
     CHECK(r.ol_count >= 5 && r.ol_count <= 15, "order line count in [5,15]");
     CHECK(r.total_amount > 0.0 || r.rollback, "total amount > 0 or rollback");
     CHECK(test_stats.txn_new_order == 1, "new_order counter incremented");
 
-    /* The txn may have gone to a different district, so check broadly */
-    if (!r.rollback && r.o_id == old_next_o_id) {
-        Order *ord = (Order *)btree_lookup(test_db->order_pk, order_key(1, 1, r.o_id));
-        CHECK(ord != NULL, "order inserted in B-tree");
-    }
+    if (!r.rollback)
+        CHECK(test_db->order_pk->size == old_order_count + 1, "order inserted in B-tree");
     (void)old_next_o_id;
 }
 

@@ -1,7 +1,11 @@
-set(SRCS h2.c btree.c schema.c transactions.c alloc_track.c)
-set(LIBS Threads::Threads m)
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(SQLITE3 REQUIRED sqlite3)
+
+set(SRCS h2.c h2_sqlite.c btree.c schema.c transactions.c alloc_track.c)
+set(LIBS Threads::Threads m ${SQLITE3_LIBRARIES})
 
 add_executable(h2 ${SRCS})
+target_include_directories(h2 PRIVATE ${SQLITE3_INCLUDE_DIRS})
 target_link_libraries(h2 PRIVATE ${LIBS})
 
 # Tests
