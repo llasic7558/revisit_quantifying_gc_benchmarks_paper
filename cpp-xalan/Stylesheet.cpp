@@ -12,8 +12,8 @@
 //   - TmplIndex hash buckets -> unordered_map<string, vector<int>>
 //     (semantically equivalent -- see Stylesheet.hpp)
 //
-// execute() bodies are NOT implemented here -- see the TEMP stubs block at
-// the end of this file.
+// execute() bodies are NOT implemented here -- see Transform.cpp (Task 6),
+// which defines every XslInstruction::execute() out-of-line.
 #include "Stylesheet.hpp"
 
 #include <cctype>
@@ -339,29 +339,5 @@ std::unique_ptr<Stylesheet> xsl_parse(const std::string& text) {
 
     return ss;
 }
-
-// ── TEMP stubs — real bodies land in Transform.cpp (Task 6) ────────────
-// XslInstruction::execute() depends on XPath evaluation + template
-// dispatch (TransformContext), neither of which exists yet. Each stub
-// below is a deliberate, documented sequencing device so the Stylesheet
-// module builds and tests independently of Task 6; every stub is a no-op.
-// Task 6 Step 1 deletes this entire block and supplies the real
-// definitions in Transform.cpp.
-void ValueOf::execute(TransformContext&, std::string&) const {}
-void ApplyTemplates::execute(TransformContext&, std::string&) const {}
-void ForEach::execute(TransformContext&, std::string&) const {}
-void If::execute(TransformContext&, std::string&) const {}
-void Choose::execute(TransformContext&, std::string&) const {}
-void Text::execute(TransformContext&, std::string&) const {}
-void AttributeInstr::execute(TransformContext&, std::string&) const {}
-void ElementInstr::execute(TransformContext&, std::string&) const {}
-void WithParam::execute(TransformContext&, std::string&) const {}
-void CallTemplate::execute(TransformContext&, std::string&) const {}
-void Param::execute(TransformContext&, std::string&) const {}
-void Variable::execute(TransformContext&, std::string&) const {}
-void Copy::execute(TransformContext&, std::string&) const {}
-void Number::execute(TransformContext&, std::string&) const {}
-void Message::execute(TransformContext&, std::string&) const {}
-void LiteralElement::execute(TransformContext&, std::string&) const {}
 
 } // namespace cpp_xalan

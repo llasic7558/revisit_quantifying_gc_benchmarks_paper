@@ -43,7 +43,24 @@ target_include_directories(cpp_xalan_stylesheet PUBLIC ${CMAKE_CURRENT_SOURCE_DI
 target_link_libraries(cpp_xalan_stylesheet PUBLIC cpp_xalan_dom)
 target_compile_options(cpp_xalan_stylesheet PRIVATE ${CPP_XALAN_WARNINGS})
 
+add_library(cpp_xalan_transform STATIC Transform.cpp)
+target_include_directories(cpp_xalan_transform PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+target_link_libraries(cpp_xalan_transform PUBLIC
+    cpp_xalan_dom cpp_xalan_xpath cpp_xalan_stylesheet cpp_xalan_serialize)
+target_compile_options(cpp_xalan_transform PRIVATE ${CPP_XALAN_WARNINGS})
+
+# cpp_xalan_stylesheet only DECLARES XslInstruction::execute() (Instructions.hpp);
+# the real bodies are DEFINED in cpp_xalan_transform (Transform.cpp, Task 6).
+# Any consumer that instantiates a concrete XslInstruction subclass -- which
+# xsl_parse() does -- needs those definitions at link time, so
+# cpp_xalan_test_stylesheet (built from Task 5, before Transform.cpp existed)
+# now links cpp_xalan_transform too.
 add_executable(cpp_xalan_test_stylesheet test_stylesheet_main.cpp)
-target_link_libraries(cpp_xalan_test_stylesheet PRIVATE cpp_xalan_stylesheet)
+target_link_libraries(cpp_xalan_test_stylesheet PRIVATE cpp_xalan_transform)
 target_compile_options(cpp_xalan_test_stylesheet PRIVATE ${CPP_XALAN_WARNINGS})
 add_test(NAME cpp_xalan_stylesheet COMMAND cpp_xalan_test_stylesheet)
+
+add_executable(cpp_xalan_test_transform test_transform_main.cpp)
+target_link_libraries(cpp_xalan_test_transform PRIVATE cpp_xalan_transform)
+target_compile_options(cpp_xalan_test_transform PRIVATE ${CPP_XALAN_WARNINGS})
+add_test(NAME cpp_xalan_transform COMMAND cpp_xalan_test_transform)
