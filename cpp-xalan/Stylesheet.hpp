@@ -18,12 +18,10 @@
 //     spurious candidates without changing observable behaviour)
 //   - TRACKED_* allocation + xsl_free -> RAII / unique_ptr, no manual free
 //
-// execute() BODIES are NOT implemented here -- they depend on XPath
-// evaluation and template dispatch machinery built in Task 6
-// (Transform.cpp). This header only declares the virtual interface;
-// Stylesheet.cpp provides temporary no-op stub definitions so this module
-// builds and tests independently (see the "TEMP stubs" block at the end of
-// Stylesheet.cpp, deleted by Task 6).
+// execute() BODIES are NOT implemented in Stylesheet.cpp -- they depend on
+// XPath evaluation and template dispatch machinery, and are defined
+// out-of-line in Transform.cpp. This header only declares the virtual
+// interface (Instructions.hpp declares the concrete subclasses).
 #ifndef CPP_XALAN_STYLESHEET_HPP
 #define CPP_XALAN_STYLESHEET_HPP
 
@@ -38,7 +36,7 @@ namespace cpp_xalan {
 // Defined in Transform.cpp (Task 6): holds XPath evaluation context,
 // variable/parameter scope, id index, output accumulation, etc. Only a
 // reference to it is needed to declare execute() -- no definition required
-// here (see Stylesheet.cpp's TEMP stub block).
+// here (the execute() bodies that use it are defined in Transform.cpp).
 struct TransformContext;
 
 // Base of the instruction hierarchy. One concrete subclass per XslType

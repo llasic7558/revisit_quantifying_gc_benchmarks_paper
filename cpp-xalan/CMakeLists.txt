@@ -1,6 +1,7 @@
 # cpp-xalan — idiomatic C++ port of c-xalan's XSLT-subset engine.
 # Mirrors DaCapo xalan: transform the DocBook XML corpus with xmlspec.xsl.
-cmake_minimum_required(VERSION 3.16)
+# (cmake_minimum_required / CXX standard are set by the root CMakeLists.txt;
+#  like the sibling cpp-* subdirs, this one does not repeat them.)
 
 set(CPP_XALAN_WARNINGS
     -Wall -Wextra -Wpedantic

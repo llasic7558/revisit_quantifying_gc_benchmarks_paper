@@ -119,3 +119,15 @@ cd cpp-xalan
 - `large` size was not run for this validation pass (default-size gate is
   the acceptance minimum per the porting skill; small is the development
   gate).
+- **Result-tree-fragment (RTF) bodies containing element markup are outside
+  the faithful subset.** When an `xsl:variable` / `xsl:param` /
+  `xsl:with-param` / `xsl:attribute` body contains a literal or computed
+  element, c-xalan materializes the RTF as a temporary DOM subtree and takes
+  its `dom_text_content()` (text descendants only, all tags dropped), whereas
+  cpp-xalan's fused transform+serialize would embed the element markup. This
+  divergence is **latent on the actual workload**: every RTF-producing body in
+  `data/xmlspec.xsl` is `select`-only or resolves to `value-of`/`text` (no
+  element markup), which is why small-size output is byte-identical to
+  c-xalan. It is documented here rather than fixed because the port targets
+  workload-equivalence on this stylesheet, not a general-purpose XSLT engine;
+  a stylesheet that puts element markup inside an RTF body is out of scope.
