@@ -116,9 +116,15 @@ int main(int argc, char** argv) {
     long transforms_per_iter = 0;
 
     try {
+        // Load the stylesheet + corpus ONCE, before the -n loop (matches
+        // c-xalan's main(): the single xsl_parse() call and xml_texts[]
+        // cache populated before its num_iterations loop). Only the
+        // transform pass repeats per iteration.
+        LoadedWorkload workload = load_workload(data_dir);
+
         for (int iter = 0; iter < num_iterations; ++iter) {
             const bool is_final = (iter == num_iterations - 1);
-            RunResult r = run(data_dir, num_reps, is_final, output_dir);
+            RunResult r = run_prepared(workload, num_reps, is_final, output_dir);
 
             total_nodes_visited += r.nodes_visited;
             total_templates_matched += r.templates_matched;

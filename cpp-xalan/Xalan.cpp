@@ -73,23 +73,28 @@ std::vector<std::string> discover_xml(const std::string& data_dir) {
     return files;
 }
 
-RunResult run(const std::string& data_dir, int reps, bool write_output,
-              const std::string& out_dir) {
-    RunResult result;
+LoadedWorkload load_workload(const std::string& data_dir) {
+    LoadedWorkload w;
 
     // Parse the XSL stylesheet once (matches c-xalan's single xsl_parse()
     // call in main(), before the iteration loop).
     std::string xsl_text = read_file_or_throw(data_dir + "/xmlspec.xsl");
-    std::unique_ptr<Stylesheet> ss = xsl_parse(xsl_text);
+    w.stylesheet = xsl_parse(xsl_text);
 
     // Discover corpus + cache raw file contents (matches c-xalan's
     // xml_texts[] cache, populated once before the rep loop).
-    std::vector<std::string> names = discover_xml(data_dir);
-    std::vector<std::string> texts;
-    texts.reserve(names.size());
-    for (const auto& name : names) {
-        texts.push_back(read_file_or_throw(data_dir + "/" + name));
+    w.names = discover_xml(data_dir);
+    w.texts.reserve(w.names.size());
+    for (const auto& name : w.names) {
+        w.texts.push_back(read_file_or_throw(data_dir + "/" + name));
     }
+
+    return w;
+}
+
+RunResult run_prepared(const LoadedWorkload& w, int reps, bool write_output,
+                        const std::string& out_dir) {
+    RunResult result;
 
     if (write_output && !out_dir.empty()) {
         std::error_code ec;
@@ -102,9 +107,9 @@ RunResult run(const std::string& data_dir, int reps, bool write_output,
     // (is_final_iter && rep==0) -> dom_free`. ids is always NULL/nullptr
     // here -- c-xalan never builds an IdIndex in this driver.
     for (int rep = 0; rep < reps; ++rep) {
-        for (std::size_t f = 0; f < names.size(); ++f) {
-            std::unique_ptr<Node> doc = xml_parse(texts[f]);
-            std::string html = xsl_transform(doc.get(), *ss, nullptr,
+        for (std::size_t f = 0; f < w.names.size(); ++f) {
+            std::unique_ptr<Node> doc = xml_parse(w.texts[f]);
+            std::string html = xsl_transform(doc.get(), *w.stylesheet, nullptr,
                                               result.nodes_visited,
                                               result.templates_matched);
 
@@ -114,7 +119,7 @@ RunResult run(const std::string& data_dir, int reps, bool write_output,
 
             if (write_output && rep == 0 && !out_dir.empty()) {
                 std::string out_path =
-                    out_dir + "/" + strip_xml_ext(names[f]) + ".html";
+                    out_dir + "/" + strip_xml_ext(w.names[f]) + ".html";
                 std::ofstream out(out_path, std::ios::binary);
                 out << html;
             }
@@ -122,6 +127,12 @@ RunResult run(const std::string& data_dir, int reps, bool write_output,
     }
 
     return result;
+}
+
+RunResult run(const std::string& data_dir, int reps, bool write_output,
+              const std::string& out_dir) {
+    LoadedWorkload w = load_workload(data_dir);
+    return run_prepared(w, reps, write_output, out_dir);
 }
 
 } // namespace cpp_xalan
