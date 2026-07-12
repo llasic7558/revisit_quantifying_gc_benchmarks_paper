@@ -1,0 +1,17 @@
+# cpp-h2 — idiomatic C++ port of DaCapo h2's TPC-C workload (SQLite-backed).
+# CXX standard / cmake_minimum_required / CXX flags come from the root CMakeLists.
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(SQLITE3 REQUIRED sqlite3)
+
+set(CPP_H2_WARNINGS
+    -Wall -Wextra -Wpedantic
+    -Wnon-virtual-dtor -Wold-style-cast -Woverloaded-virtual)
+
+add_library(cpp_h2_tpcc STATIC Tpcc.cpp)
+target_include_directories(cpp_h2_tpcc PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+target_compile_options(cpp_h2_tpcc PRIVATE ${CPP_H2_WARNINGS})
+
+add_executable(cpp_h2_test_tpcc_rng test_tpcc_rng_main.cpp)
+target_link_libraries(cpp_h2_test_tpcc_rng PRIVATE cpp_h2_tpcc)
+target_compile_options(cpp_h2_test_tpcc_rng PRIVATE ${CPP_H2_WARNINGS})
+add_test(NAME cpp_h2_tpcc_rng COMMAND cpp_h2_test_tpcc_rng)
