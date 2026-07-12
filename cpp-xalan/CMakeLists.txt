@@ -17,3 +17,13 @@ add_executable(cpp_xalan_test_dom_parser test_dom_parser_main.cpp)
 target_link_libraries(cpp_xalan_test_dom_parser PRIVATE cpp_xalan_dom)
 target_compile_options(cpp_xalan_test_dom_parser PRIVATE ${CPP_XALAN_WARNINGS})
 add_test(NAME cpp_xalan_dom_parser COMMAND cpp_xalan_test_dom_parser)
+
+add_library(cpp_xalan_serialize STATIC Serialize.cpp)
+target_include_directories(cpp_xalan_serialize PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+target_link_libraries(cpp_xalan_serialize PUBLIC cpp_xalan_dom)
+target_compile_options(cpp_xalan_serialize PRIVATE ${CPP_XALAN_WARNINGS})
+
+add_executable(cpp_xalan_test_serialize test_serialize_main.cpp)
+target_link_libraries(cpp_xalan_test_serialize PRIVATE cpp_xalan_serialize)
+target_compile_options(cpp_xalan_test_serialize PRIVATE ${CPP_XALAN_WARNINGS})
+add_test(NAME cpp_xalan_serialize COMMAND cpp_xalan_test_serialize)
