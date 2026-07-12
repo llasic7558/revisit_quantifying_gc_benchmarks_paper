@@ -240,3 +240,113 @@ def test_cpp_matches_java_normalized(cpp_out, java_out):
         f"{len(failures)}/{len(stems)} files differ from Java after normalization:\n"
         + "\n".join(failures[:5])
     )
+
+
+# ── Determinism: two cpp-xalan runs produce byte-identical output ──────────
+
+def test_cpp_xalan_deterministic(tmp_path):
+    _ensure_cpp_binary()
+    outs = []
+    for i in range(2):
+        d = tmp_path / f"run{i}"
+        d.mkdir()
+        result = subprocess.run(
+            [str(CPP_BIN), "-s", "small", "--output", str(d)],
+            cwd=HERE, capture_output=True, text=True,
+        )
+        assert result.returncode == 0, f"cpp_xalan failed:\n{result.stdout}\n{result.stderr}"
+        outs.append(sorted((p.name, p.read_bytes()) for p in d.glob("*.html")))
+
+    if outs[0] == outs[1]:
+        return
+
+    files0 = dict(outs[0])
+    files1 = dict(outs[1])
+    for name in sorted(set(files0) | set(files1)):
+        if files0.get(name) != files1.get(name):
+            pytest.fail(f"cpp-xalan output not deterministic across runs: first differing file is {name!r}")
+    pytest.fail("cpp-xalan output not deterministic across runs (file set differs)")
+
+
+# ── Workload-counter parity: cpp-xalan == c-xalan EXACTLY at small ─────────
+
+_CPP_COUNTER_PATTERNS = {
+    "Transforms": re.compile(r"^\s*Transforms:\s*(\d+)", re.MULTILINE),
+    "nodes_visited": re.compile(r"^\s*nodes_visited:\s*(\d+)", re.MULTILINE),
+    "templates_matched": re.compile(r"^\s*templates_matched:\s*(\d+)", re.MULTILINE),
+    "output_chars": re.compile(r"^\s*output_chars:\s*(\d+)", re.MULTILINE),
+}
+
+# Sanity anchors observed during Task 6/7/9 verification at -s small.
+_EXPECTED_COUNTERS = {
+    "transforms": 34,
+    "nodes": 14482,
+    "templates": 5960,
+    "output_chars": 483112,
+}
+
+
+def test_cpp_xalan_counters_exact_match_c_xalan(tmp_path):
+    _ensure_cpp_binary()
+
+    if not C_BIN.exists():
+        subprocess.run(["make", "-C", str(C_DIR)], check=False, capture_output=True, text=True)
+    if not C_BIN.exists():
+        pytest.skip(f"c-xalan binary not found after make: {C_BIN}")
+
+    # c-xalan counters, via --workload-stats JSON.
+    stats_path = tmp_path / "cx.json"
+    c_result = subprocess.run(
+        [str(C_BIN), "-s", "small", "--workload-stats", str(stats_path)],
+        cwd=C_DIR, capture_output=True, text=True,
+    )
+    if c_result.returncode != 0 or not stats_path.exists():
+        pytest.skip(
+            "c-xalan --workload-stats unavailable in this environment "
+            f"(rc={c_result.returncode}):\n{c_result.stdout}\n{c_result.stderr}"
+        )
+
+    import json
+    c_stats = json.loads(stats_path.read_text())
+    c_counters = c_stats.get("counters", {})
+    for key in ("transforms_executed", "xml_nodes_visited", "templates_matched", "output_chars_written"):
+        if key not in c_counters:
+            pytest.skip(f"c-xalan --workload-stats JSON missing expected key {key!r}")
+
+    # cpp-xalan counters, via stdout grep.
+    cpp_result = subprocess.run(
+        [str(CPP_BIN), "-s", "small"],
+        cwd=HERE, capture_output=True, text=True,
+    )
+    assert cpp_result.returncode == 0, f"cpp_xalan failed:\n{cpp_result.stdout}\n{cpp_result.stderr}"
+    blob = cpp_result.stdout + cpp_result.stderr
+
+    cpp_counters = {}
+    for label, pattern in _CPP_COUNTER_PATTERNS.items():
+        m = pattern.search(blob)
+        assert m, f"cpp-xalan stdout missing expected '{label}:' line:\n{blob}"
+        cpp_counters[label] = int(m.group(1))
+
+    # Mapping: cpp label -> c JSON key.
+    pairs = [
+        ("Transforms", "transforms_executed"),
+        ("nodes_visited", "xml_nodes_visited"),
+        ("templates_matched", "templates_matched"),
+        ("output_chars", "output_chars_written"),
+    ]
+
+    mismatches = [
+        f"{cpp_label} (cpp={cpp_counters[cpp_label]}) != {c_key} (c={c_counters[c_key]})"
+        for cpp_label, c_key in pairs
+        if cpp_counters[cpp_label] != c_counters[c_key]
+    ]
+    assert not mismatches, (
+        "cpp-xalan and c-xalan workload counters diverged at -s small "
+        "(expected EXACT match, no tolerance):\n" + "\n".join(mismatches)
+    )
+
+    # Sanity anchors: confirm the exact values we verified previously.
+    assert cpp_counters["Transforms"] == _EXPECTED_COUNTERS["transforms"]
+    assert cpp_counters["nodes_visited"] == _EXPECTED_COUNTERS["nodes"]
+    assert cpp_counters["templates_matched"] == _EXPECTED_COUNTERS["templates"]
+    assert cpp_counters["output_chars"] == _EXPECTED_COUNTERS["output_chars"]
