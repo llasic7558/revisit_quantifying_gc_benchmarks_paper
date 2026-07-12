@@ -37,3 +37,13 @@ add_executable(cpp_xalan_test_xpath test_xpath_main.cpp)
 target_link_libraries(cpp_xalan_test_xpath PRIVATE cpp_xalan_xpath)
 target_compile_options(cpp_xalan_test_xpath PRIVATE ${CPP_XALAN_WARNINGS})
 add_test(NAME cpp_xalan_xpath COMMAND cpp_xalan_test_xpath)
+
+add_library(cpp_xalan_stylesheet STATIC Stylesheet.cpp)
+target_include_directories(cpp_xalan_stylesheet PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+target_link_libraries(cpp_xalan_stylesheet PUBLIC cpp_xalan_dom)
+target_compile_options(cpp_xalan_stylesheet PRIVATE ${CPP_XALAN_WARNINGS})
+
+add_executable(cpp_xalan_test_stylesheet test_stylesheet_main.cpp)
+target_link_libraries(cpp_xalan_test_stylesheet PRIVATE cpp_xalan_stylesheet)
+target_compile_options(cpp_xalan_test_stylesheet PRIVATE ${CPP_XALAN_WARNINGS})
+add_test(NAME cpp_xalan_stylesheet COMMAND cpp_xalan_test_stylesheet)
