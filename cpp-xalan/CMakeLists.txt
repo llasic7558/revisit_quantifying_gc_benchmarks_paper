@@ -7,4 +7,13 @@ set(CPP_XALAN_WARNINGS
     -Wnon-virtual-dtor -Wold-style-cast -Woverloaded-virtual)
 
 # Engine libraries and executable are added incrementally by the port tasks.
-# (No targets yet — subdir is guarded/valid so the tree still builds.)
+
+add_library(cpp_xalan_dom STATIC Dom.cpp)
+target_include_directories(cpp_xalan_dom PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+target_link_libraries(cpp_xalan_dom PUBLIC cpp_common_alloc_track)
+target_compile_options(cpp_xalan_dom PRIVATE ${CPP_XALAN_WARNINGS})
+
+add_executable(cpp_xalan_test_dom_parser test_dom_parser_main.cpp)
+target_link_libraries(cpp_xalan_test_dom_parser PRIVATE cpp_xalan_dom)
+target_compile_options(cpp_xalan_test_dom_parser PRIVATE ${CPP_XALAN_WARNINGS})
+add_test(NAME cpp_xalan_dom_parser COMMAND cpp_xalan_test_dom_parser)
