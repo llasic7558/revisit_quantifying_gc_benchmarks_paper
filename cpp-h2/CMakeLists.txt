@@ -25,3 +25,13 @@ add_executable(cpp_h2_test_sqlite test_sqlite_main.cpp)
 target_link_libraries(cpp_h2_test_sqlite PRIVATE cpp_h2_sqlite)
 target_compile_options(cpp_h2_test_sqlite PRIVATE ${CPP_H2_WARNINGS})
 add_test(NAME cpp_h2_sqlite COMMAND cpp_h2_test_sqlite)
+
+add_library(cpp_h2_schema STATIC Schema.cpp)
+target_include_directories(cpp_h2_schema PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+target_link_libraries(cpp_h2_schema PUBLIC cpp_h2_sqlite cpp_h2_tpcc)
+target_compile_options(cpp_h2_schema PRIVATE ${CPP_H2_WARNINGS})
+
+add_executable(cpp_h2_test_schema test_schema_main.cpp)
+target_link_libraries(cpp_h2_test_schema PRIVATE cpp_h2_schema)
+target_compile_options(cpp_h2_test_schema PRIVATE ${CPP_H2_WARNINGS})
+add_test(NAME cpp_h2_schema COMMAND cpp_h2_test_schema)
