@@ -57,7 +57,7 @@ branch (`cpp-h2-port`), not asserted from memory:
   (scale 16 / 100000 txns) — PASS.
 - **Byte-identical state-stats JSON** vs `c-h2` at `small` and `default` — PASS.
 - **DaCapo oracle transaction-mix counts** (`Submitter.TX_CUM_PROB` / `OERandom`-derived
-  bucket counts) match at `default` — PASS.
+  bucket counts) match at `small` and `default` — PASS.
 - **Determinism**: repeated runs at the same size produce identical output — PASS.
 - **Unit tests**: TPC-C RNG parity (`cpp_h2_test_tpcc_rng`), RAII SQLite wrapper
   (`cpp_h2_test_sqlite`), schema/row-count sanity (`cpp_h2_test_schema`), end-to-end smoke
@@ -103,6 +103,11 @@ python3 -m pytest cpp-h2/test_cpp_h2_equivalence.py -v
   checked against `c-h2` (byte-identical output and state-stats), with DaCapo oracle
   transaction-mix counts as an independent secondary cross-check — not against literal H2
   internals.
+- **Equivalence surface is `h2.out0` + state-stats only.** `cpp-h2` intentionally does not
+  emit the separate workload-stats JSON that `c-h2` can write; the `WorkloadStats` counters
+  are still tracked internally (to drive the transaction bodies) but are not part of the
+  equivalence contract, which is the per-transaction `h2.out0` rows plus the `--state-stats`
+  summary. stdout progress banners also differ from `c-h2` by design and are not compared.
 - **Label to use**: idiomatic-C++ (SQLite-backed) port of DaCapo H2's TPC-C-like workload.
 
 ## Reproduction Commands
