@@ -40,3 +40,8 @@ add_library(cpp_h2_txn STATIC Transactions.cpp)
 target_include_directories(cpp_h2_txn PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(cpp_h2_txn PUBLIC cpp_h2_sqlite cpp_h2_tpcc)
 target_compile_options(cpp_h2_txn PRIVATE ${CPP_H2_WARNINGS})
+
+add_library(cpp_h2_state_stats STATIC StateStats.cpp)
+target_include_directories(cpp_h2_state_stats PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+target_link_libraries(cpp_h2_state_stats PUBLIC cpp_h2_sqlite)
+target_compile_options(cpp_h2_state_stats PRIVATE ${CPP_H2_WARNINGS})
