@@ -1,0 +1,7 @@
+# Build artifacts
+build*/
+*.o
+
+# Generated files
+test_outputs/
+__pycache__/
