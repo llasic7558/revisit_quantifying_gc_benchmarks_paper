@@ -69,11 +69,16 @@ int main(int argc, char** argv) {
     else { std::fprintf(stderr, "bad size: %s\n", size.c_str()); return 2; }
 
     if (alloc_stats) track_allocs = 1;
-    int rc = run(cfg);
-    if (alloc_stats) {
-        print_alloc_stats(stderr);
-        print_mallinfo_summary(stderr);
-        print_t1_t3_agreement(stderr);
+    try {
+        int rc = run(cfg);
+        if (alloc_stats) {
+            print_alloc_stats(stderr);
+            print_mallinfo_summary(stderr);
+            print_t1_t3_agreement(stderr);
+        }
+        return rc;
+    } catch (const std::exception& e) {
+        std::fprintf(stderr, "ERROR: %s\n", e.what());
+        return 1;
     }
-    return rc;
 }
