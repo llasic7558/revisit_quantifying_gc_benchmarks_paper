@@ -15,3 +15,13 @@ add_executable(cpp_h2_test_tpcc_rng test_tpcc_rng_main.cpp)
 target_link_libraries(cpp_h2_test_tpcc_rng PRIVATE cpp_h2_tpcc)
 target_compile_options(cpp_h2_test_tpcc_rng PRIVATE ${CPP_H2_WARNINGS})
 add_test(NAME cpp_h2_tpcc_rng COMMAND cpp_h2_test_tpcc_rng)
+
+add_library(cpp_h2_sqlite STATIC Sqlite.cpp)
+target_include_directories(cpp_h2_sqlite PUBLIC ${CMAKE_CURRENT_SOURCE_DIR} ${SQLITE3_INCLUDE_DIRS})
+target_link_libraries(cpp_h2_sqlite PUBLIC ${SQLITE3_LIBRARIES})
+target_compile_options(cpp_h2_sqlite PRIVATE ${CPP_H2_WARNINGS})
+
+add_executable(cpp_h2_test_sqlite test_sqlite_main.cpp)
+target_link_libraries(cpp_h2_test_sqlite PRIVATE cpp_h2_sqlite)
+target_compile_options(cpp_h2_test_sqlite PRIVATE ${CPP_H2_WARNINGS})
+add_test(NAME cpp_h2_sqlite COMMAND cpp_h2_test_sqlite)
