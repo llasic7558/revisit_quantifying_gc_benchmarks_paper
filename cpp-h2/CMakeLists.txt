@@ -35,3 +35,8 @@ add_executable(cpp_h2_test_schema test_schema_main.cpp)
 target_link_libraries(cpp_h2_test_schema PRIVATE cpp_h2_schema)
 target_compile_options(cpp_h2_test_schema PRIVATE ${CPP_H2_WARNINGS})
 add_test(NAME cpp_h2_schema COMMAND cpp_h2_test_schema)
+
+add_library(cpp_h2_txn STATIC Transactions.cpp)
+target_include_directories(cpp_h2_txn PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+target_link_libraries(cpp_h2_txn PUBLIC cpp_h2_sqlite cpp_h2_tpcc)
+target_compile_options(cpp_h2_txn PRIVATE ${CPP_H2_WARNINGS})
