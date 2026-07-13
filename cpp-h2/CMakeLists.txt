@@ -45,3 +45,18 @@ add_library(cpp_h2_state_stats STATIC StateStats.cpp)
 target_include_directories(cpp_h2_state_stats PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(cpp_h2_state_stats PUBLIC cpp_h2_sqlite)
 target_compile_options(cpp_h2_state_stats PRIVATE ${CPP_H2_WARNINGS})
+
+add_library(cpp_h2_core STATIC H2.cpp)
+target_include_directories(cpp_h2_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+target_link_libraries(cpp_h2_core PUBLIC
+    cpp_h2_sqlite cpp_h2_tpcc cpp_h2_schema cpp_h2_txn cpp_h2_state_stats)
+target_compile_options(cpp_h2_core PRIVATE ${CPP_H2_WARNINGS})
+
+add_executable(cpp_h2 main.cpp)
+target_link_libraries(cpp_h2 PRIVATE cpp_h2_core cpp_common_alloc_track cpp_common_mallinfo_check)
+target_compile_options(cpp_h2 PRIVATE ${CPP_H2_WARNINGS})
+
+add_executable(cpp_h2_test_smoke test_smoke_main.cpp)
+target_link_libraries(cpp_h2_test_smoke PRIVATE cpp_h2_core)
+target_compile_options(cpp_h2_test_smoke PRIVATE ${CPP_H2_WARNINGS})
+add_test(NAME cpp_h2_smoke COMMAND cpp_h2_test_smoke)
