@@ -272,6 +272,33 @@
       small: 10
       default: 300
 
+- name: zxing-cpp
+  tags: [core, cpp-port]
+  description: "ZXing barcode decoder — C++ port over the zxing-cpp library (QR/1D/2D)"
+  c:
+    cwd: cpp-zxing
+    binary: ./cpp_zxing
+    args: ["-s", "{size}", "-t", "1"]
+    pin_cpu: false
+    allocator_variants: [glibc, mimalloc, jemalloc]
+    opt_levels: [O0, O1, O2, O3]
+    asan: true
+    expected_seconds:
+      small: 2
+      default: 60
+  java:
+    dacapo_name: zxing
+    # Force single-threaded — DaCapo cnf declares thread-model per_cpu.
+    dacapo_args: ["-t", "1"]
+    warmup_iterations:
+      small: 1
+      default: 3
+    oracle_csv: "../oracles/zxing_{size}_liveness.csv"
+    heap_sweep_multipliers: [1.0, 1.25, 1.5, 2.0, 3.0, 4.0, 6.0]
+    expected_seconds:
+      small: 10
+      default: 300
+
 - name: lusearch-cpp
   tags: [core, cpp-port]
   description: "Lucene BM25 text search — C++ shared_ptr port of Lucene 9.x search path (below-codec simplified)"
