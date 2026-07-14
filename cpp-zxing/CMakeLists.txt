@@ -19,3 +19,13 @@ target_link_libraries(cpp_zxing_test_link PRIVATE ZXing::ZXing)
 target_compile_options(cpp_zxing_test_link PRIVATE ${CPP_ZXING_WARNINGS})
 add_test(NAME cpp_zxing_link COMMAND cpp_zxing_test_link)
 set_tests_properties(cpp_zxing_link PROPERTIES LABELS "unit")
+
+add_library(cpp_zxing_corpus STATIC Corpus.cpp)
+target_include_directories(cpp_zxing_corpus PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+target_compile_options(cpp_zxing_corpus PRIVATE ${CPP_ZXING_WARNINGS})
+
+add_executable(cpp_zxing_test_corpus test_corpus_main.cpp)
+target_link_libraries(cpp_zxing_test_corpus PRIVATE cpp_zxing_corpus)
+target_compile_options(cpp_zxing_test_corpus PRIVATE ${CPP_ZXING_WARNINGS})
+add_test(NAME cpp_zxing_corpus COMMAND cpp_zxing_test_corpus)
+set_tests_properties(cpp_zxing_corpus PROPERTIES LABELS "unit")
