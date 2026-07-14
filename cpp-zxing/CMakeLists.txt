@@ -60,3 +60,9 @@ target_link_libraries(cpp_zxing PRIVATE
     cpp_zxing_corpus cpp_zxing_imageload cpp_zxing_decode
     cpp_common_alloc_track)
 target_compile_options(cpp_zxing PRIVATE ${CPP_ZXING_WARNINGS})
+
+add_test(
+    NAME    cpp_zxing_equivalence_small
+    COMMAND pytest -x -q test_cpp_zxing_equivalence.py
+    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+set_tests_properties(cpp_zxing_equivalence_small PROPERTIES LABELS "equivalence;slow")
