@@ -1,10 +1,57 @@
 ---
 name: c-zxing default-size parity with DaCapo
 date: 2026-04-16
-status: design
+revised: 2026-06-17
+status: design (revised — approved for planning)
 ---
 
 # c-zxing: default-size parity with DaCapo
+
+## Revision 2026-06-17 (authoritative deltas)
+
+This spec was written 2026-04-16. Only Phase 0 (validation infra) and part of
+Phase 1 (output/determinism) were ever implemented; the decoders `decode_aztec.c`,
+`decode_maxicode.c`, and the stacked branch of `decode_rss.c` are still stubs
+returning NULL, and no multi-barcode reader exists. The current state at
+`-s default` is **634 per-image mismatches** (482 missing decode, 55 false
+positive, 19 wrong format, 78 wrong text) — see
+`c-zxing/golden/baseline-report-phase0.md`. `-s small` is clean (1 known
+multi-barcode mismatch).
+
+The following deltas were decided in the 2026-06-17 brainstorming session and
+take precedence over the original text where they conflict:
+
+- **D1 — Target reaffirmed: full default parity.** Gates A/B/C below are
+  unchanged. 0 per-image mismatches at `-s default`, both DaCapo digests pass,
+  `-s small` stays green.
+
+- **D2 — Port-reference policy.** ZXing **Java 3.5.2** (the bundled
+  `javase-3.5.2-jar-with-dependencies.jar`) is the sole *behavioral* oracle.
+  The mature **zxing-cpp** library may be consulted as a *structural guide* for
+  geometrically hard code only (Aztec bullseye detection, MaxiCode hex→square
+  grid, binarizer block math). A decoder is "done" only when it passes
+  `validate_per_image.py` against the **Java-3.5.2 oracle** — producing a
+  *valid* decode is insufficient; it must produce the *same* decode, including
+  the same failures Java has on hard images. Where zxing-cpp and Java 3.5.2
+  diverge on any benchmark image, **Java 3.5.2 wins**.
+
+- **D3 — Binarizer gate moved to the front (was Phase 6b).** HybridBinarizer
+  byte-fidelity against Java is now **Phase 1b**, gating all decoder work
+  (Phases 2–5). Rationale: a binarizer divergence silently corrupts every
+  decoder built on top of it; verifying the foundation last means discovering
+  foundational bugs last. If the binarizer is already faithful this is a cheap
+  confirmation; if not, it is fixed before any decoder is ported. Phase 6's
+  detection-robustness work no longer includes binarizer fidelity (moved out).
+
+- **D4 — Scope boundary for sibling ports.** This effort touches **only**
+  `c-zxing`. The other C ports need labeling, not deep porting:
+  `c-luindex` and `c-graphchi` are left as anchors; `c-xalan`, `c-h2`,
+  `c-lusearch`, `c-sunflow`, `c-biojava` need honest `FIDELITY.md` scope
+  statements (faithful vs reduced-kernel) tracked separately in
+  `TODO_BENCHMARK_VALIDITY.md`, not in this plan set.
+
+The phase decomposition in Section 5 is updated accordingly (Phase 1b added;
+Phase 6b removed).
 
 ## Purpose
 
@@ -306,6 +353,20 @@ Each phase becomes its own implementation plan (via `writing-plans`) after this 
 - Audit `.gif` loading (stb_image vs Java `ImageIO.read`).
 - **Exit criteria**: stderr digest matches `0xda39a3ee5e6b4b0d3255bfef95601890afd80709` at both sizes. Stdout bytes are identical across 3 single-threaded runs. (Gate A digest still fails — expected; it will pass only after phases 2–6 close the decode-count gap.)
 
+### Phase 1b — HybridBinarizer fidelity gate (D3 — gates all decoder work)
+
+Moved ahead of decoder ports (was Phase 6b). The whole pipeline feeds off the
+BitMatrix produced by `binarizer.c`; if it diverges from Java's
+`HybridBinarizer`, every downstream decoder is built on sand.
+
+- Emit reference BitMatrix dumps from Java `HybridBinarizer` on a curated
+  subset (≥20 images spanning 1D/2D, light/dark, blurry/clean).
+- Add a C dump mode and compare byte-for-byte.
+- Fix any divergence in `binarizer.c` (block size, threshold math, min-dynamic
+  -range fallback, edge handling).
+- **Exit**: byte-identical BitMatrix on the curated subset; documented in
+  `c-zxing/FIDELITY.md`. No decoder phase (2–5) starts until this passes.
+
 ### Phase 2 — Aztec decoder (+37 images toward Gate B)
 
 - Port `com.google.zxing.aztec.detector.Detector` → `aztec/aztec_detector.c`.
@@ -339,7 +400,7 @@ Each phase becomes its own implementation plan (via `writing-plans`) after this 
 Runs last. After Phases 2–5, residual mismatches are attributable to detection, not missing decoders. Sub-milestones (each independently measurable):
 
 - **6a — `TRY_HARDER` pass ordering audit**: compare `multi_format_reader.c` against Java's `MultiFormatReader.decodeInternal`. Fix 1D-then-2D ordering, rotation retries.
-- **6b — HybridBinarizer fidelity**: emit reference bit-matrix dumps from Java on a curated 20-image subset, compare byte-for-byte with C's output. Fix any divergence.
+- **6b — (moved to Phase 1b)**: HybridBinarizer fidelity now gates decoder work; see Phase 1b.
 - **6c — 1D rotation/transpose retries**: `detector_1d.c` must match `OneDReader.doDecode` retry loop.
 - **6d — Falsepositive rejection audit**: run C on `falsepositives*/` (47 images), confirm all reject. Tighten any decoder that accepts noise.
 - **6e — Per-decoder blackbox audits**: for each format X, compare C vs oracle on `blackbox/X-*/`. For each mismatch, trace root cause (decoder bug vs detection vs binarizer). Fix in order of impact.
@@ -358,14 +419,18 @@ Runs last. After Phases 2–5, residual mismatches are attributable to detection
 
 | # | Plan file | Prereq | Expected ΔC decodes |
 |---|---|---|---|
-| 0 | `docs/superpowers/plans/YYYY-MM-DD-c-zxing-default-phase0-validation.md` | none | — |
+| 0 | (done) `docs/superpowers/plans/2026-04-16-c-zxing-default-phase0-validation.md` | none | — |
 | 1 | `…-phase1-output-determinism.md` | 0 | — |
-| 2 | `…-phase2-aztec.md` | 0, 1 | +37 |
-| 3 | `…-phase3-maxicode.md` | 0, 1 | +8 |
-| 4 | `…-phase4-rss-stacked.md` | 0, 1 | +71 |
-| 5 | `…-phase5-multi.md` | 0, 1 | +2 |
+| 1b | `…-phase1b-binarizer-fidelity.md` | 1 | — (gates 2–5) |
+| 2 | `…-phase2-aztec.md` | 1b | +37 |
+| 3 | `…-phase3-maxicode.md` | 1b | +8 |
+| 4 | `…-phase4-rss-stacked.md` | 1b | +71 |
+| 5 | `…-phase5-multi.md` | 1b | +2 |
 | 6 | `…-phase6-detection-hardening.md` | 2, 3, 4, 5 | +≈280 |
 | 7 | `…-phase7-gates-scorecard.md` | 6 | — |
+
+Per the 2026-06-17 decision, all remaining plans (Phase 1 → 7) are written up
+front. Phase 0 is already implemented.
 
 ### Risks
 
