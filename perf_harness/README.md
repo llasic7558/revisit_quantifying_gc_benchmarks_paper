@@ -185,11 +185,66 @@ Append an entry to `benchmarks.yaml`:
 
 That's the only change. The harness picks it up automatically.
 
+## CPU split: main program vs external library (`cpu_profile.py`)
+
+Answers "how much of a benchmark runs in its own driver versus the external
+library it drives?" by sampling the DaCapo JVM with JFR (`jdk.ExecutionSample`)
+and attributing each self-sample to its leaf frame's package.
+
+Unlike the perf harness, this needs **no Linux perf/taskset/`/proc`** — JFR method
+sampling is native on macOS, and the main-vs-library *ratio* is a property of the
+workload + JIT, not the OS, so it is legitimate to run here (wall-clock/RSS are
+not; keep those on Linux). It resolves `java`/`jfr` from `JAVA_HOME` (or macOS
+`java_home`), so the JDK tools need not be on `PATH`.
+
+```bash
+python3 -m perf_harness.cpu_profile --bench luindex --size default --iterations 3
+python3 -m perf_harness.cpu_profile --bench luindex,zxing --size small
+# aggregate everything captured at a size into a Markdown + CSV table:
+python3 -m perf_harness.cpu_table --size default --out perf_harness/results_cpu_split/cpu_split_default
+```
+
+Each sample's leaf class is bucketed as:
+
+- **main** — the benchmark's own driver (`org.dacapo.<name>.*`)
+- **harness** — DaCapo scaffolding (`org.dacapo.harness.*`: timing, input MD5,
+  setup). One-time measurement overhead, **not** the workload, so the reported
+  *workload split* excludes it. On small inputs `Benchmark.getMD5()` can dominate
+  raw samples — the tool warns when harness ≥ 25% so you raise `--iterations`/`--size`.
+- **jdk** — platform classes (`java.*`, `jdk.*`, `sun.*`, `com.sun.*`, `javax.*`)
+- **library** — *everything else*: the external framework/library the benchmark
+  drives. Making library the default bucket means the split is correct for all 22
+  DaCapo benchmarks without an exhaustive prefix list. `LIBRARY_PREFIXES` in
+  `cpu_parsers.py` names each benchmark's principal library for documentation.
+
+Output: `results_cpu_split/<bench>_<size>_cpu.json` (raw `bucket_percent`,
+harness-excluded `workload_percent`, and `top_classes` for spot-checking what the
+library bucket contains) plus a stdout table.
+
+Some server benchmarks refuse to run on a current JDK. Use an older one and pass
+the flags they demand:
+
+```bash
+JDK21=/Library/Java/JavaVirtualMachines/amazon-corretto-21.jdk/Contents/Home
+python3 -m perf_harness.cpu_profile --bench cassandra --size default \
+    --java-home "$JDK21" --jvm-arg=-Djava.security.manager=allow
+```
+
+`--reparse` re-buckets an existing `.jfr` (e.g. after changing the classifier)
+without re-running the benchmark.
+
+Example (luindex, default, macOS): workload split ≈ **74% Lucene, 25% JDK,
+0.3% driver** — the "main program" is a thin driver; essentially all the
+workload is the library. Across all runnable DaCapo benchmarks the driver is
+≤1%. IntelliJ's bundled profiler (JFR/async-profiler mode) gives the same flame
+graph for visual cross-checking, but not the scriptable per-package number.
+
 ## Tests
 
 ```bash
 python3 -m pytest perf_harness/tests/ -v
 ```
 
-The unit tests are macOS-runnable. End-to-end performance runs must run on a
-Linux host.
+The unit tests are macOS-runnable, including `test_cpu_parsers.py` (the CPU-split
+package bucketing). End-to-end perf runs must run on a Linux host; `cpu_profile.py`
+is the exception and runs on macOS.
