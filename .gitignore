@@ -44,9 +44,12 @@ c-sunflow/sunflow_*
 c-sunflow/test_*_main
 c-xalan/xalan
 c-xalan/xalan_*
+!c-xalan/xalan_libxslt.c
 c-xalan/test_*_main
 c-h2/h2
 c-h2/h2_*
+!c-h2/h2_sqlite.c
+!c-h2/h2_sqlite.h
 c-h2/test_*_main
 cpp-sunflow/cpp_sunflow_test_*
 cpp-luindex/cpp_luindex*

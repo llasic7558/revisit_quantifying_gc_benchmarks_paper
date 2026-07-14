@@ -10,10 +10,10 @@ C implementations of DaCapo Java benchmarks for the Hertz & Berger (OOPSLA 2005)
 | **c-lusearch** | Lucene text search | BM25 scoring, top-N min-heap, binary search on sorted index | 1,107 | 3 (13 tests) |
 | **c-sunflow** | Sunflow ray tracer | Whitted ray tracing, BVH, Cornell box, teapots + glass spheres | 1,538 | 3 (11 tests) |
 | **c-xalan** | Xalan XSLT processor | XML DOM parser, XSLT template engine, HTML serializer | 1,912 | 2 (14 tests) |
-| **c-h2** | H2 TPC-C database | B+ tree indexes, 9 TPC-C tables, 5 transaction types | 1,730 | 3 (19 tests) |
+| **c-h2** | H2 TPC-C database | SQLite-backed C SQL engine, 9 TPC-C tables, 8 DaCapo transaction buckets | 2,703 | 3 (21 tests) |
 | **c-graphchi** | GraphChi ALS matrix factorization | GraphChi-Java binary shard reader (`.adj` variable-length + zlib `.e4B`), sliding-window engine with sub-interval batching + async prefetch, chunked work-stealing, per-vertex Cholesky solve | 1,968 | 8 |
 | **c-biojava** | BioJava AAProperties | Streaming FASTA reader with BioJava `cleanSequence` semantics, 10 physico-chemical property calculators (MW, ext, abs, instab, aliph, GRAVY, pI, NetCh@7, comp×20), `Math.round`-style HALF-UP formatter matching `Double.toString` | 950 | 5 (~50 tests) |
-| **Total** | | | **14,275** | **152 tests** |
+| **Total** | | | **15,248** | **154 tests** |
 
 ## Allocation Profiles
 
@@ -26,7 +26,7 @@ C implementations of DaCapo Java benchmarks for the Hertz & Berger (OOPSLA 2005)
 | c-sunflow | small | 26 | 0.5 MB | 13ms | Stack math, heap geometry only |
 | c-sunflow | default | 26 | 3.1 MB | 3.9s | Compute-bound (ray tracing on stack) |
 | c-xalan | small | 9.2M | 582 MB | 2.9s | DOM nodes + result trees, 271K/transform |
-| c-h2 | small | 1.2M | 211 MB | 0.6s | B-tree nodes, table rows, TPC-C schema population |
+| c-h2 | small | SQLite internal | SQLite-managed | ~6s | SQL schema population + prepared-statement TPC-C-like transactions |
 | c-graphchi | small | 97K | 84 MB | 30ms | Per-vertex XtX/Xty (20×20 doubles) + per-sub-interval ChiVertex containers |
 | c-graphchi | default | 4.2M | 3.6 GB | 1.2s | Same pattern, scaled with edge count; 21 MB peak |
 
@@ -108,6 +108,7 @@ Ports DaCapo's Lucene search benchmark. Loads the binary index built by c-luinde
 - **Input**: c-luindex binary index + DaCapo query files (256 terms/file, up to 2048 files)
 - **Scoring**: BM25 with Lucene 9.x defaults (k1=1.2, b=0.75)
 - **Collection**: Min-heap top-N per query term (default N=10)
+- **Validation**: Strict ordered TSV comparison against `LuceneSearcher.java` using the two-file default corpus, all 2,048 query files, and a fresh c-luindex index whose complete `index.meta.json` provenance is checked
 - **Allocation pattern**: Per-query heap alloc/free creates high churn
 
 ### c-sunflow (Ray Tracing)
@@ -126,18 +127,20 @@ Ports DaCapo's Sunflow rendering benchmark. Whitted-style ray tracer rendering a
 Ports DaCapo's Xalan XSLT benchmark. Parses 17 XForms specification XML files into DOM trees, applies the `xmlspec.xsl` stylesheet (135 templates) to produce HTML output.
 
 - **XML Parser**: Recursive descent, handles attributes, entities, CDATA, comments, DOCTYPE
-- **XSLT Engine**: Core subset — template matching, apply-templates, value-of, for-each, if, choose/when/otherwise, attribute, call-template, literal result elements
+- **Default XSLT Engine**: `--engine subset` — benchmark-specific core subset with template matching, apply-templates, value-of, for-each, if, choose/when/otherwise, attribute, call-template, literal result elements; this remains the allocation/performance baseline.
+- **Compatibility Engine**: `--engine libxslt` — optional libxml2/libxslt-backed full XSLT 1.0/XPath 1.0 backend for correctness beyond the DaCapo subset. If libxml2/libxslt are not available at build time, the binary still builds and reports that this engine is unsupported.
 - **XPath**: Element names, @attributes, child paths, predicates, text(), union (|)
 - **Allocation pattern**: Heaviest of all benchmarks — 271K allocations per transform (DOM parse + result tree build + serialize + free)
 
 ### c-h2 (TPC-C Database)
 
-Ports DaCapo's H2 benchmark TPC-C workload. In-memory relational database with B+ tree indexes, 9 TPC-C tables, and 5 transaction types (New Order, Payment, Order Status, Delivery, Stock Level).
+Ports DaCapo's H2 benchmark TPC-C workload. The default implementation is an in-memory SQLite-backed C SQL engine with 9 TPC-C tables and DaCapo's 8 transaction buckets (New Order, New Order rollback, Payment by name/ID, Order Status by name/ID, Delivery schedule, Stock Level). The earlier direct B-tree kernel remains available as `--engine btree` for comparison.
 
 - **Schema**: 9 tables (Warehouse, District, Customer, History, Order, NewOrder, OrderLine, Item, Stock)
-- **Indexes**: Order-16 B+ tree per table primary key, sorted array for customer-by-name
-- **Transaction mix**: New Order (44.8%), Payment (42.8%), Order Status (4.1%), Delivery (4.5%), Stock Level (3.0%)
-- **Allocation pattern**: Heavy during population (100K items, 60K customers, 200K stock), B-tree node splits, order line/history inserts during transactions
+- **Indexes**: SQLite primary keys and secondary indexes for customer-name/order access
+- **Transaction mix**: Source-backed by DaCapo/Derby `Submitter.TX_CUM_PROB` and `OERandom`; `make test-validation` checks `small` and `default` detailed transaction counts against `DaCapoH2TxnOracle.java`.
+- **State validation**: `--state-stats` emits table counts, key aggregates, and deterministic ordered hashes for small/default validation.
+- **Fidelity label**: SQLite-backed C port of DaCapo H2's TPC-C-like workload; not a byte-for-byte H2/JDBC internal-behavior port. See `c-h2/FIDELITY.md`.
 
 
 
@@ -171,9 +174,9 @@ See `docs/superpowers/specs/2026-04-18-c-biojava-design.md`.
 | Benchmark | Direct DaCapo Comparison | Validation Method | Fidelity |
 |-----------|--------------------------|-------------------|----------|
 | c-zxing | **100% decode match** | `test_zxing_equivalence.py` vs Java ZXing | 22/22 images, 18/18 text |
-| c-xalan | **100% text overlap** | `test_xalan_equivalence.py` vs golden HTML | Identical normalized output (17 files) |
-| c-h2 | **Structural match** | `test_h2_equivalence.py` vs JavaH2Tpcc | Same 400 txns, TPC-C distribution |
-| c-lusearch | **~80% agreement** | `test_lusearch_equivalence.py` vs Lucene | Tokenizer differences (ASCII vs UAX#29) |
+| c-xalan | **100% text overlap** | `test_xalan_equivalence.py` vs golden HTML | Default `subset` backend is exact on DaCapo xmlspec normalized output; optional `libxslt` backend provides full XSLT 1.0/XPath 1.0 compatibility checks |
+| c-h2 | **DaCapo transaction mix + state summary** | `make test-validation` vs `DaCapoH2TxnOracle` + `--state-stats` | Exact 8-bucket transaction counts for small/default; SQLite-backed SQL state summaries and deterministic hashes |
+| c-lusearch | **Strict default ranked-output match** | `test_lusearch_equivalence.py` vs Lucene | Default two-file index and all 2,048 query files: exact query stream, hit/miss, ranked doc IDs, and BM25 scores on matching provenance; allocation-divergent caveat remains |
 | c-sunflow | **100% pixel match** | `test_sunflow_equivalence.py` vs golden PPM | Identical rendered image |
 | c-luindex | **Term match** | `test_luindex_equivalence.py` vs Lucene | Same indexed terms |
 | c-graphchi | **DaCapo digest match** | `test_graphchi_equivalence.py` | Exact stdout digest for small + default (RMSE not cross-validated — Java is non-deterministic) |

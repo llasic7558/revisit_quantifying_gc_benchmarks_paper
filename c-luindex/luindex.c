@@ -3,6 +3,7 @@
 #include "token_stream.h"
 #include <time.h>
 #include <stdint.h>
+#include <errno.h>
 
 #define INDEX_BUCKETS 65536
 
@@ -26,6 +27,103 @@ static void usage(const char *prog)
     fprintf(stderr, "  --dump-terms <f>   Dump sorted terms to TSV file for validation\n");
     fprintf(stderr, "  --alloc-stats      Print malloc/free allocation statistics\n");
     fprintf(stderr, "\nRun 'make setup-data' first to copy DaCapo data files.\n");
+}
+
+static uint64_t fnv1a_file_hash(const char *path, long *out_size)
+{
+    FILE *f = fopen(path, "rb");
+    uint64_t h = 14695981039346656037ULL;
+    unsigned char buf[8192];
+    long total = 0;
+
+    if (!f) {
+        if (out_size) *out_size = -1;
+        return 0;
+    }
+
+    for (;;) {
+        size_t n = fread(buf, 1, sizeof(buf), f);
+        if (n > 0) {
+            total += (long)n;
+            for (size_t i = 0; i < n; i++) {
+                h ^= (uint64_t)buf[i];
+                h *= 1099511628211ULL;
+            }
+        }
+        if (n < sizeof(buf)) {
+            if (ferror(f)) {
+                fclose(f);
+                if (out_size) *out_size = -1;
+                return 0;
+            }
+            break;
+        }
+    }
+
+    fclose(f);
+    if (out_size) *out_size = total;
+    return h;
+}
+
+static void write_json_string(FILE *f, const char *s)
+{
+    fputc('"', f);
+    for (; *s; s++) {
+        unsigned char c = (unsigned char)*s;
+        if (c == '"' || c == '\\') {
+            fputc('\\', f);
+            fputc(c, f);
+        } else if (c == '\n') {
+            fputs("\\n", f);
+        } else if (c == '\r') {
+            fputs("\\r", f);
+        } else if (c == '\t') {
+            fputs("\\t", f);
+        } else if (c < 0x20) {
+            fprintf(f, "\\u%04x", c);
+        } else {
+            fputc(c, f);
+        }
+    }
+    fputc('"', f);
+}
+
+static void write_index_metadata(const char *output_dir, const char *size_name,
+                                 const char **input_files, int num_inputs,
+                                 int total_docs, int num_terms)
+{
+    char path[1024];
+    snprintf(path, sizeof(path), "%s/index.meta.json", output_dir);
+    FILE *f = fopen(path, "w");
+    if (!f) {
+        fprintf(stderr, "WARNING: cannot write %s: %s\n", path, strerror(errno));
+        return;
+    }
+
+    fprintf(f, "{\n");
+    fprintf(f, "  \"format\": \"c-luindex-index-v1\",\n");
+    fprintf(f, "  \"benchmark\": \"luindex\",\n");
+    fprintf(f, "  \"lucene_version\": \"9.7.0\",\n");
+    fprintf(f, "  \"analyzer\": \"StandardAnalyzer\",\n");
+    fprintf(f, "  \"size\": ");
+    write_json_string(f, size_name ? size_name : "custom");
+    fprintf(f, ",\n");
+    fprintf(f, "  \"num_docs\": %d,\n", total_docs);
+    fprintf(f, "  \"num_terms\": %d,\n", num_terms);
+    fprintf(f, "  \"inputs\": [\n");
+    for (int i = 0; i < num_inputs; i++) {
+        long bytes = 0;
+        uint64_t hash = fnv1a_file_hash(input_files[i], &bytes);
+        fprintf(f, "    {\"path\": ");
+        write_json_string(f, input_files[i]);
+        fprintf(f, ", \"bytes\": %ld, \"fnv1a64\": \"%016llx\"}%s\n",
+                bytes, (unsigned long long)hash,
+                i + 1 == num_inputs ? "" : ",");
+    }
+    fprintf(f, "  ]\n");
+    fprintf(f, "}\n");
+    fclose(f);
+    printf("Wrote index metadata -> %s\n", path);
 }
 
 int main(int argc, char **argv)
@@ -206,6 +304,8 @@ int main(int argc, char **argv)
         /* Write index (only on last iteration to avoid I/O noise) */
         if (iter == num_iterations - 1) {
             index_write(idx, output_dir, total_docs, doc_token_counts);
+            write_index_metadata(output_dir, size_name, input_files, num_inputs,
+                                 total_docs, num_terms);
             if (dump_terms_path) {
                 index_dump_terms(idx, dump_terms_path);
             }

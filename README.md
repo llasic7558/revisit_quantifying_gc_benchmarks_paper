@@ -76,7 +76,7 @@ measurement surface:
 | Harness name | Native path | Status |
 | --- | --- | --- |
 | `luindex` | `c-luindex` | Working; strongest allocator-fidelity case. |
-| `lusearch` | `c-lusearch` | Working; output-oriented, allocation-divergent caveat. |
+| `lusearch` | `c-lusearch` | Working; strict default-size output gate, allocation-divergent caveat. |
 | `sunflow` | `c-sunflow` | Working; compute-heavy, allocation-divergent caveat. |
 | `xalan` | `c-xalan` | Working; bytes close, RSS caveat. |
 | `h2` | `c-h2` | Working; harness entry exists, heap sizing required for Java default/large. |
@@ -103,6 +103,7 @@ For local builds:
 - Python 3.10+
 - `pytest`
 - Optional: ICU4C for Lucene-derived ports
+- Optional: `libxml2` and `libxslt` development packages for `c-xalan --engine libxslt`
 - Optional: `mimalloc`, `jemalloc`, `tcmalloc` development packages
 - JDK 21+ and `dacapo-23.11-MR2-chopin.jar` for Java comparisons
 
@@ -156,6 +157,7 @@ Examples from the repo root:
 (cd c-lusearch && ./lusearch -s small -t 1 --alloc-stats)
 (cd c-sunflow && ./sunflow -s small -t 1 --output scratch/out.ppm --alloc-stats)
 (cd c-xalan && ./xalan -s small -t 1 --alloc-stats)
+(cd c-xalan && ./xalan -s small -t 1 --engine libxslt --output scratch)
 (cd c-h2 && ./h2 -s small -t 1 --alloc-stats)
 (cd c-graphchi && ./graphchi -s small -t 1 --alloc-stats)
 (cd c-biojava && ./biojava -s small --alloc-stats)
