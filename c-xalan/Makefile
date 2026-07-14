@@ -1,8 +1,20 @@
 CC ?= gcc
-CFLAGS = -std=c11 -D_GNU_SOURCE -O2 -Wall -Wextra -Wpedantic
-LDFLAGS = -lpthread -lm
 
-SRCS = xalan.c xml_parser.c xsl_parser.c xsl_transform.c xml_serialize.c xpath.c alloc_track.c
+# Optional libxslt compatibility backend. The binary still builds without these
+# libraries; --engine libxslt reports unsupported in that configuration.
+HAS_LIBXSLT := $(shell pkg-config --exists libxml-2.0 libxslt 2>/dev/null && echo yes)
+ifeq ($(HAS_LIBXSLT),yes)
+LIBXSLT_CFLAGS := -DHAVE_LIBXSLT $(shell pkg-config --cflags libxml-2.0 libxslt)
+LIBXSLT_LIBS := $(shell pkg-config --libs libxml-2.0 libxslt)
+else
+LIBXSLT_CFLAGS :=
+LIBXSLT_LIBS :=
+endif
+
+CFLAGS = -std=c11 -D_GNU_SOURCE -O2 -Wall -Wextra -Wpedantic $(LIBXSLT_CFLAGS)
+LDFLAGS = -lpthread -lm $(LIBXSLT_LIBS)
+
+SRCS = xalan.c xml_parser.c xsl_parser.c xsl_transform.c xml_serialize.c xpath.c xalan_libxslt.c alloc_track.c
 OBJS = $(SRCS:.c=.o)
 TARGET = xalan
 
@@ -102,19 +114,19 @@ opt-variants: $(OPT_BINS)
 	@echo "Built opt variants for xalan: $(words $(OPT_BINS)) binaries"
 
 xalan_O%_glibc: $(SRCS) xalan.h
-	$(CC) -std=c11 -D_GNU_SOURCE -O$* -Wall -o $@ $(SRCS) $(LDFLAGS)
+	$(CC) -std=c11 -D_GNU_SOURCE -O$* -Wall $(LIBXSLT_CFLAGS) -o $@ $(SRCS) $(LDFLAGS)
 
 xalan_O%_mimalloc: $(SRCS) xalan.h
-	$(CC) -std=c11 -D_GNU_SOURCE -O$* -Wall $(shell pkg-config --cflags mimalloc) -o $@ $(SRCS) $(shell pkg-config --libs mimalloc) $(LDFLAGS)
+	$(CC) -std=c11 -D_GNU_SOURCE -O$* -Wall $(LIBXSLT_CFLAGS) $(shell pkg-config --cflags mimalloc) -o $@ $(SRCS) $(shell pkg-config --libs mimalloc) $(LDFLAGS)
 
 xalan_O%_jemalloc: $(SRCS) xalan.h
-	$(CC) -std=c11 -D_GNU_SOURCE -O$* -Wall $(shell pkg-config --cflags jemalloc) -o $@ $(SRCS) $(shell pkg-config --libs jemalloc) $(LDFLAGS)
+	$(CC) -std=c11 -D_GNU_SOURCE -O$* -Wall $(LIBXSLT_CFLAGS) $(shell pkg-config --cflags jemalloc) -o $@ $(SRCS) $(shell pkg-config --libs jemalloc) $(LDFLAGS)
 
 xalan_O%_asan: $(SRCS) xalan.h
-	$(CC) -std=c11 -D_GNU_SOURCE -O$* -fsanitize=address -fno-omit-frame-pointer -Wall -o $@ $(SRCS) $(LDFLAGS) -fsanitize=address
+	$(CC) -std=c11 -D_GNU_SOURCE -O$* -fsanitize=address -fno-omit-frame-pointer -Wall $(LIBXSLT_CFLAGS) -o $@ $(SRCS) $(LDFLAGS) -fsanitize=address
 
 xalan_asan_correctness: $(SRCS) xalan.h
-	$(CC) -std=c11 -D_GNU_SOURCE -O1 -g -fsanitize=address -fno-omit-frame-pointer -Wall -o $@ $(SRCS) $(LDFLAGS) -fsanitize=address
+	$(CC) -std=c11 -D_GNU_SOURCE -O1 -g -fsanitize=address -fno-omit-frame-pointer -Wall $(LIBXSLT_CFLAGS) -o $@ $(SRCS) $(LDFLAGS) -fsanitize=address
 
 clean-opt-variants:
 	rm -f $(OPT_BINS)

@@ -17,6 +17,7 @@ from conftest import (
 import os
 BENCHMARK_DIR = Path(__file__).parent
 XALAN_BIN = BENCHMARK_DIR / os.environ.get("BINARY", "./xalan").lstrip("./")
+XALAN_ENGINE = os.environ.get("XALAN_ENGINE")
 DATA_DIR = BENCHMARK_DIR / "data"
 GOLDEN_DIR = BENCHMARK_DIR / "golden"
 GOLDEN_TRANSFORMS = GOLDEN_DIR / "transform_outputs"
@@ -60,8 +61,11 @@ def _run_c_xalan(scratch_dir):
     _ensure_c_binary()
     _ensure_data()
     scratch_dir.mkdir(parents=True, exist_ok=True)
+    cmd = [str(XALAN_BIN), "-s", "small", "--output", str(scratch_dir), "-t", "1"]
+    if XALAN_ENGINE:
+        cmd.extend(["--engine", XALAN_ENGINE])
     result = subprocess.run(
-        [str(XALAN_BIN), "-s", "small", "--output", str(scratch_dir), "-t", "1"],
+        cmd,
         capture_output=True, text=True, cwd=str(BENCHMARK_DIR),
     )
     if result.returncode != 0:
@@ -248,14 +252,23 @@ def test_html_normalized_match(paired_files):
     Java and C produce different generate-id() values (implementation-defined),
     so we strip name="..." attributes produced by generate-id() before comparing.
     """
+    import html
     import re
     data = paired_files
     failures = []
-    # Strip generated ID attributes: name="N..." (from generate-id())
-    id_re = re.compile(r' name="[Nn][0-9a-fA-F]+"')
+    # Strip generated ID attributes from generate-id(); values are
+    # implementation-defined and differ between Xalan-J, libxslt, and subset.
+    id_re = re.compile(r' name="(?:[Nn][0-9a-fA-F]+|id[0-9]+)"')
+
+    def comparable_html(text):
+        norm = normalize_html(text)
+        if XALAN_ENGINE == "libxslt":
+            norm = normalize_html(html.unescape(norm).replace("\xa0", " "))
+        return id_re.sub(' name="GEN"', norm)
+
     for name in data["common"]:
-        c_norm = id_re.sub(' name="GEN"', normalize_html(data["c"][name].read_text()))
-        j_norm = id_re.sub(' name="GEN"', normalize_html(data["golden"][name].read_text()))
+        c_norm = comparable_html(data["c"][name].read_text())
+        j_norm = comparable_html(data["golden"][name].read_text())
         if c_norm != j_norm:
             for i, (c_ch, j_ch) in enumerate(zip(c_norm, j_norm)):
                 if c_ch != j_ch:

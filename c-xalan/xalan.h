@@ -170,6 +170,16 @@ DOMNode *xsl_transform(const DOMNode *doc, const Stylesheet *ss, const IdIndex *
 /* xml_serialize.c */
 char *xml_serialize(const DOMNode *node);
 
+/* libxslt compatibility backend */
+typedef struct LibxsltStylesheet LibxsltStylesheet;
+int                xalan_libxslt_available(void);
+LibxsltStylesheet *xalan_libxslt_load_stylesheet(const char *xsl_path);
+char              *xalan_libxslt_transform_to_string(LibxsltStylesheet *stylesheet,
+                                                     const char *xml_path,
+                                                     int *out_len);
+void               xalan_libxslt_free_stylesheet(LibxsltStylesheet *stylesheet);
+void               xalan_libxslt_cleanup(void);
+
 /* strbuf */
 void strbuf_init(StrBuf *sb);
 void strbuf_append(StrBuf *sb, const char *s);

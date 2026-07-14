@@ -10,6 +10,29 @@ static const char *bucket_labels[NUM_SIZE_BUCKETS] = {
     "0-16", "17-32", "33-64", "65-128", "129-256", "257-512", "513-1024", "1025+"
 };
 
+typedef enum {
+    XALAN_ENGINE_SUBSET,
+    XALAN_ENGINE_LIBXSLT
+} XalanEngine;
+
+static const char *engine_name(XalanEngine engine)
+{
+    return engine == XALAN_ENGINE_LIBXSLT ? "libxslt" : "subset";
+}
+
+static int parse_engine(const char *name, XalanEngine *engine)
+{
+    if (strcmp(name, "subset") == 0) {
+        *engine = XALAN_ENGINE_SUBSET;
+        return 1;
+    }
+    if (strcmp(name, "libxslt") == 0) {
+        *engine = XALAN_ENGINE_LIBXSLT;
+        return 1;
+    }
+    return 0;
+}
+
 static void usage(const char *prog)
 {
     fprintf(stderr, "Usage: %s (-s <size> | --data <dir> -r <N>) [options]\n", prog);
@@ -23,6 +46,9 @@ static void usage(const char *prog)
     fprintf(stderr, "  -t <N>             Number of threads (default: 1)\n");
     fprintf(stderr, "  --output <dir>     Write HTML output on final iteration\n");
     fprintf(stderr, "  --alloc-stats      Print allocation statistics (accurate with -t 1)\n");
+    fprintf(stderr, "  --engine <name>    XSLT engine: subset (default) or libxslt\n");
+    fprintf(stderr, "\nEnvironment:\n");
+    fprintf(stderr, "  XALAN_ENGINE       Default engine when --engine is not supplied\n");
 }
 
 static uint32_t fnv1a_hash(const char *data, size_t len)
@@ -51,17 +77,34 @@ static char *read_file(const char *path)
 
 typedef struct {
     char **xml_texts;     /* raw XML file contents */
+    char **xml_paths;     /* full XML file paths */
     char **xml_names;     /* filenames (for output) */
     int    num_files;
+    const char *xsl_path;
     const Stylesheet *stylesheet;
+    XalanEngine engine;
     int    num_reps;
     int    thread_id;
     const char *output_dir;
     int    is_final_iter;
+    int    failed;
     uint32_t checksum;
 } ThreadCtx;
 
-static void *transform_worker(void *arg)
+static int write_output_file(const char *output_dir, const char *xml_name,
+                             int thread_id, const char *html, int html_len)
+{
+    char path[1024];
+    snprintf(path, sizeof(path), "%s/%s.t%d.html",
+             output_dir, xml_name, thread_id);
+    FILE *out = fopen(path, "wb");
+    if (!out) return 0;
+    fwrite(html, 1, (size_t)html_len, out);
+    fclose(out);
+    return 1;
+}
+
+static void *subset_transform_worker(void *arg)
 {
     ThreadCtx *ctx = (ThreadCtx *)arg;
     ctx->checksum = 0;
@@ -86,14 +129,8 @@ static void *transform_worker(void *arg)
 
             /* Write on final iteration, first rep only */
             if (ctx->is_final_iter && rep == 0 && ctx->output_dir) {
-                char path[1024];
-                snprintf(path, sizeof(path), "%s/%s.t%d.html",
-                         ctx->output_dir, ctx->xml_names[f], ctx->thread_id);
-                FILE *out = fopen(path, "w");
-                if (out) {
-                    fputs(html, out);
-                    fclose(out);
-                }
+                write_output_file(ctx->output_dir, ctx->xml_names[f],
+                                  ctx->thread_id, html, (int)strlen(html));
             }
 
             /* Free everything */
@@ -105,15 +142,72 @@ static void *transform_worker(void *arg)
     return NULL;
 }
 
+static void *libxslt_transform_worker(void *arg)
+{
+    ThreadCtx *ctx = (ThreadCtx *)arg;
+    ctx->checksum = 0;
+
+    LibxsltStylesheet *stylesheet = xalan_libxslt_load_stylesheet(ctx->xsl_path);
+    if (!stylesheet) {
+        fprintf(stderr, "ERROR: libxslt cannot parse stylesheet %s\n", ctx->xsl_path);
+        ctx->failed = 1;
+        return NULL;
+    }
+
+    for (int rep = 0; rep < ctx->num_reps; rep++) {
+        for (int f = 0; f < ctx->num_files; f++) {
+            int html_len = 0;
+            char *html = xalan_libxslt_transform_to_string(stylesheet,
+                                                           ctx->xml_paths[f],
+                                                           &html_len);
+            if (!html) {
+                fprintf(stderr, "ERROR: libxslt transform failed for %s\n",
+                        ctx->xml_paths[f]);
+                ctx->failed = 1;
+                continue;
+            }
+
+            wl_output_chars_written += (long)html_len;
+            ctx->checksum ^= fnv1a_hash(html, (size_t)html_len);
+
+            if (ctx->is_final_iter && rep == 0 && ctx->output_dir) {
+                write_output_file(ctx->output_dir, ctx->xml_names[f],
+                                  ctx->thread_id, html, html_len);
+            }
+
+            free(html);
+        }
+    }
+
+    xalan_libxslt_free_stylesheet(stylesheet);
+    return NULL;
+}
+
+static void *transform_worker(void *arg)
+{
+    ThreadCtx *ctx = (ThreadCtx *)arg;
+    if (ctx->engine == XALAN_ENGINE_LIBXSLT) {
+        return libxslt_transform_worker(arg);
+    }
+    return subset_transform_worker(arg);
+}
+
 int main(int argc, char **argv)
 {
     const char *size_name = NULL;
     const char *data_dir = NULL;
     const char *output_dir = NULL;
     const char *workload_stats_path = NULL;
+    const char *engine_arg = getenv("XALAN_ENGINE");
+    XalanEngine engine = XALAN_ENGINE_SUBSET;
     int num_reps = 0;
     int num_iterations = 1;
     int num_threads = 1;
+
+    if (engine_arg && engine_arg[0] != '\0' && !parse_engine(engine_arg, &engine)) {
+        fprintf(stderr, "ERROR: invalid XALAN_ENGINE '%s'\n", engine_arg);
+        usage(argv[0]); return 1;
+    }
 
     for (int i = 1; i < argc; i++) {
         if (strcmp(argv[i], "--help") == 0 || strcmp(argv[i], "-h") == 0) {
@@ -142,6 +236,12 @@ int main(int argc, char **argv)
             if (++i >= argc) { fprintf(stderr, "ERROR: --workload-stats requires a path\n"); return 1; }
             workload_stats_path = argv[i];
             track_allocs = 1;
+        } else if (strcmp(argv[i], "--engine") == 0) {
+            if (++i >= argc) { fprintf(stderr, "ERROR: --engine requires a name\n"); return 1; }
+            if (!parse_engine(argv[i], &engine)) {
+                fprintf(stderr, "ERROR: invalid engine '%s' (expected subset or libxslt)\n", argv[i]);
+                usage(argv[0]); return 1;
+            }
         } else {
             fprintf(stderr, "ERROR: unknown argument '%s'\n", argv[i]);
             usage(argv[0]); return 1;
@@ -165,26 +265,48 @@ int main(int argc, char **argv)
         usage(argv[0]); return 1;
     }
 
+    if (engine == XALAN_ENGINE_LIBXSLT && !xalan_libxslt_available()) {
+        fprintf(stderr,
+                "ERROR: --engine libxslt requested, but this binary was not built "
+                "with libxslt support (requires libxml-2.0 and libxslt at build time).\n");
+        return 1;
+    }
+
     const char *display_name = size_name ? size_name : "custom";
     printf("===== C xalan %s starting =====\n", display_name);
     printf("  Reps: %d, Threads: %d, Iterations: %d\n",
            num_reps, num_threads, num_iterations);
+    printf("  Engine: %s\n", engine_name(engine));
 
     /* Load XSL stylesheet */
     char xsl_path[1024];
     snprintf(xsl_path, sizeof(xsl_path), "%s/xmlspec.xsl", data_dir);
-    char *xsl_text = read_file(xsl_path);
-    if (!xsl_text) {
-        fprintf(stderr, "ERROR: cannot read %s\n", xsl_path);
-        return 1;
-    }
+    Stylesheet *ss = NULL;
+    int template_count = -1;
     printf("Parsing stylesheet...\n");
-    Stylesheet *ss = xsl_parse(xsl_text);
-    TRACKED_FREE(xsl_text);
-    printf("  %d templates\n", ss->num_templates);
+    if (engine == XALAN_ENGINE_LIBXSLT) {
+        LibxsltStylesheet *probe = xalan_libxslt_load_stylesheet(xsl_path);
+        if (!probe) {
+            fprintf(stderr, "ERROR: libxslt cannot parse stylesheet %s\n", xsl_path);
+            return 1;
+        }
+        xalan_libxslt_free_stylesheet(probe);
+        printf("  libxslt stylesheet loaded\n");
+    } else {
+        char *xsl_text = read_file(xsl_path);
+        if (!xsl_text) {
+            fprintf(stderr, "ERROR: cannot read %s\n", xsl_path);
+            return 1;
+        }
+        ss = xsl_parse(xsl_text);
+        TRACKED_FREE(xsl_text);
+        template_count = ss->num_templates;
+        printf("  %d templates\n", ss->num_templates);
+    }
 
     /* Load XML files */
     char **xml_texts = NULL;
+    char **xml_paths = NULL;
     char **xml_names = NULL;
     int num_files = 0;
     int file_cap = 0;
@@ -207,9 +329,11 @@ int main(int argc, char **argv)
             if (num_files == file_cap) {
                 file_cap = file_cap == 0 ? 32 : file_cap * 2;
                 xml_texts = realloc(xml_texts, (size_t)file_cap * sizeof(char *));
+                xml_paths = realloc(xml_paths, (size_t)file_cap * sizeof(char *));
                 xml_names = realloc(xml_names, (size_t)file_cap * sizeof(char *));
             }
             xml_texts[num_files] = text;
+            xml_paths[num_files] = TRACKED_STRDUP(path);
             /* Strip .xml extension for output name */
             char *name = TRACKED_STRDUP(ent->d_name);
             name[nlen - 4] = '\0';
@@ -224,6 +348,7 @@ int main(int argc, char **argv)
         for (int j = i + 1; j < num_files; j++)
             if (strcmp(xml_names[i], xml_names[j]) > 0) {
                 char *tmp = xml_texts[i]; xml_texts[i] = xml_texts[j]; xml_texts[j] = tmp;
+                tmp = xml_paths[i]; xml_paths[i] = xml_paths[j]; xml_paths[j] = tmp;
                 tmp = xml_names[i]; xml_names[i] = xml_names[j]; xml_names[j] = tmp;
             }
 
@@ -242,13 +367,15 @@ int main(int argc, char **argv)
 
         if (num_threads == 1) {
             ThreadCtx ctx = {
-                .xml_texts = xml_texts, .xml_names = xml_names,
-                .num_files = num_files, .stylesheet = ss,
+                .xml_texts = xml_texts, .xml_paths = xml_paths, .xml_names = xml_names,
+                .num_files = num_files, .xsl_path = xsl_path, .stylesheet = ss,
+                .engine = engine,
                 .num_reps = num_reps, .thread_id = 0,
                 .output_dir = output_dir, .is_final_iter = is_final,
-                .checksum = 0
+                .failed = 0, .checksum = 0
             };
             transform_worker(&ctx);
+            if (ctx.failed) return 1;
 
             clock_gettime(CLOCK_MONOTONIC, &t_end);
             double elapsed = (double)(t_end.tv_sec - t_start.tv_sec) +
@@ -265,20 +392,24 @@ int main(int argc, char **argv)
             for (int t = 0; t < num_threads; t++) {
                 int r = reps_per + (t < remainder ? 1 : 0);
                 ctxs[t] = (ThreadCtx){
-                    .xml_texts = xml_texts, .xml_names = xml_names,
-                    .num_files = num_files, .stylesheet = ss,
+                    .xml_texts = xml_texts, .xml_paths = xml_paths, .xml_names = xml_names,
+                    .num_files = num_files, .xsl_path = xsl_path, .stylesheet = ss,
+                    .engine = engine,
                     .num_reps = r, .thread_id = t,
                     .output_dir = output_dir, .is_final_iter = is_final,
-                    .checksum = 0
+                    .failed = 0, .checksum = 0
                 };
                 pthread_create(&threads[t], NULL, transform_worker, &ctxs[t]);
             }
 
             uint32_t combined = 0;
+            int failed = 0;
             for (int t = 0; t < num_threads; t++) {
                 pthread_join(threads[t], NULL);
                 combined ^= ctxs[t].checksum;
+                failed |= ctxs[t].failed;
             }
+            if (failed) return 1;
 
             clock_gettime(CLOCK_MONOTONIC, &t_end);
             double elapsed = (double)(t_end.tv_sec - t_start.tv_sec) +
@@ -305,7 +436,10 @@ int main(int argc, char **argv)
     printf("  Reps:       %d\n", num_reps);
     printf("  XML files:  %d\n", num_files);
     printf("  Transforms: %d\n", num_reps * num_files);
-    printf("  Templates:  %d\n", ss->num_templates);
+    if (template_count >= 0)
+        printf("  Templates:  %d\n", template_count);
+    else
+        printf("  Templates:  n/a\n");
     printf("  Total time: %.3f seconds\n", total_elapsed);
     if (num_iterations > 1)
         printf("  Average:    %.3f seconds/iteration\n", total_elapsed / num_iterations);
@@ -356,11 +490,14 @@ int main(int argc, char **argv)
     /* Cleanup */
     for (int i = 0; i < num_files; i++) {
         TRACKED_FREE(xml_texts[i]);
+        TRACKED_FREE(xml_paths[i]);
         TRACKED_FREE(xml_names[i]);
     }
     free(xml_texts);
+    free(xml_paths);
     free(xml_names);
-    xsl_free(ss);
+    if (ss) xsl_free(ss);
+    if (engine == XALAN_ENGINE_LIBXSLT) xalan_libxslt_cleanup();
 
     return 0;
 }

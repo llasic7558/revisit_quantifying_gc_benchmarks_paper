@@ -1,5 +1,16 @@
-set(SRCS xalan.c xml_parser.c xsl_parser.c xsl_transform.c xml_serialize.c xpath.c alloc_track.c)
+set(SRCS xalan.c xml_parser.c xsl_parser.c xsl_transform.c xml_serialize.c xpath.c
+         xalan_libxslt.c alloc_track.c)
 set(LIBS Threads::Threads m)
+
+if(PkgConfig_FOUND)
+  pkg_check_modules(LIBXML2 IMPORTED_TARGET libxml-2.0)
+  pkg_check_modules(LIBXSLT IMPORTED_TARGET libxslt)
+endif()
+
+if(LIBXML2_FOUND AND LIBXSLT_FOUND)
+  add_compile_definitions(HAVE_LIBXSLT)
+  list(APPEND LIBS PkgConfig::LIBXML2 PkgConfig::LIBXSLT)
+endif()
 
 add_executable(xalan ${SRCS})
 target_link_libraries(xalan PRIVATE ${LIBS})
