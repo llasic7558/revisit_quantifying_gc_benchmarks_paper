@@ -53,3 +53,10 @@ target_link_libraries(cpp_zxing_test_decode PRIVATE cpp_zxing_decode)
 target_compile_options(cpp_zxing_test_decode PRIVATE ${CPP_ZXING_WARNINGS})
 add_test(NAME cpp_zxing_decode COMMAND cpp_zxing_test_decode)
 set_tests_properties(cpp_zxing_decode PROPERTIES LABELS "unit")
+
+add_executable(cpp_zxing main.cpp)
+target_include_directories(cpp_zxing PRIVATE ${CMAKE_SOURCE_DIR}/cpp-common)
+target_link_libraries(cpp_zxing PRIVATE
+    cpp_zxing_corpus cpp_zxing_imageload cpp_zxing_decode
+    cpp_common_alloc_track)
+target_compile_options(cpp_zxing PRIVATE ${CPP_ZXING_WARNINGS})
