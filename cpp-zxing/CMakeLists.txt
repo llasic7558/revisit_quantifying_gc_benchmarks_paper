@@ -29,3 +29,16 @@ target_link_libraries(cpp_zxing_test_corpus PRIVATE cpp_zxing_corpus)
 target_compile_options(cpp_zxing_test_corpus PRIVATE ${CPP_ZXING_WARNINGS})
 add_test(NAME cpp_zxing_corpus COMMAND cpp_zxing_test_corpus)
 set_tests_properties(cpp_zxing_corpus PROPERTIES LABELS "unit")
+
+add_library(cpp_zxing_imageload STATIC ImageLoad.cpp)
+target_include_directories(cpp_zxing_imageload
+    PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}
+    PRIVATE ${CMAKE_SOURCE_DIR}/c-zxing)      # reuse stb_image.h
+target_link_libraries(cpp_zxing_imageload PUBLIC ZXing::ZXing)
+target_compile_options(cpp_zxing_imageload PRIVATE ${CPP_ZXING_WARNINGS})
+
+add_executable(cpp_zxing_test_imageload test_imageload_main.cpp)
+target_link_libraries(cpp_zxing_test_imageload PRIVATE cpp_zxing_imageload)
+target_compile_options(cpp_zxing_test_imageload PRIVATE ${CPP_ZXING_WARNINGS})
+add_test(NAME cpp_zxing_imageload COMMAND cpp_zxing_test_imageload)
+set_tests_properties(cpp_zxing_imageload PROPERTIES LABELS "unit")
