@@ -202,17 +202,18 @@ def _enumerate_configs(spec: BenchmarkSpec, args: argparse.Namespace) -> list[tu
             if opt in spec.c.opt_levels:
                 configs.append((f"c-{opt}-asan", "c"))
 
-    heap_sizes = [h.strip() for h in args.java_heap_sizes.split(",") if h.strip()] if args.java_heap_sizes else []
-    for gc in args.java_configs.split(","):
-        gc = gc.strip()
-        if gc and gc in GC_FLAGS:
-            if heap_sizes:
-                for hs in heap_sizes:
-                    configs.append((f"java-{gc}-Xmx{hs}", "java"))
-            else:
-                configs.append((f"java-{gc}", "java"))
-    if args.with_oracle_gc and spec.java.oracle_csv:
-        configs.append(("java-oracle-gc", "oracle"))
+    if spec.java:
+        heap_sizes = [h.strip() for h in args.java_heap_sizes.split(",") if h.strip()] if args.java_heap_sizes else []
+        for gc in args.java_configs.split(","):
+            gc = gc.strip()
+            if gc and gc in GC_FLAGS:
+                if heap_sizes:
+                    for hs in heap_sizes:
+                        configs.append((f"java-{gc}-Xmx{hs}", "java"))
+                else:
+                    configs.append((f"java-{gc}", "java"))
+        if args.with_oracle_gc and spec.java.oracle_csv:
+            configs.append(("java-oracle-gc", "oracle"))
     return configs
 
 
