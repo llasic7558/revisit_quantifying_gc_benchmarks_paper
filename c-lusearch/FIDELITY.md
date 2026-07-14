@@ -1,11 +1,37 @@
 # c-lusearch Fidelity Assessment
 
-## Status: INCLUDED in study (with allocation-pressure caveat)
+## Status: output-valid on strict default gate; allocation-divergent
 
 Output equivalence, algorithm equivalence, and inclusion details are tracked
-in `../C_BENCHMARKS.md`. The C port byte-matches Lucene's BM25 scoring on the
-DaCapo query set, with the per-thread top-N ranked output checked against the
-Java reference.
+in `../C_BENCHMARKS.md`. The active equivalence suite no longer accepts broad
+similarity thresholds. It builds a fresh default `c-luindex` index from both
+DaCapo linedoc files in a pytest temporary directory, validates every input in
+`index.meta.json`, then compares all 2,048 query files against
+`LuceneSearcher.java`.
+
+Strict output gate:
+
+- exact query count
+- exact ordered `(query_file, term)` stream
+- exact hit/miss result for every query
+- exact ordered `(rank, doc_id)` top-10 rows
+- BM25 score agreement within `1e-5` after six-decimal TSV formatting
+
+Reproduction:
+
+```bash
+cd benchmarks
+python3 -m pytest c-lusearch/test_lusearch_equivalence.py --regenerate -q
+python3 -m pytest c-lusearch/test_lusearch_workload.py --regenerate -q
+```
+
+Last local result during this update:
+
+- `test_lusearch_equivalence.py`: 6 passed in 77.25s
+- `test_lusearch_workload.py --regenerate`: 8 passed in 5.40s
+
+The strict gate now validates the same two-file default index and 2,048-file
+query stream used by `./lusearch -s default -t 1`.
 
 ## Allocation Pressure (vs Java DaCapo, default size)
 

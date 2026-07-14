@@ -9,22 +9,27 @@ import org.apache.lucene.store.FSDirectory;
 import java.io.*;
 import java.nio.file.*;
 import java.util.*;
+import java.util.regex.Pattern;
 
 /**
  * Indexes DaCapo linedoc input with Lucene, then searches using BM25
  * with the same query files used by c-lusearch.
  *
- * Usage: java -cp .:lib/* LuceneSearcher <linedoc-file> <query-dir> <num-query-sets> <output-tsv> [top-n] [stats-json]
+ * Multiple linedoc files are passed as one platform-path-separated argument.
+ *
+ * Usage: java -cp .:lib/* LuceneSearcher <linedoc-files> <query-dir> <num-query-sets> <output-tsv> [top-n] [stats-json]
  */
 public class LuceneSearcher {
 
     public static void main(String[] args) throws Exception {
         if (args.length < 4) {
-            System.err.println("Usage: java LuceneSearcher <linedoc-file> <query-dir> <num-query-sets> <output-tsv> [top-n] [stats-json]");
+            System.err.println("Usage: java LuceneSearcher <linedoc-files> <query-dir> <num-query-sets> <output-tsv> [top-n] [stats-json]");
             System.exit(1);
         }
 
-        String inputFile = args[0];
+        List<String> inputFiles = Arrays.asList(
+            args[0].split(Pattern.quote(File.pathSeparator), -1)
+        );
         String queryDir = args[1];
         int numQuerySets = Integer.parseInt(args[2]);
         String outputTsv = args[3];
@@ -40,7 +45,7 @@ public class LuceneSearcher {
         long totalAllocBytes = 0;
 
         // Phase 1: Index documents (same as LuceneTermDumper)
-        System.out.println("Indexing: " + inputFile);
+        System.out.println("Indexing: " + String.join(", ", inputFiles));
         int docCount;
         try (StandardAnalyzer analyzer = new StandardAnalyzer();
              FSDirectory dir = FSDirectory.open(indexDir)) {
@@ -51,29 +56,31 @@ public class LuceneSearcher {
 
             try (IndexWriter writer = new IndexWriter(dir, config)) {
                 docCount = 0;
-                try (BufferedReader reader = new BufferedReader(new FileReader(inputFile))) {
-                    String line;
-                    while ((line = reader.readLine()) != null) {
-                        String[] parts = line.split("\t", 3);
-                        if (parts.length < 3) continue;
+                for (String inputFile : inputFiles) {
+                    try (BufferedReader reader = new BufferedReader(new FileReader(inputFile))) {
+                        String line;
+                        while ((line = reader.readLine()) != null) {
+                            String[] parts = line.split("\t", 3);
+                            if (parts.length < 3) continue;
 
-                        Document doc = new Document();
+                            Document doc = new Document();
 
-                        FieldType contentsType = new FieldType();
-                        contentsType.setStored(false);
-                        contentsType.setIndexOptions(IndexOptions.DOCS_AND_FREQS);
-                        contentsType.setTokenized(true);
-                        contentsType.freeze();
-                        doc.add(new Field("contents", parts[2], contentsType));
+                            FieldType contentsType = new FieldType();
+                            contentsType.setStored(false);
+                            contentsType.setIndexOptions(IndexOptions.DOCS_AND_FREQS);
+                            contentsType.setTokenized(true);
+                            contentsType.freeze();
+                            doc.add(new Field("contents", parts[2], contentsType));
 
-                        doc.add(new StoredField("doc_id", docCount));
+                            doc.add(new StoredField("doc_id", docCount));
 
-                        // Allocation tracking: Document + FieldType + 2 Fields per doc
-                        totalAllocs += 4;
-                        totalAllocBytes += 4 * 80;
+                            // Allocation tracking: Document + FieldType + 2 Fields per doc
+                            totalAllocs += 4;
+                            totalAllocBytes += 4 * 80;
 
-                        writer.addDocument(doc);
-                        docCount++;
+                            writer.addDocument(doc);
+                            docCount++;
+                        }
                     }
                 }
                 System.out.println("Indexed " + docCount + " documents");

@@ -33,16 +33,20 @@ C_ADVANTAGES = [
 ]
 
 
-def _ensure_index():
-    index_bin = LUINDEX_DIR / "index" / "index.bin"
-    if not index_bin.exists():
-        subprocess.run(["make", "-C", str(LUINDEX_DIR)], check=True, capture_output=True)
-        subprocess.run(
-            [str(LUINDEX_DIR / "luindex"), "-s", "small"],
-            check=True, capture_output=True, cwd=str(LUINDEX_DIR),
-        )
-    if not index_bin.exists():
-        pytest.skip("c-luindex index not found")
+def _ensure_matching_index(tmp_path):
+    if not INPUT_FILE.exists():
+        pytest.skip(f"Input not found: {INPUT_FILE}")
+    subprocess.run(["make", "-C", str(LUINDEX_DIR)], check=True, capture_output=True)
+    index_dir = tmp_path / "index"
+    result = subprocess.run(
+        [str(LUINDEX_DIR / "luindex"), "--linedoc", str(INPUT_FILE), "--output", str(index_dir)],
+        check=False, capture_output=True, text=True, cwd=str(LUINDEX_DIR),
+    )
+    if result.returncode != 0:
+        raise RuntimeError(f"c-luindex failed:\n{result.stderr}\n{result.stdout}")
+    if not (index_dir / "index.bin").exists() or not (index_dir / "norms.bin").exists():
+        pytest.skip("matching c-luindex index was not generated")
+    return index_dir
 
 
 def _ensure_c_binary():
@@ -79,12 +83,12 @@ def _generate_java_stats():
 
 def _run_c_stats(tmp_path):
     _ensure_c_binary()
-    _ensure_index()
+    index_dir = _ensure_matching_index(tmp_path)
     stats_path = tmp_path / "workload_stats.json"
     scratch = tmp_path / "scratch"
     scratch.mkdir()
     subprocess.run(
-        [str(LUSEARCH_BIN), "--index", str(LUINDEX_DIR / "index"),
+        [str(LUSEARCH_BIN), "--index", str(index_dir),
          "--queries", str(QUERY_DIR), "-q", str(NUM_QUERY_SETS),
          "-t", "1", "--output", str(scratch),
          "--workload-stats", str(stats_path)],
@@ -130,14 +134,13 @@ def test_workload_terms_looked_up(c_stats, java_stats):
 
 
 def test_workload_documents_scored(c_stats, java_stats):
-    """Documents scored within 200% (different indexes have different term coverage)."""
-    # C has fewer terms in index (ASCII-only), so fewer postings to score
-    assert_counter_match(c_stats, java_stats, "documents_scored", tolerance=2.0)
+    """Both score the same number of matching documents."""
+    assert_counter_match(c_stats, java_stats, "documents_scored", tolerance=0.0)
 
 
 def test_workload_results_collected(c_stats, java_stats):
-    """Results collected within 50%."""
-    assert_counter_match(c_stats, java_stats, "results_collected", tolerance=0.50)
+    """Both collect the same number of top-N results."""
+    assert_counter_match(c_stats, java_stats, "results_collected", tolerance=0.0)
 
 
 # ── Allocation tests ─────────────────────────────────────────────────────────
