@@ -1,13 +1,24 @@
 #include "ImageLoad.hpp"
 #define STB_IMAGE_IMPLEMENTATION
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wold-style-cast"
+#pragma GCC diagnostic ignored "-Wsign-conversion"
+#pragma GCC diagnostic ignored "-Wcast-qual"
+#pragma GCC diagnostic ignored "-Wconversion"
+#pragma GCC diagnostic ignored "-Wdouble-promotion"
+#endif
 #include "stb_image.h"
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic pop
+#endif
 
 namespace cpp_zxing {
 
 uint8_t rgba_to_luma(uint8_t r, uint8_t g, uint8_t b, uint8_t a) {
-    if (a == 0) return 255;  // transparent -> white
-    int y = (77 * r + 150 * g + 29 * b + 128) >> 8;  // rounded ITU-601
-    return static_cast<uint8_t>(y);
+    if (a == 0) return 255;  // transparent -> white (mirrors c-zxing/BufferedImageLuminanceSource)
+    int gray = (r * 19595 + g * 38470 + b * 7471 + 32768) >> 16;  // rounded ITU-601, matches c-zxing/image_loader.c:33
+    return static_cast<uint8_t>(gray > 255 ? 255 : gray);
 }
 
 LoadedImage load_image(const std::string& path) {

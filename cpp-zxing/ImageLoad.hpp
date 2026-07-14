@@ -7,8 +7,9 @@
 
 namespace cpp_zxing {
 
-// Rounded ITU-601 luma; transparent (a==0) maps to white, mirroring Java
-// BufferedImageLuminanceSource + c-zxing/image_loader.c.
+// Rounded ITU-601 luma (round(coef*65536) fixed-point, >255 clamped);
+// transparent (a==0) maps to white, mirroring Java BufferedImageLuminanceSource
+// and c-zxing/image_loader.c:33.
 uint8_t rgba_to_luma(uint8_t r, uint8_t g, uint8_t b, uint8_t a);
 
 // RAII owner of a decoded grayscale (Lum) plane.
