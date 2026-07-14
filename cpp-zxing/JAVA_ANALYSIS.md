@@ -69,7 +69,7 @@ Limited reader that did not exist in 3.5.2). Concretely, compared to what
   `default` (`c-zxing/FIDELITY.md`); `cpp-zxing`, built on a more capable,
   actively-maintained decoder, is expected to reach comparable-or-better
   hit/miss agreement, but must still be validated against the same
-  `HIT_MISS_AGREEMENT_MIN=0.90` / `TEXT_MATCH_MIN=0.90` bars once Decode
+  `HIT_MISS_AGREEMENT_MIN=0.85` / `TEXT_MATCH_MIN=0.85` bars once Decode
   (Task 4/5) exists — this scaffold task makes no fidelity claim yet.
 
 ## 3. Corpus

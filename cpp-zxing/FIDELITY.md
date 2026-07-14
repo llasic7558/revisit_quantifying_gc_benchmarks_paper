@@ -70,6 +70,7 @@ decoded).
 | Images processed (Java / cpp) | 22 / 22 | 22 / 22 | pass |
 | Hit/miss agreement | 21/22 = **95.5%** | ≥ 85% | pass |
 | Decoded-text agreement (both-decoded set, 17 images) | 17/17 = **100%** | ≥ 85% | pass |
+| Determinism | Repeated `-s small` runs produce byte-identical TSV | required | pass |
 
 Both gates passed comfortably above threshold — no threshold adjustment was
 needed; the `HIT_MISS_MIN` / `TEXT_MATCH_MIN` = 0.85 values from the plan are
