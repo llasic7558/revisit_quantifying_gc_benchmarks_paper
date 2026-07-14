@@ -7,15 +7,27 @@ Vector3::Vector3() : x(0.0f), y(0.0f), z(0.0f) {}
 Vector3::Vector3(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
 Vector3::Vector3(const Vector3& other) : x(other.x), y(other.y), z(other.z) {}
 
+Vector3& Vector3::operator=(const Vector3& other) {
+    if (this != &other) {
+        x = other.x;
+        y = other.y;
+        z = other.z;
+    }
+    return *this;
+}
+
 float Vector3::length() const {
-    return std::sqrt(x*x + y*y + z*z);
+    return static_cast<float>(std::sqrt(static_cast<double>(x*x + y*y + z*z)));
 }
 float Vector3::lengthSquared() const {
     return x*x + y*y + z*z;
 }
 
-Vector3Ptr Vector3::negate() const {
-    return std::make_shared<Vector3>(-x, -y, -z);
+Vector3& Vector3::negate() {
+    x = -x;
+    y = -y;
+    z = -z;
+    return *this;
 }
 Vector3Ptr Vector3::negate(const Vector3& in, Vector3Ptr out) {
     out->x = -in.x;
@@ -24,8 +36,11 @@ Vector3Ptr Vector3::negate(const Vector3& in, Vector3Ptr out) {
     return out;
 }
 
-Vector3Ptr Vector3::mul(float s) const {
-    return std::make_shared<Vector3>(x * s, y * s, z * s);
+Vector3& Vector3::mul(float s) {
+    x *= s;
+    y *= s;
+    z *= s;
+    return *this;
 }
 Vector3Ptr Vector3::mul(const Vector3& in, float s, Vector3Ptr out) {
     out->x = in.x * s;
@@ -34,8 +49,11 @@ Vector3Ptr Vector3::mul(const Vector3& in, float s, Vector3Ptr out) {
     return out;
 }
 
-Vector3Ptr Vector3::div(float s) const {
-    return std::make_shared<Vector3>(x / s, y / s, z / s);
+Vector3& Vector3::div(float s) {
+    x /= s;
+    y /= s;
+    z /= s;
+    return *this;
 }
 Vector3Ptr Vector3::div(const Vector3& in, float s, Vector3Ptr out) {
     out->x = in.x / s;
@@ -45,39 +63,27 @@ Vector3Ptr Vector3::div(const Vector3& in, float s, Vector3Ptr out) {
 }
 
 float Vector3::normalizeLength() {
-    float lenSq = x*x + y*y + z*z;
-    float len = std::sqrt(lenSq);
-    if (len > 0.0f) {
-        float inv = 1.0f / len;
-        x *= inv;
-        y *= inv;
-        z *= inv;
-    }
+    float len = static_cast<float>(std::sqrt(static_cast<double>(x*x + y*y + z*z)));
+    float inv = 1.0f / len;
+    x *= inv;
+    y *= inv;
+    z *= inv;
     return len;
 }
 
-Vector3Ptr Vector3::normalize() const {
-    float lenSq = x*x + y*y + z*z;
-    float len = std::sqrt(lenSq);
-    if (len > 0.0f) {
-        float inv = 1.0f / len;
-        return std::make_shared<Vector3>(x * inv, y * inv, z * inv);
-    }
-    return std::make_shared<Vector3>(x, y, z);
+Vector3& Vector3::normalize() {
+    float inv = 1.0f / static_cast<float>(std::sqrt(static_cast<double>(x*x + y*y + z*z)));
+    x *= inv;
+    y *= inv;
+    z *= inv;
+    return *this;
 }
 Vector3Ptr Vector3::normalize(const Vector3& in, Vector3Ptr out) {
-    float lenSq = in.x*in.x + in.y*in.y + in.z*in.z;
-    float len = std::sqrt(lenSq);
-    if (len > 0.0f) {
-        float inv = 1.0f / len;
-        out->x = in.x * inv;
-        out->y = in.y * inv;
-        out->z = in.z * inv;
-    } else {
-        out->x = in.x;
-        out->y = in.y;
-        out->z = in.z;
-    }
+    float inv = 1.0f / static_cast<float>(
+        std::sqrt(static_cast<double>(in.x*in.x + in.y*in.y + in.z*in.z)));
+    out->x = in.x * inv;
+    out->y = in.y * inv;
+    out->z = in.z * inv;
     return out;
 }
 

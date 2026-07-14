@@ -17,30 +17,31 @@ public:
     Vector3();
     Vector3(float x_, float y_, float z_);
     Vector3(const Vector3& other);
+    Vector3& operator=(const Vector3& other);
 
     // Length / squared length.
     float length() const;
     float lengthSquared() const;
 
-    // Negate. The no-arg overload allocates; the out-param overload writes
-    // into *out and returns out.
-    Vector3Ptr negate() const;
+    // Negate. The no-arg overload mutates this vector and returns *this;
+    // the out-param overload writes into *out and returns out.
+    Vector3& negate();
     static Vector3Ptr negate(const Vector3& in, Vector3Ptr out);
 
-    // Scalar multiply.
-    Vector3Ptr mul(float s) const;
+    // Scalar multiply. The no-arg overload mutates this vector.
+    Vector3& mul(float s);
     static Vector3Ptr mul(const Vector3& in, float s, Vector3Ptr out);
 
-    // Scalar divide.
-    Vector3Ptr div(float s) const;
+    // Scalar divide. The no-arg overload mutates this vector.
+    Vector3& div(float s);
     static Vector3Ptr div(const Vector3& in, float s, Vector3Ptr out);
 
     // Normalize in place; returns the previous length (mirrors Java's
     // normalizeLength()).
     float normalizeLength();
 
-    // Normalize. No-arg allocates; out-param writes through.
-    Vector3Ptr normalize() const;
+    // Normalize. The no-arg overload mutates this vector.
+    Vector3& normalize();
     static Vector3Ptr normalize(const Vector3& in, Vector3Ptr out);
 
     // Setters return *this (no allocation).

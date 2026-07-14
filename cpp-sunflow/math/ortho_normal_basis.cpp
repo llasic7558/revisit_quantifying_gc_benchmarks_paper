@@ -10,22 +10,19 @@ OrthoNormalBasis::OrthoNormalBasis()
 
 OrthoNormalBasisPtr OrthoNormalBasis::makeFromW(const Vector3& wIn) {
     auto onb = std::make_shared<OrthoNormalBasis>();
-    // Normalize W.
     Vector3::normalize(wIn, onb->w);
-    // Build U as a vector orthogonal to W. Pick the smallest component of
-    // |W| as the "least dominant" axis (standard trick for stable bases).
     float ax = std::fabs(onb->w->x);
     float ay = std::fabs(onb->w->y);
     float az = std::fabs(onb->w->z);
-    Vector3 axis;
-    if (ax <= ay && ax <= az)      axis.set(1.0f, 0.0f, 0.0f);
-    else if (ay <= ax && ay <= az) axis.set(0.0f, 1.0f, 0.0f);
-    else                           axis.set(0.0f, 0.0f, 1.0f);
-    // U = normalize(axis x W)
-    Vector3::cross(axis, *onb->w, onb->u);
-    Vector3::normalize(*onb->u, onb->u);
-    // V = W x U (already unit length given U,W are orthonormal)
-    Vector3::cross(*onb->w, *onb->u, onb->v);
+    if (ax < ay && ax < az) {
+        onb->v->set(0.0f, onb->w->z, -onb->w->y);
+    } else if (ay < az) {
+        onb->v->set(onb->w->z, 0.0f, -onb->w->x);
+    } else {
+        onb->v->set(onb->w->y, -onb->w->x, 0.0f);
+    }
+    onb->v->normalize();
+    Vector3::cross(*onb->v, *onb->w, onb->u);
     return onb;
 }
 
@@ -63,6 +60,24 @@ Vector3Ptr OrthoNormalBasis::untransform(const Vector3& a, Vector3Ptr out) const
     out->y = Vector3::dot(a, *v);
     out->z = Vector3::dot(a, *w);
     return out;
+}
+
+void OrthoNormalBasis::flipU() {
+    u->x = -u->x;
+    u->y = -u->y;
+    u->z = -u->z;
+}
+
+void OrthoNormalBasis::flipV() {
+    v->x = -v->x;
+    v->y = -v->y;
+    v->z = -v->z;
+}
+
+void OrthoNormalBasis::flipW() {
+    w->x = -w->x;
+    w->y = -w->y;
+    w->z = -w->z;
 }
 
 }}}  // namespace org::sunflow::math

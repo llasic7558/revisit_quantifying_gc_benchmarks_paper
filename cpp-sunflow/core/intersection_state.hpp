@@ -65,6 +65,8 @@ public:
     // hit() iff `instance != nullptr`.
     bool hit() const;
 
+    void reset();
+
     // Java semantics: instance = current; this->id = id; this->u = u; this->v = v;
     void setIntersection(int id_, float u_, float v_);
 

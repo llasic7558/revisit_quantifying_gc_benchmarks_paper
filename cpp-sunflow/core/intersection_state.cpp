@@ -27,6 +27,14 @@ bool IntersectionState::hit() const {
     return instance != nullptr;
 }
 
+void IntersectionState::reset() {
+    u = 0.0f;
+    v = 0.0f;
+    instance = nullptr;
+    id = 0;
+    current = nullptr;
+}
+
 void IntersectionState::setIntersection(int id_, float u_, float v_) {
     instance = current;
     id = id_;

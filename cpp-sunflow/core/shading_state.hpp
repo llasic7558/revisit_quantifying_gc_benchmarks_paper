@@ -4,6 +4,8 @@
 #include "../sunflow_types.hpp"
 #include "forward.hpp"
 
+#include <vector>
+
 namespace org { namespace sunflow { namespace core {
 
 // Mirrors org.sunflow.core.ShadingState.
@@ -44,6 +46,7 @@ public:
     Vector3Ptr            ng;
     OrthoNormalBasisPtr   basis;
     float                 cosND;
+    float                 bias;
     bool                  behind;
     float                 hitU;
     float                 hitV;
@@ -63,6 +66,7 @@ public:
     bool                  includeSpecular;
     LightSample*          lightSample;
     PhotonStore*          map;
+    std::vector<LightSample> lightSamples;
 
     // Java-private constructor; exposed as public here so std::make_shared
     // can call it. Production code must go through the static factories.
@@ -124,10 +128,62 @@ public:
     // Java's bytecode allocates here. basis stays null. Total: 4 allocs.
     void init();
 
-    // Allocates 0 or 2 Vector3 depending on whether the hit is back-facing
-    // (Java calls Vector3.negate() twice on back-face, discarding the result).
-    // For alloc fidelity we accept a hint and allocate accordingly.
+    // Mutates geometric/shading normals for back-facing hits, matching Java's
+    // Vector3.negate() semantics.
     void faceforward(bool back_facing);
+
+    // Renderer-facing ShadingState API. These mirror the Java accessors used
+    // by primitives and shaders while keeping the allocation-modeling methods
+    // below available for the current fidelity probes.
+    void correctShadingNormal();
+    void faceforward();
+    Point3Ptr getPoint() const;
+    void setPoint(Point3Ptr point);
+    Vector3Ptr getNormal() const;
+    void setNormal(Vector3Ptr normal);
+    Vector3Ptr getGeoNormal() const;
+    void setGeoNormal(Vector3Ptr normal);
+    Point2Ptr getUV() const;
+    void setUV(Point2Ptr uv);
+    OrthoNormalBasisPtr getBasis() const;
+    void setBasis(OrthoNormalBasisPtr basis_);
+    ColorPtr getResult() const;
+    void setResult(ColorPtr result_);
+    Shader* getShader() const;
+    void setShader(Shader* shader_);
+    Modifier* getModifier() const;
+    void setModifier(Modifier* modifier_);
+    RayPtr getRay() const;
+    float getCosND() const;
+    int getDiffuseDepth() const;
+    int getReflectionDepth() const;
+    int getRefractionDepth() const;
+    bool isBehind() const;
+    bool includeSpecularEnabled() const;
+    ColorPtr traceReflection(RayPtr ray, int i);
+    ColorPtr traceRefraction(RayPtr ray, int i);
+    ColorPtr traceShadow(RayPtr ray);
+    ShadingStatePtr traceFinalGather(RayPtr ray, int i);
+    ColorPtr getGlobalRadiance();
+    ColorPtr getIrradiance(const image::Color& diffuse);
+    ColorPtr diffuse(const image::Color& diffuse);
+    void initLightSamples();
+    void initCausticSamples();
+    void storePhoton(const math::Vector3& direction,
+                     const image::Color& power,
+                     const image::Color& diffuse);
+    void storePhoton(const math::Vector3& direction,
+                     ColorPtr power,
+                     const image::Color& diffuse);
+    void traceDiffusePhoton(RayPtr ray, ColorPtr power);
+    void traceReflectionPhoton(RayPtr ray, ColorPtr power);
+    void traceRefractionPhoton(RayPtr ray, ColorPtr power);
+    double getRandom(int j, int dim) const;
+    double getRandom(int j, int dim, int n) const;
+    void addSample(const LightSample& sample);
+    void clearLightSamples();
+    const std::vector<LightSample>& getLightSamples() const;
+    std::vector<LightSample>& mutableLightSamples();
 
     // Allocates the empirical per-ShadingState mix that Java's
     // LightServer.shadeHit + Shader.getRadiance + Scene.intersect / BIH

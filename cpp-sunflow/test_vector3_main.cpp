@@ -29,8 +29,9 @@ int main() {
     }
     {
         Vector3 a(3.0f, 0.0f, 0.0f);
-        Vector3Ptr n = a.normalize();
-        check(nearly(n->x, 1.0f) && nearly(n->y, 0.0f) && nearly(n->z, 0.0f),
+        Vector3& n = a.normalize();
+        check(&n == &a &&
+                  nearly(a.x, 1.0f) && nearly(a.y, 0.0f) && nearly(a.z, 0.0f),
               "normalize x-axis");
     }
     {
@@ -57,14 +58,17 @@ int main() {
     }
     {
         Vector3 a(2.0f, -4.0f, 6.0f);
-        Vector3Ptr m = a.mul(0.5f);
-        check(nearly(m->x, 1.0f) && nearly(m->y, -2.0f) && nearly(m->z, 3.0f),
+        Vector3& m = a.mul(0.5f);
+        check(&m == &a &&
+                  nearly(a.x, 1.0f) && nearly(a.y, -2.0f) && nearly(a.z, 3.0f),
               "mul scalar");
-        Vector3Ptr d = a.div(2.0f);
-        check(nearly(d->x, 1.0f) && nearly(d->y, -2.0f) && nearly(d->z, 3.0f),
+        Vector3& d = a.div(0.5f);
+        check(&d == &a &&
+                  nearly(a.x, 2.0f) && nearly(a.y, -4.0f) && nearly(a.z, 6.0f),
               "div scalar");
-        Vector3Ptr neg = a.negate();
-        check(nearly(neg->x, -2.0f) && nearly(neg->y, 4.0f) && nearly(neg->z, -6.0f),
+        Vector3& neg = a.negate();
+        check(&neg == &a &&
+                  nearly(a.x, -2.0f) && nearly(a.y, 4.0f) && nearly(a.z, -6.0f),
               "negate");
     }
     {
@@ -72,6 +76,21 @@ int main() {
         float prevLen = a.normalizeLength();
         check(nearly(prevLen, 5.0f), "normalizeLength returns previous length");
         check(nearly(a.length(), 1.0f), "normalizeLength leaves unit vector");
+    }
+    {
+        Vector3 zero(0.0f, 0.0f, 0.0f);
+        zero.normalize();
+        check(!std::isfinite(zero.x) && !std::isfinite(zero.y) && !std::isfinite(zero.z),
+              "normalize zero vector matches Java non-finite result");
+        Vector3 zero2(0.0f, 0.0f, 0.0f);
+        float prevLen = zero2.normalizeLength();
+        check(prevLen == 0.0f, "normalizeLength zero vector returns zero length");
+        check(!std::isfinite(zero2.x) && !std::isfinite(zero2.y) && !std::isfinite(zero2.z),
+              "normalizeLength zero vector matches Java non-finite result");
+        auto outZero = std::make_shared<Vector3>();
+        Vector3::normalize(zero2, outZero);
+        check(!std::isfinite(outZero->x) && !std::isfinite(outZero->y) && !std::isfinite(outZero->z),
+              "normalize(out) zero vector matches Java non-finite result");
     }
 
     // ---- allocation behavior ----------------------------------------------
@@ -81,14 +100,14 @@ int main() {
     track_allocs = 1;
     long base = alloc_count.load();
 
-    // No-out overloads should each allocate.
-    auto r1 = a.normalize();
-    auto r2 = a.negate();
-    auto r3 = a.mul(2.0f);
-    auto r4 = a.div(2.0f);
+    // No-out Vector3 operations mutate and do not allocate.
+    a.normalize();
+    a.negate();
+    a.mul(2.0f);
+    a.div(2.0f);
     long allocs_after_no_out = alloc_count.load() - base;
-    check(allocs_after_no_out >= 4,
-          "no-out methods allocate at least 4 objects");
+    check(allocs_after_no_out == 0,
+          "no-out mutating methods do not allocate");
 
     long mid = alloc_count.load();
     // Out-param overloads should NOT allocate any Vector3 objects.

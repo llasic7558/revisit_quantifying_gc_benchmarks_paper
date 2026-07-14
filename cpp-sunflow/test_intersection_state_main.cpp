@@ -68,6 +68,11 @@ int main() {
         check(s.hit(), "setIntersection w/ current: hit() == true");
         check(s.id == 11 && nearly(s.u, 0.25f) && nearly(s.v, 0.5f),
               "setIntersection w/ current: id/u/v");
+
+        s.reset();
+        check(!s.hit(), "reset: hit false");
+        check(s.instance == nullptr && s.current == nullptr, "reset: clears instance/current");
+        check(s.id == 0 && nearly(s.u, 0.0f) && nearly(s.v, 0.0f), "reset: clears id/u/v");
     }
 
     // Stack is real backing storage (writes persist across getStack calls).

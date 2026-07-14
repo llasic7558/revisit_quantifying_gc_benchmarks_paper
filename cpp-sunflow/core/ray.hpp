@@ -6,8 +6,6 @@
 #include "../math/vector3.hpp"
 
 namespace org { namespace sunflow { namespace math {
-// Forward declaration only — Matrix4 is not ported in Phase 2.
-// Ray::transform takes it by const-ref but does not access any fields.
 class Matrix4;
 }}}
 

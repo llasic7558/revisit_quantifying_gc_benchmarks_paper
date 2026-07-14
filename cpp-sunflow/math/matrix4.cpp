@@ -3,6 +3,7 @@
 #include "vector3.hpp"
 #include "point3.hpp"
 #include "ortho_normal_basis.hpp"
+#include "bounding_box.hpp"
 
 #include <cmath>
 
@@ -170,14 +171,16 @@ std::shared_ptr<Matrix4> Matrix4::multiply(const Matrix4& b) const {
         r30, r31, r32, r33);
 }
 
-// ---------------------------------------------------------------------------
-// BoundingBox transform — stub (BoundingBox not ported in Phase 3)
-// ---------------------------------------------------------------------------
-
 std::shared_ptr<BoundingBox> Matrix4::transform(const BoundingBox& bb) const {
-    (void)bb;
-    // TODO Phase N: real BoundingBox transform once BoundingBox is ported.
-    return {};
+    if (bb.isEmpty()) {
+        return std::make_shared<BoundingBox>();
+    }
+    auto rb = std::make_shared<BoundingBox>(*transformP(bb.getMinimum()));
+    rb->include(*transformP(bb.getMaximum()));
+    for (int i = 1; i < 7; ++i) {
+        rb->include(*transformP(*bb.getCorner(i)));
+    }
+    return rb;
 }
 
 // ---------------------------------------------------------------------------

@@ -38,6 +38,7 @@ class ShadingState;
 using Vector3Ptr          = std::shared_ptr<math::Vector3>;
 using Point3Ptr           = std::shared_ptr<math::Point3>;
 using Point2Ptr           = std::shared_ptr<math::Point2>;
+using BoundingBoxPtr      = std::shared_ptr<math::BoundingBox>;
 using ColorPtr            = std::shared_ptr<image::Color>;
 using OrthoNormalBasisPtr = std::shared_ptr<math::OrthoNormalBasis>;
 using Matrix4Ptr          = std::shared_ptr<math::Matrix4>;

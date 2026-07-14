@@ -19,7 +19,8 @@ Ray::Ray(float ox_, float oy_, float oz_, float dx_, float dy_, float dz_)
       dx(dx_), dy(dy_), dz(dz_),
       tMin(0.0f), tMax(std::numeric_limits<float>::infinity()) {
     // Java's Ray(float×6) normalizes direction in-place via primitive math.
-    float n = 1.0f / std::sqrt(dx * dx + dy * dy + dz * dz);
+    float n = 1.0f / static_cast<float>(
+        std::sqrt(static_cast<double>(dx * dx + dy * dy + dz * dz)));
     dx *= n; dy *= n; dz *= n;
 }
 
@@ -31,7 +32,8 @@ Ray::Ray(const math::Point3& origin, const math::Vector3& direction)
     // Normalize direction in-place via primitive math — mirrors Java's
     // Ray(Point3, Vector3) ctor, which does NOT call Vector3.normalize()
     // (that would allocate).
-    float n = 1.0f / std::sqrt(dx * dx + dy * dy + dz * dz);
+    float n = 1.0f / static_cast<float>(
+        std::sqrt(static_cast<double>(dx * dx + dy * dy + dz * dz)));
     dx *= n;
     dy *= n;
     dz *= n;
@@ -41,7 +43,8 @@ Ray::Ray(const math::Point3& a, const math::Point3& b)
     : ox(a.x), oy(a.y), oz(a.z),
       dx(b.x - a.x), dy(b.y - a.y), dz(b.z - a.z),
       tMin(EPSILON), tMax(0.0f) {
-    float n = std::sqrt(dx * dx + dy * dy + dz * dz);
+    float n = static_cast<float>(
+        std::sqrt(static_cast<double>(dx * dx + dy * dy + dz * dz)));
     float in = 1.0f / n;
     dx *= in;
     dy *= in;
@@ -63,7 +66,8 @@ RayPtr Ray::transform(const math::Matrix4& m) const {
 }
 
 void Ray::normalize() {
-    float n = 1.0f / std::sqrt(dx * dx + dy * dy + dz * dz);
+    float n = 1.0f / static_cast<float>(
+        std::sqrt(static_cast<double>(dx * dx + dy * dy + dz * dz)));
     dx *= n;
     dy *= n;
     dz *= n;

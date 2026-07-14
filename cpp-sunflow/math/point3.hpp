@@ -14,6 +14,7 @@ public:
     Point3();
     Point3(float x_, float y_, float z_);
     Point3(const Point3& other);
+    Point3& operator=(const Point3& other);
 
     float distanceTo(const Point3& p) const;
     float distanceTo(float px, float py, float pz) const;

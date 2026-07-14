@@ -6,27 +6,17 @@
 #include "../math/point2.hpp"
 #include "../math/point3.hpp"
 #include "../math/ortho_normal_basis.hpp"
+#include "../math/qmc.hpp"
 #include "../image/color.hpp"
 
 #include <algorithm>
+#include <cmath>
 #include <vector>
+#include <utility>
 
 #include <limits>
 
 namespace org { namespace sunflow { namespace core {
-
-namespace {
-
-// QMC.halton stub. The real Sunflow Halton-sequence generator is pure math
-// (no allocations), so the alloc-fidelity contract doesn't change when we
-// stub it to 0.0 here. This will be replaced with the real implementation
-// when QMC is ported in a later phase. The qmcD0I / qmcD1I fields will be
-// 0.0 in the C++ port until that happens.
-double halton(int /*dimension*/, int /*index*/) {
-    return 0.0;
-}
-
-}  // namespace
 
 ShadingState::ShadingState(ShadingState* parent,
                            IntersectionState* istate_,
@@ -44,6 +34,7 @@ ShadingState::ShadingState(ShadingState* parent,
       ng(),
       basis(),
       cosND(std::numeric_limits<float>::quiet_NaN()),
+      bias(0.001f),
       behind(false),
       hitU(istate_->u),
       hitV(istate_->v),
@@ -62,7 +53,8 @@ ShadingState::ShadingState(ShadingState* parent,
       includeLights(true),
       includeSpecular(true),
       lightSample(nullptr),
-      map(nullptr) {
+      map(nullptr),
+      lightSamples() {
     if (parent != nullptr) {
         // Bytecode at offset 223+ of the private ctor: copy depth + server +
         // map + (rx, ry) from parent, and ADD parent.i / parent.d to the
@@ -78,8 +70,8 @@ ShadingState::ShadingState(ShadingState* parent,
         d               += parent->d;
     }
     // qmcD0I/qmcD1I read AFTER i/d are finalized.
-    qmcD0I = halton(d, i);
-    qmcD1I = halton(d + 1, i);
+    qmcD0I = math::QMC::halton(d, i);
+    qmcD1I = math::QMC::halton(d + 1, i);
 }
 
 ShadingStatePtr ShadingState::createPhotonState(RayPtr ray,
@@ -155,30 +147,199 @@ ShadingStatePtr ShadingState::createFinalGatherState(ShadingState* parent,
 // the synthetic harness only cares about allocation patterns).
 
 void ShadingState::init() {
-    // Java bytecode allocates Point3, Vector3, Point2, Vector3 here in this
-    // order, then sets basis = null. Mirror exactly: 4 allocs, basis stays
-    // default-null.
     p     = std::make_shared<math::Point3>();
     n     = std::make_shared<math::Vector3>();
     tex   = std::make_shared<math::Point2>();
     ng    = std::make_shared<math::Vector3>();
     basis = nullptr;
+    shader = nullptr;
+    modifier = nullptr;
+    cosND = std::numeric_limits<float>::quiet_NaN();
+    bias = 0.001f;
+    behind = false;
+    if (r) {
+        r->getPoint(p);
+    }
 }
 
 void ShadingState::faceforward(bool back_facing) {
-    // Java path on back-facing hit: ng.negate() and n.negate() — both results
-    // are popped (discarded), but each .negate() allocates a fresh Vector3.
-    // Plus basis.flipW() (no alloc) and behind = true.
+    // Java path on back-facing hit: ng.negate(), n.negate(),
+    // basis.flipW(), and behind = true.
     if (back_facing) {
-        (void) std::make_shared<math::Vector3>(-ng->x, -ng->y, -ng->z);
-        (void) std::make_shared<math::Vector3>(-n->x,  -n->y,  -n->z);
+        if (ng) {
+            ng->negate();
+        }
+        if (n) {
+            n->negate();
+        }
+        if (basis) {
+            basis->flipW();
+        }
         behind = true;
     }
     // Always: cosND = max(0, -ray.dot(n)). No allocation.
-    if (r) {
+    if (r && n) {
         float d_n = r->dx * n->x + r->dy * n->y + r->dz * n->z;
         cosND = std::max(0.0f, -d_n);
     }
+    if (p && ng) {
+        p->x += bias * ng->x;
+        p->y += bias * ng->y;
+        p->z += bias * ng->z;
+    }
+}
+
+void ShadingState::correctShadingNormal() {
+    if (n && ng && math::Vector3::dot(*n, *ng) < 0.0f) {
+        n->negate();
+        if (basis) {
+            basis->flipW();
+        }
+    }
+}
+
+void ShadingState::faceforward() {
+    bool backFacing = false;
+    if (r && ng) {
+        backFacing = r->dot(*ng) > 0.0f;
+    }
+    faceforward(backFacing);
+}
+
+Point3Ptr ShadingState::getPoint() const {
+    return p;
+}
+
+void ShadingState::setPoint(Point3Ptr point) {
+    p = std::move(point);
+}
+
+Vector3Ptr ShadingState::getNormal() const {
+    return n;
+}
+
+void ShadingState::setNormal(Vector3Ptr normal) {
+    n = std::move(normal);
+}
+
+Vector3Ptr ShadingState::getGeoNormal() const {
+    return ng;
+}
+
+void ShadingState::setGeoNormal(Vector3Ptr normal) {
+    ng = std::move(normal);
+}
+
+Point2Ptr ShadingState::getUV() const {
+    return tex;
+}
+
+void ShadingState::setUV(Point2Ptr uv) {
+    tex = std::move(uv);
+}
+
+OrthoNormalBasisPtr ShadingState::getBasis() const {
+    return basis;
+}
+
+void ShadingState::setBasis(OrthoNormalBasisPtr basis_) {
+    basis = std::move(basis_);
+}
+
+ColorPtr ShadingState::getResult() const {
+    return result;
+}
+
+void ShadingState::setResult(ColorPtr result_) {
+    result = std::move(result_);
+}
+
+Shader* ShadingState::getShader() const {
+    return shader;
+}
+
+void ShadingState::setShader(Shader* shader_) {
+    shader = shader_;
+}
+
+Modifier* ShadingState::getModifier() const {
+    return modifier;
+}
+
+void ShadingState::setModifier(Modifier* modifier_) {
+    modifier = modifier_;
+}
+
+RayPtr ShadingState::getRay() const {
+    return r;
+}
+
+float ShadingState::getCosND() const {
+    return cosND;
+}
+
+int ShadingState::getDiffuseDepth() const {
+    return diffuseDepth;
+}
+
+int ShadingState::getReflectionDepth() const {
+    return reflectionDepth;
+}
+
+int ShadingState::getRefractionDepth() const {
+    return refractionDepth;
+}
+
+bool ShadingState::isBehind() const {
+    return behind;
+}
+
+bool ShadingState::includeSpecularEnabled() const {
+    return includeSpecular;
+}
+
+double ShadingState::getRandom(int j, int dim) const {
+    if (dim == 0) {
+        return math::QMC::mod1(qmcD0I + math::QMC::halton(0, j));
+    }
+    if (dim == 1) {
+        return math::QMC::mod1(qmcD1I + math::QMC::halton(1, j));
+    }
+    return math::QMC::mod1(math::QMC::halton(d + dim, i) + math::QMC::halton(dim, j));
+}
+
+double ShadingState::getRandom(int j, int dim, int n) const {
+    if (n <= 0) {
+        return getRandom(j, dim);
+    }
+    if (dim == 0) {
+        return math::QMC::mod1(qmcD0I + static_cast<double>(j) / static_cast<double>(n));
+    }
+    if (dim == 1) {
+        return math::QMC::mod1(qmcD1I + math::QMC::halton(0, j));
+    }
+    return math::QMC::mod1(math::QMC::halton(d + dim, i) + math::QMC::halton(dim - 1, j));
+}
+
+void ShadingState::addSample(const LightSample& sample) {
+    if (!sample.isValid()) {
+        return;
+    }
+    lightSamples.insert(lightSamples.begin(), sample);
+    lightSample = &lightSamples.front();
+}
+
+void ShadingState::clearLightSamples() {
+    lightSamples.clear();
+    lightSample = nullptr;
+}
+
+const std::vector<LightSample>& ShadingState::getLightSamples() const {
+    return lightSamples;
+}
+
+std::vector<LightSample>& ShadingState::mutableLightSamples() {
+    return lightSamples;
 }
 
 ColorPtr ShadingState::shade(int n_color_extra,

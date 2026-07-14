@@ -7,6 +7,15 @@ Point3::Point3() : x(0.0f), y(0.0f), z(0.0f) {}
 Point3::Point3(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
 Point3::Point3(const Point3& other) : x(other.x), y(other.y), z(other.z) {}
 
+Point3& Point3::operator=(const Point3& other) {
+    if (this != &other) {
+        x = other.x;
+        y = other.y;
+        z = other.z;
+    }
+    return *this;
+}
+
 float Point3::distanceTo(const Point3& p) const {
     float dx = x - p.x, dy = y - p.y, dz = z - p.z;
     return std::sqrt(dx*dx + dy*dy + dz*dz);

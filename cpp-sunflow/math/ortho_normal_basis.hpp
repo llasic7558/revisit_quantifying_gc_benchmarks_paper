@@ -32,6 +32,11 @@ public:
     // Inverse transform: world -> local basis coords.
     Vector3Ptr untransform(const Vector3& a) const;
     Vector3Ptr untransform(const Vector3& a, Vector3Ptr out) const;
+
+    // In-place axis flips used by ShadingState::faceforward.
+    void flipU();
+    void flipV();
+    void flipW();
 };
 
 }}}  // namespace org::sunflow::math

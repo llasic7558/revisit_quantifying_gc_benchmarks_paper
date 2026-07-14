@@ -11,7 +11,7 @@ namespace org { namespace sunflow { namespace math {
 class Vector3;
 class Point3;
 class OrthoNormalBasis;
-class BoundingBox;  // forward-decl only — not ported in Phase 3.
+class BoundingBox;
 
 // Mirrors org.sunflow.math.Matrix4 — a 4x4 row-major affine transform.
 //
@@ -56,7 +56,6 @@ public:
     // Standard 4x4 row-major matmul. Allocates one new Matrix4.
     std::shared_ptr<Matrix4> multiply(const Matrix4& b) const;
 
-    // BoundingBox is not ported in Phase 3; this is a stub returning empty.
     std::shared_ptr<BoundingBox> transform(const BoundingBox& bb) const;
 
     // Vector / point transforms — each allocates exactly one fresh object.
