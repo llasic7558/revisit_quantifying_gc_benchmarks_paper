@@ -286,6 +286,18 @@
     expected_seconds:
       small: 2
       default: 60
+  java:
+    dacapo_name: zxing
+    # Force single-threaded — DaCapo cnf declares thread-model per_cpu.
+    dacapo_args: ["-t", "1"]
+    warmup_iterations:
+      small: 1
+      default: 3
+    oracle_csv: "../oracles/zxing_{size}_liveness.csv"
+    heap_sweep_multipliers: [1.0, 1.25, 1.5, 2.0, 3.0, 4.0, 6.0]
+    expected_seconds:
+      small: 10
+      default: 300
 
 - name: lusearch-cpp
   tags: [core, cpp-port]

@@ -41,7 +41,7 @@ class BenchmarkSpec:
     tags: list[str]
     description: str
     c: CSpec
-    java: JavaSpec | None
+    java: JavaSpec
 
 
 def load_registry(path: Path) -> list[BenchmarkSpec]:
@@ -65,19 +65,7 @@ def load_registry(path: Path) -> list[BenchmarkSpec]:
 
 def _parse_entry(entry: dict) -> BenchmarkSpec:
     c_raw = entry["c"]
-    j_raw = entry.get("java")
-    java_spec = None
-    if j_raw:
-        java_spec = JavaSpec(
-            dacapo_name=j_raw["dacapo_name"],
-            warmup_iterations=dict(j_raw["warmup_iterations"]),
-            expected_seconds=dict(j_raw.get("expected_seconds", {})),
-            oracle_csv=j_raw.get("oracle_csv"),
-            jvm_args=list(j_raw["jvm_args"]) if "jvm_args" in j_raw else None,
-            heap_size=dict(j_raw["heap_size"]) if "heap_size" in j_raw else None,
-            cache_warmup=list(j_raw["cache_warmup"]) if "cache_warmup" in j_raw else None,
-            dacapo_args=list(j_raw["dacapo_args"]) if "dacapo_args" in j_raw else None,
-        )
+    j_raw = entry["java"]
     return BenchmarkSpec(
         name=entry["name"],
         tags=list(entry.get("tags", [])),
@@ -92,7 +80,16 @@ def _parse_entry(entry: dict) -> BenchmarkSpec:
             asan=bool(c_raw.get("asan", False)),
             pin_cpu=bool(c_raw.get("pin_cpu", False)),
         ),
-        java=java_spec,
+        java=JavaSpec(
+            dacapo_name=j_raw["dacapo_name"],
+            warmup_iterations=dict(j_raw["warmup_iterations"]),
+            expected_seconds=dict(j_raw.get("expected_seconds", {})),
+            oracle_csv=j_raw.get("oracle_csv"),
+            jvm_args=list(j_raw["jvm_args"]) if "jvm_args" in j_raw else None,
+            heap_size=dict(j_raw["heap_size"]) if "heap_size" in j_raw else None,
+            cache_warmup=list(j_raw["cache_warmup"]) if "cache_warmup" in j_raw else None,
+            dacapo_args=list(j_raw["dacapo_args"]) if "dacapo_args" in j_raw else None,
+        ),
     )
 
 
