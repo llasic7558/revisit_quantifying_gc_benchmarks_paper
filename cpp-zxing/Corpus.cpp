@@ -1,5 +1,6 @@
 #include "Corpus.hpp"
 #include <algorithm>
+#include <cctype>
 #include <filesystem>
 namespace fs = std::filesystem;
 
