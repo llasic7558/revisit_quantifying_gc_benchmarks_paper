@@ -1,0 +1,10 @@
+alloc_count=2479906 alloc_bytes=1925494620 free_count=2478566
+  bucket 0-16: 684261
+  bucket 17-32: 88279
+  bucket 33-64: 224725
+  bucket 65-128: 189005
+  bucket 129-256: 134160
+  bucket 257-512: 151360
+  bucket 513-1024: 269477
+  bucket 1025+: 738639
+cpp-zxing: 1254 images
