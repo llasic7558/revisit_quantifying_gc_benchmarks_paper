@@ -1,0 +1,3 @@
+[submodule "cpp-zxing/vendor/zxing-cpp"]
+	path = cpp-zxing/vendor/zxing-cpp
+	url = https://github.com/zxing-cpp/zxing-cpp.git
