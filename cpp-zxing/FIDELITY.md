@@ -29,6 +29,15 @@ emits enum names like `QRCode`/`UPC-A` while Java 3.5.2 emits
 `QR_CODE`/`UPC_A` — a naming-convention divergence between the two codebases
 that is expected and orthogonal to correctness.
 
+## Workload equivalence and GC claim boundary
+
+This port preserves the **workload** (the barcode-detection pipeline and its
+allocation patterns) but not JVM object layout, JIT, or runtime services.
+Therefore, timing and allocation comparisons against Java are **not** a clean
+isolation of GC cost — the port is workload-equivalent and allocation-comparable,
+in the same caveat class as the repo's other non-exact ports (`xalan`, `lusearch`,
+`sunflow`, `c-zxing`).
+
 ## Reproduction
 
 ```bash
